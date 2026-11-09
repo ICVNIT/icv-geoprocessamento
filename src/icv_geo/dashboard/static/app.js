@@ -8,9 +8,26 @@ const month=v=>v?`${v.slice(5)}/${v.slice(0,4)}`:'Não informada';
 const date=v=>new Date(v).toLocaleString('pt-BR');
 const latest=r=>r.versions.at(-1)?.summary;
 const inputSummary=r=>r.versions.at(-1)?.workflow?r.versions.at(-1).before:r.original;
-function toast(message,error=false){const el=$('#toast');el.textContent=message;el.className=error?'error':'';el.hidden=false;setTimeout(()=>el.hidden=true,9000)}
+let toastTimer;
+function hideOverlay(el){if(el.hidePopover&&el.matches(':popover-open'))el.hidePopover();el.hidden=true}
+function showOverlay(el){
+ const host=$$('dialog[open]').at(-1)||document.body;
+ hideOverlay(el);
+ host.append(el);
+ if(el.showPopover)el.setAttribute('popover','manual');
+ el.hidden=false;
+ if(el.showPopover)el.showPopover();
+}
+function toast(message,error=false){
+ const el=$('#toast');clearTimeout(toastTimer);el.replaceChildren();
+ const messageEl=document.createElement('span');messageEl.textContent=message;
+ const close=document.createElement('button');close.type='button';close.className='toast-close';close.textContent='×';close.setAttribute('aria-label','Fechar mensagem');close.onclick=()=>hideOverlay(el);
+ el.append(messageEl,close);el.className=error?'error':'';el.setAttribute('role',error?'alert':'status');el.setAttribute('aria-atomic','true');
+ showOverlay(el);
+ if(!error)toastTimer=setTimeout(()=>hideOverlay(el),9000);
+}
 async function api(url,body){const opts=body===undefined?{}:{method:'POST',headers:{'X-ICV-Token':token},body:body instanceof FormData?body:JSON.stringify(body)};if(body!==undefined&&!(body instanceof FormData))opts.headers['Content-Type']='application/json';const res=await fetch(url,opts);const data=await res.json();if(!res.ok)throw Error(data.error||'Falha na operação');return data}
-async function task(label,fn){$('#busy-label').textContent=label;$('#busy').hidden=false;try{await fn()}catch(e){toast(e.message,true)}finally{$('#busy').hidden=true}}
+async function task(label,fn){hideOverlay($('#toast'));$('#busy-label').textContent=label;showOverlay($('#busy'));try{await fn()}catch(e){toast(e.message,true)}finally{hideOverlay($('#busy'))}}
 async function refresh(){const data=await api('/api/loads');if(!workflowSpecs.length)workflowSpecs=(await api('/api/workflows')).workflows;loads=data.loads;dbConfigured=data.database_configured;fillFilters();render()}
 function fillFilters(){for(const [selector,values,first,format] of [['#month-filter',[...new Set(loads.map(r=>r.month||'unknown'))].sort().reverse(),'Todas as competências',v=>v==='unknown'?'Não informada':month(v)],['#source-filter',[...new Set(loads.map(r=>r.source))].sort(),'Todas as fontes',v=>v]]){const el=$(selector),old=el.value;el.innerHTML=`<option value="">${first}</option>`+values.map(v=>`<option value="${esc(v)}">${esc(format(v))}</option>`).join('');el.value=old;}$('#source-options').innerHTML=[...new Set(loads.map(r=>r.source))].map(v=>`<option value="${esc(v)}"></option>`).join('')}
 function filtered(){return loads.filter(r=>(!$('#uf-filter').value||r.uf===$('#uf-filter').value)&&(!$('#source-filter').value||r.source===$('#source-filter').value)&&(!$('#month-filter').value||(r.month||'unknown')===$('#month-filter').value))}
