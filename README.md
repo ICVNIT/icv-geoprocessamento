@@ -157,3 +157,29 @@ O TDR e os diagnósticos locais foram consultados; não são redistribuídos no 
 Na v0.2.1, configure o PostGIS pela tela Configurações. O perfil sem senha fica salvo; a senha permanece somente na memória durante a execução.
 
 Executável portátil Windows disponível na v0.2.2. Consulte [guia do executável](docs/EXECUTAVEL_WINDOWS.md).
+
+
+### Processamento padrão por fonte
+
+A interface vincula cada fonte e estado a um fluxo obrigatório. ASVs FEAM / MG FEAM
+em MG usa `mg_feam` (lógica dos scripts pol_b/pol_c recebidos, que diferem na data-base).
+O sistema não executa arquivos Python enviados: aplica a implementação das regras,
+ainda sujeita à homologação. Datas e opções de reparo continuam explícitas.
+
+Uma referência do mesmo estado, identificada como IBGE 2024 pelo nome da fonte/arquivo,
+é preenchida automaticamente quando há exatamente uma candidata. Isso não certifica
+a procedência do arquivo. Se faltar referência ou houver várias, configure o padrão
+na seção de processamento. A escolha explícita do limite vale para as próximas
+execuções do estado. Nunca escolhemos silenciosamente a referência mais recente.
+
+Fontes reconhecidas usam correspondência exata de nomes cadastrados (ignorando caixa,
+acentos e espaços repetidos), sem inferência por semelhança ou somente pela UF.
+Para outros nomes, configure uma vez o fluxo. O vínculo é salvo no catálogo local,
+reutilizado nos próximos meses e preservado ao reiniciar. Bases auxiliares de fluxos
+com múltiplas entradas ainda precisam ser selecionadas por execução.
+
+O servidor aplica o padrão tanto na prévia quanto na execução e rejeita fluxo/limite
+divergentes. Fontes com fluxo vinculado não podem usar a preparação técnica simples.
+Alterações de padrão não mudam resultados históricos; cada execução mantém seus
+identificadores de entradas, hashes e fluxo no relatório. A importação não dispara
+a execução automaticamente nem publica dados no PostGIS.

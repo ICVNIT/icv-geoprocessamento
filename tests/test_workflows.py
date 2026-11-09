@@ -136,6 +136,8 @@ def test_workflow_api_and_artifact_access(tmp_path):
     client = app.test_client()
     token = re.search(r'name="icv-token" content="([^"]+)"', client.get('/').text)[1]
     headers = {'X-ICV-Token': token}
+    from icv_geo.dashboard.defaults import configure
+    configure(c, r, dict(workflow='mt_asv', limite=body['inputs']['limite'], confirm_ibge2024=True))
     assert client.get('/api/workflows').status_code == 200
     assert client.post(f'/api/loads/{r["id"]}/workflow-run', json=body).status_code == 403
     response = client.post(f'/api/loads/{r["id"]}/workflow-run', json=body, headers=headers)
