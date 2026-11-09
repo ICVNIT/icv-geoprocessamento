@@ -1,0 +1,172 @@
+import io
+import re
+from datetime import datetime
+
+import geopandas as gpd
+import pytest
+from shapely.geometry import box
+
+from icv_geo.dashboard.app import create_app
+from icv_geo.dashboard.catalog import Catalog
+from icv_geo.dashboard.legacy_dates import convert, r_date
+from icv_geo.dashboard.recipes import RECIPES
+from icv_geo.dashboard.service import register
+from icv_geo.dashboard.workflows import execute, extract_pi, combined_before
+
+
+def add(catalog, uf, name, attrs, geometries):
+    path = catalog.root / (name + '.gpkg')
+    frame = gpd.GeoDataFrame(attrs, geometry=geometries, crs=31981)
+    frame.to_file(path, index=False)
+    return register(catalog, path, name, uf)
+
+
+def setup_flow(tmp_path, key):
+    catalog = Catalog(tmp_path / key)
+    spec = RECIPES[key]
+    inputs, dates = {}, {}
+    for branch in spec['branches']:
+        attrs = {f: ['2020/2024', '2021/2024'] for f in branch['fields']}
+        for col in branch['description']:
+            attrs[col] = ['Desmatamento', 'Supressão isolada']
+        for dest, (col, mode) in branch['dates'].items():
+            if mode.startswith(('object', 'mt_author', 'mt_expira')):
+                attrs[col] = [datetime(2024, 1, 2)] * 2
+            elif mode != 'mg_year':
+                attrs[col] = ['02/01/2024'] * 2
+        if branch['key'] == 'antes':
+            attrs[branch['process']] = ['2022/2024', '2023/2024']
+        record = add(catalog, spec['uf'], branch['key'], attrs,
+                     [box(500000, 8300000, 500100, 8300100), box(500100, 8300000, 500200, 8300100)])
+        inputs[branch['key']] = record['id']
+        dates[branch['key']] = '2026-09-01'
+        if branch['erase']:
+            r = add(catalog, spec['uf'], branch['erase'], {'id': [1]}, [box(500000, 8300000, 500050, 8300100)])
+            inputs[branch['erase']] = r['id']
+    limit = add(catalog, spec['uf'], 'limite', {'id': [1]}, [box(499900, 8299900, 500150, 8300200)])
+    limit['stage'] = 'reference'
+    catalog.save(limit)
+    inputs['limite'] = limit['id']
+    body = dict(workflow=key, inputs=inputs, dates=dates, analysis_crs='EPSG:31981', acknowledge=True)
+    return catalog, catalog.get(inputs['base']), body
+
+
+@pytest.mark.parametrize('key', list(RECIPES))
+def test_all_recipes_execute_and_preserve_inputs(tmp_path, key):
+    catalog, primary, body = setup_flow(tmp_path, key)
+    original_hash = primary['sha256']
+    preview = execute(catalog, primary, body, dry_run=True)
+    assert not catalog.get(primary['id'])['versions']
+    result = execute(catalog, primary, body)
+    version = result['versions'][-1]
+    assert result['sha256'] == original_hash
+    assert version['summary'] == preview['summary']
+    assert version['homologated'] is False
+    assert (catalog.resolve(version['path']).parent / 'linhagem.csv').exists()
+    output = gpd.read_file(catalog.resolve(version['path']))
+    assert not any(c.startswith('_icv_') for c in output.columns)
+    assert output.source_cod.is_unique
+    assert output.geometry.is_valid.all()
+    if key in ('go_sga', 'mt_asv'):
+        assert len(output) == 1
+        assert version['unused_count'] == 1
+    if 'embargo' in key and key != 'pi_embargo':
+        assert output.area.iloc[0] == pytest.approx(5000)
+    else:
+        # O segundo polígono intersecta o limite e NÃO deve ser cortado.
+        assert output.area.iloc[-1] == pytest.approx(10000)
+
+
+def test_missing_inputs_crs_and_consent_are_blocked(tmp_path):
+    c, r, body = setup_flow(tmp_path, 'mt_asv')
+    with pytest.raises(ValueError, match='Selecione a entrada'):
+        execute(c, r, dict(body, inputs={'base': r['id']}))
+    with pytest.raises(ValueError, match='metros'):
+        execute(c, r, dict(body, analysis_crs='EPSG:4674'))
+    with pytest.raises(ValueError, match='Confirme'):
+        execute(c, r, dict(body, acknowledge=False))
+    assert not c.get(r['id'])['versions']
+
+
+def test_quarantine_requires_choice_and_reports_row(tmp_path):
+    c, r, body = setup_flow(tmp_path, 'mt_asv')
+    frame = gpd.read_file(c.resolve(r['input']))
+    frame.loc[0, 'geometry'] = None
+    path = c.root / 'with_null.gpkg'
+    frame.to_file(path, index=False)
+    r = register(c, path, 'null', 'MT')
+    body['inputs']['base'] = r['id']
+    with pytest.raises(ValueError, match='ausente'):
+        execute(c, r, body)
+    result = execute(c, r, dict(body, quarantine=True))
+    v = result['versions'][-1]
+    assert v['audit']['quarantined'] == 1
+    assert v['summary']['records'] == 0
+    assert 'ausente/vazia' in (c.resolve(v['path']).parent / 'exclusoes.csv').read_text(encoding='utf-8-sig')
+
+
+def test_pi_html_dates_and_explicit_mapping():
+    attrs = ['123', 'January 2, 2024', 'Teresina', '15 de janeiro de 2025', 'TESTE', '5 ha']
+    frame = gpd.GeoDataFrame({'description': [''.join(f'<td>{v}</td>' for v in attrs)]}, geometry=[box(0, 0, 1, 1)], crs=4674)
+    audit = {'adaptations': [], 'date_blanks': {}}
+    output = extract_pi(frame, 'siga', audit)
+    assert output.deten.iloc[0] == 'TESTE'
+    assert output.Data_da_Em.iloc[0] == datetime(2024, 1, 2)
+    assert output.Valida_ate.iloc[0] == datetime(2025, 1, 15)
+    frame.description = '<td>incompleto</td>'
+    with pytest.raises(ValueError, match='HTML'):
+        extract_pi(frame, 'siga', audit)
+
+
+@pytest.mark.parametrize('value,mode,expected', [
+    ('00/00/24', 'mt_text', '2024-01-01'), ('40/13/24', 'mt_text', '2024-01-01'),
+    ('31/02/2024', 'mt_text', ''), ('1979', 'mt_text', ''), ('2027', 'mt_text', ''),
+    ('2024-03', 'mt_date', '2024-03-01'), ('01/01/27', 'mg_ief', ''),
+    ('ABC/2024', 'mg_year', '2024-01-01'), ('2024-01-01', 'object', ''),
+    (datetime(1899, 12, 30), 'mt_expira', ''), (datetime(2027, 1, 1), 'mt_author', ''),
+])
+def test_date_rules(value, mode, expected):
+    assert convert(value, mode) == expected
+    assert r_date('31/02/2024') is None
+
+
+def test_workflow_api_and_artifact_access(tmp_path):
+    c, r, body = setup_flow(tmp_path, 'mt_asv')
+    app = create_app(c.root)
+    client = app.test_client()
+    token = re.search(r'name="icv-token" content="([^"]+)"', client.get('/').text)[1]
+    headers = {'X-ICV-Token': token}
+    assert client.get('/api/workflows').status_code == 200
+    assert client.post(f'/api/loads/{r["id"]}/workflow-run', json=body).status_code == 403
+    response = client.post(f'/api/loads/{r["id"]}/workflow-run', json=body, headers=headers)
+    assert response.status_code == 200, response.json
+    v = response.json['versions'][-1]
+    assert 'path' not in v
+    base = f'/api/loads/{r["id"]}/artifacts/{v["id"]}/'
+    report = client.get(base+'relatorio.json')
+    assert report.status_code == 200 and 'path' not in report.json
+    assert client.get(base+'connection.json').status_code == 404
+    payload = io.BytesIO(c.resolve(r['input']).read_bytes())
+    uploaded = client.post('/api/upload', headers=headers, data={'source':'limite', 'uf':'MT', 'stage':'reference', 'file':(payload,'limite.gpkg')})
+    assert uploaded.json['stage'] == 'reference'
+
+
+def test_before_uses_original_diagnostics_and_schema_guard(tmp_path):
+    c, r, body = setup_flow(tmp_path, 'go_ipe')
+    summary = r['original']
+    assert combined_before([summary, summary])['polygons'] == 4
+    assert combined_before([summary, summary])['area_ha'] == pytest.approx(2 * summary['area_ha'])
+    preview = execute(c, r, body, dry_run=True)
+    assert preview['before']['area_ha'] == summary['area_ha']
+    c.set_baseline('GO:base', {'schema':dict(summary['schema'], missing='str'), 'load_id':r['id']})
+    with pytest.raises(ValueError, match='esquema incompatível'):
+        execute(c, r, body)
+
+
+def test_reference_role_cannot_be_filled_by_normal_base(tmp_path):
+    c, r, body = setup_flow(tmp_path, 'mt_asv')
+    bound = c.get(body['inputs']['limite'])
+    bound['stage'] = 'original'
+    c.save(bound)
+    with pytest.raises(ValueError, match='Referência'):
+        execute(c, r, body)

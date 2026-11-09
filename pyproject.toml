@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "icv-geoprocessamento"
+version = "0.3.0"
+description = "Base técnica vetorial do Produto 1.2 — TDR 076/2026"
+requires-python = ">=3.11"
+dependencies = [
+  "geopandas>=1.1,<2", "shapely>=2.1,<3", "pyproj>=3.7,<4",
+  "pandas>=2.2,<4", "numpy>=2,<3", "pyogrio>=0.11,<1", "SQLAlchemy>=2.0,<3",
+  "psycopg[binary]>=3.2,<4", "GeoAlchemy2>=0.17,<1"
+]
+
+[project.optional-dependencies]
+dashboard = ["Flask>=3.1,<4", "waitress>=3,<4"]
+dev = ["pytest>=8,<10", "pytest-cov>=6,<8", "ruff>=0.11,<1", "build>=1,<2", "pip-audit>=2,<3"]
+
+[project.scripts]
+icv-geo = "icv_geo.cli:main"
+icv-dashboard = "icv_geo.dashboard.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"icv_geo.dashboard" = ["templates/*.html", "static/*.css", "static/*.js", "static/*.ico"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: requires a disposable PostGIS database"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

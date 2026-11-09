@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "zones",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "zone_id": 1 }, "geometry": { "type": "Polygon", "coordinates": [ [ [ -56.998602270578267, -15.376777946299867 ], [ -56.99860227660573, -15.375873853603823 ], [ -56.999534092201877, -15.375873857502457 ], [ -56.999534090192725, -15.376777950198736 ], [ -56.998602270578267, -15.376777946299867 ] ] ] } }
+]
+}

@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "alerts",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "alert_id": 1 }, "geometry": { "type": "Polygon", "coordinates": [ [ [ -56.999068180385457, -15.376777948736654 ], [ -56.999068184403775, -15.375873856040467 ], [ -57.0, -15.375873857989788 ], [ -57.0, -15.376777950686094 ], [ -56.999068180385457, -15.376777948736654 ] ] ] } }
+]
+}
