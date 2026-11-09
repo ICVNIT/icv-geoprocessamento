@@ -1,0 +1,2 @@
+# Instala o pacote e suas dependências declaradas no pyproject.toml.
+.

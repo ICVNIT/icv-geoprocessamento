@@ -1,0 +1,159 @@
+# ICV — automação de geoprocessamento v0.3.0
+
+Produto 1.2, TDR 076/2026. Aplicação local com validação, preparação técnica, nove fluxos estaduais candidatos a homologação (GO, MT, PI e ASVs MG), relatórios, histórico e gravação explícita em tabela nova no PostGIS.
+
+Consulte o [guia dos fluxos estaduais e pendências](docs/FLUXOS_ESTADUAIS.md) antes de executar. Importar um arquivo não executa suas regras automaticamente: abra a carga, escolha **Processamento ICV por estado**, configure as entradas e confira a prévia.
+
+Esta versão não comprova equivalência com ArcGIS nem conclusão integral do produto contratual. Identificadores, áreas, reparos e saídas precisam de comparação com resultados legados e aceite do ICV. Embargos MG e pontos GO não possuem fluxo implementado com os scripts recebidos.
+
+O pacote Windows inclui o runtime; para código-fonte, veja a instalação abaixo. A senha continua protegida com DPAPI do Windows e restaurada no mesmo usuário/computador; veja [instruções](docs/SENHA_SALVA.md). O acervo SQLite e os arquivos locais são preservados; o PostGIS recebe saídas quando o operador solicita.
+
+## Instalação
+
+Python 3.11 ou superior. Execução local verificada no Windows/Python 3.14; as demais
+combinações são alvos da CI, ainda dependentes de execução no GitHub.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+```
+
+Linux/macOS: ativar com `source .venv/bin/activate`. Para uso sem ferramentas de
+desenvolvimento: `python -m pip install -r requirements.txt`.
+`pyproject.toml` é a fonte das dependências; o arquivo `requirements-tested.txt`
+registra as versões do ambiente usado nesta entrega, sem garantir compatibilidade
+de todos os sistemas. Para reproduzi-lo: `pip install -r requirements-tested.txt`
+e depois `pip install --no-deps .`. Atualizações devem passar pelos testes.
+
+## Demonstração sintética
+
+```powershell
+python examples/generate.py
+icv-geo validate examples/synthetic/alerts.geojson
+icv-geo run examples/synthetic/alerts.geojson examples/synthetic/zones.geojson --analysis-crs EPSG:31981
+icv-geo batch examples/batch.json
+```
+
+São retângulos fictícios; a interseção esperada é aproximadamente **0,5 ha**.
+EPSG:31981 (SIRGAS 2000 / UTM 21S) serve somente para este exemplo local: não é
+projeção aprovada para cobertura nacional. A definição de Albers/SIRGAS 2000
+registrada no Produto 1.1 precisa dos parâmetros e aprovação do ICV.
+
+Cada execução cria `runs/<identificador>/intersection.gpkg` e `manifest.json`,
+com hashes SHA-256, contagens, CRS, método de área e versões. Não sobrescreve
+execuções anteriores. Uma pasta com `FAILED` ou sem manifesto concluído não deve
+ser publicada. Em lote, interrompe no primeiro erro; jobs anteriores concluídos
+permanecem e uma nova execução gera novos identificadores.
+
+O pipeline demonstrativo lê GeoJSON ou GeoPackage com uma camada, valida,
+reprojeta explicitamente, intersecta e calcula área plana. `--repair` habilita
+reparo explícito. Mudanças de tipo são preservadas; contatos em linha/ponto
+fazem o cálculo de área recusar a saída para exigir uma decisão de negócio.
+Interseção vazia também não é publicada pelo pipeline demonstrativo.
+
+CRS ausente, geometrias nulas/vazias/inválidas são recusados. A área exige CRS
+projetado em metros; isso verifica unidades, **não** adequação cartográfica,
+área de uso, distorção ou transformação de datum homologada. Não usar troca de
+rótulo de CRS como reprojeção. Validade geométrica não comprova topologia de
+camada: sobreposições, lacunas e duplicidades precisam de regras específicas.
+
+## Módulos
+
+| Módulo | Responsabilidade |
+|---|---|
+| `config` | Variáveis de ambiente, sem segredos no código |
+| `validation` | CRS, geometrias e unidades |
+| `vector` | Reparo, reprojeção, interseção, spatial join, dissolve, append, normalização e área |
+| `database` | Leitura e escrita transacional PostGIS, identificação SQL restrita |
+| `pipeline` | Exemplo ponta a ponta, rastreabilidade e saídas isoladas |
+| `cli` | Validação, execução individual/lote e acesso ao banco |
+
+Spatial join usa relação um-para-muitos e preserva a geometria da esquerda;
+duplicação de linhas por múltiplas correspondências é esperada. Dissolve retém
+somente chave e geometria. Append exige esquema/tipos idênticos, sem deduplicar.
+Normalização requer mapeamento explícito e falha nas conversões inválidas.
+Não há regras de datas, nomes de detentores, precedência, publicação interna/
+externa ou conversão de R/ArcPy implementadas nesta base.
+
+## PostGIS e ambiente
+
+Administrador deve criar banco, extensão PostGIS e usuário com acesso mínimo.
+Não há instalação automática de servidor ou extensão. Configure a URL por
+variável de ambiente ou pelo gerenciador de segredos adotado pelo ICV:
+
+```powershell
+$env:ICV_DATABASE_URL = "postgresql+psycopg://usuario:SENHA@localhost:5432/icv"
+$env:ICV_LOG_LEVEL = "INFO"
+icv-geo db-check
+icv-geo db-load runs/IDENTIFICADOR/intersection.gpkg tabela_nova
+```
+
+O exemplo contém placeholder, nunca uma senha real. Evite credenciais no histórico
+do terminal; injete-as por mecanismo seguro em produção. `.env.example` documenta
+variáveis, mas `.env` não é carregado automaticamente. Em conexão remota exigir TLS
+com verificação do certificado e identidade do servidor.
+
+Escrita usa transação e falha se a tabela existe; não há replace/append destrutivo.
+Leitura espera coluna `geometry`; gravação requer SRID EPSG reconhecido. Para CRS
+customizado, registrar SRID e definir contrato antes de ampliar o adaptador.
+GeoAlchemy2 cria índice espacial na escrita padrão; verificar planos e índices
+no ambiente real. Nenhuma otimização de volume nacional foi demonstrada.
+
+Logs JSON vão para stderr com eventos e classe do erro, sem conteúdo de linhas,
+SQL ou credenciais. Saídas úteis vão para stdout. CLI retorna 0 em sucesso, 1 em
+falha de execução e 2 em erro de argumentos. Para diagnóstico detalhado use as
+funções Python em ambiente restrito; não publique exceções brutas.
+
+## Qualidade
+
+```powershell
+ruff check .
+pytest -m "not integration" --cov=icv_geo
+python -m build
+```
+
+O teste de integração exige banco **descartável** com PostGIS e permissão para
+criar/remover schemas. Ele usa apenas um schema aleatório `test_<uuid>`:
+
+```powershell
+$env:ICV_TEST_DATABASE_URL = "postgresql+psycopg://usuario:SENHA@localhost:5432/icv_test"
+pytest -m integration
+```
+
+Sem essa variável o teste é ignorado, nunca registrado como integração aprovada.
+A CI inclui Windows/Linux, Python 3.11/3.14, PostGIS descartável, build e pip-audit.
+Dependabot prepara atualizações de dependências e Actions. Ver `SECURITY.md` para
+configurações que precisam ser habilitadas na conta GitHub.
+
+## Preparação do GitHub
+
+Dentro desta pasta, após revisar arquivos e direitos de publicação:
+
+```text
+git init -b main
+git add .
+git commit -m "Implementa base técnica inicial do Produto 1.2"
+git remote add origin URL_DO_REPOSITORIO_AUTORIZADO
+git push -u origin main
+```
+
+Nenhum dado recebido, TDR, relatório privado ou segredo deve entrar no repositório.
+Não foi atribuída licença sem decisão do titular; definir licença e autoria antes
+de publicação pública. `docs/HOMOLOGACAO.md` detalha o material e os critérios
+pendentes. `docs/VALIDACAO.md` registra somente verificações efetivamente executadas.
+
+## Referências técnicas
+
+- TDR 076/2026, páginas 3–4: arquitetura, migração, segurança, CLI e Produto 1.2.
+- [GeoPandas overlay](https://geopandas.org/en/stable/docs/reference/api/geopandas.overlay.html)
+- [GeoPandas make_valid](https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.make_valid.html)
+- [SQLAlchemy engines](https://docs.sqlalchemy.org/en/20/core/engines.html)
+- [PostGIS](https://postgis.net/docs/)
+
+O TDR e os diagnósticos locais foram consultados; não são redistribuídos no pacote.
+
+Na v0.2.1, configure o PostGIS pela tela Configurações. O perfil sem senha fica salvo; a senha permanece somente na memória durante a execução.
+
+Executável portátil Windows disponível na v0.2.2. Consulte [guia do executável](docs/EXECUTAVEL_WINDOWS.md).
