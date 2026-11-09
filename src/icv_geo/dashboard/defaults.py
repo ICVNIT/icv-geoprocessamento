@@ -1,0 +1,73 @@
+"""Explicit source bindings and reusable IBGE 2024 references."""
+import unicodedata
+from .recipes import RECIPES
+
+
+def normalized(value):
+    return " ".join("".join(c for c in unicodedata.normalize("NFKD", value.casefold())
+                            if not unicodedata.combining(c)).split())
+
+
+ALIASES = {
+    "go_ipe": ["ASVs IPÊ", "ASV IPÊ"],
+    "go_sga": ["ASVs SGA", "Licenças SGA"],
+    "go_embargo": ["Embargos poligonais", "Embargos SEMAD"],
+    "mt_asv": ["ASVs SEMA", "ASVs SEMA — filtradas"],
+    "mt_embargo": ["Embargos SEMA"],
+    "pi_asv": ["ASVs SIGA", "ASVs SIGA · revisada recebida"],
+    "pi_embargo": ["Embargos"],
+    "mg_ief": ["ASVs IEF", "MG IEF"],
+    "mg_feam": ["ASVs FEAM", "MG FEAM"],
+}
+
+
+def source_key(record):
+    return "source:" + record["uf"] + ":" + normalized(record["source"])
+
+
+def resolve(catalog, record):
+    if record["stage"] == "reference":
+        return dict(workflow=None, limite=None)
+    key = catalog.default(source_key(record))
+    if not key:
+        for candidate, aliases in ALIASES.items():
+            spec = RECIPES[candidate]
+            if spec["uf"] == record["uf"] and normalized(record["source"]) in {
+                normalized(v) for v in aliases + [spec["label"]]
+            }:
+                key = candidate
+                break
+    limit = catalog.default("ibge2024:" + record["uf"])
+    if not limit:
+        candidates = [r for r in catalog.all() if r["uf"] == record["uf"]
+                      and r["stage"] == "reference" and "ibge" in normalized(r["source"] + " " + r["filename"])
+                      and "2024" in r["source"] + r["filename"]]
+        if len(candidates) == 1:
+            limit = candidates[0]["id"]
+    return dict(workflow=key, limite=limit)
+
+
+def configure(catalog, record, body):
+    key = body.get("workflow")
+    if record["stage"] == "reference" or key not in RECIPES or RECIPES[key]["uf"] != record["uf"]:
+        raise ValueError("Escolha o fluxo correspondente à fonte e ao estado.")
+    limit = catalog.get(body.get("limite", ""))
+    if limit["stage"] != "reference" or limit["uf"] != record["uf"]:
+        raise ValueError("O limite deve ser uma referência do mesmo estado.")
+    if body.get("confirm_ibge2024") is not True:
+        raise ValueError("Confirme que a referência corresponde ao limite estadual IBGE 2024.")
+    catalog.set_default(source_key(record), key)
+    catalog.set_default("ibge2024:" + record["uf"], limit["id"])
+
+
+def apply(catalog, record, body):
+    binding = resolve(catalog, record)
+    if not binding["workflow"] or not binding["limite"]:
+        raise ValueError("Configure uma vez o fluxo desta fonte e o limite IBGE 2024 do estado.")
+    if body.get("workflow") and body["workflow"] != binding["workflow"]:
+        raise ValueError("O fluxo enviado difere do padrão obrigatório desta fonte.")
+    inputs = dict(body.get("inputs") or {})
+    if inputs.get("limite") and inputs["limite"] != binding["limite"]:
+        raise ValueError("O limite enviado difere do padrão IBGE 2024 do estado.")
+    inputs.update(base=record["id"], limite=binding["limite"])
+    return dict(body, workflow=binding["workflow"], inputs=inputs)

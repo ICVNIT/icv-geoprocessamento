@@ -10,6 +10,7 @@ class Catalog:
         self.root.mkdir(parents=True, exist_ok=True)
         with self.connect() as conn:
             conn.execute("CREATE TABLE IF NOT EXISTS loads (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+            conn.execute("CREATE TABLE IF NOT EXISTS defaults (key TEXT PRIMARY KEY, payload TEXT NOT NULL)")
             conn.execute("CREATE TABLE IF NOT EXISTS baselines (source TEXT PRIMARY KEY, payload TEXT NOT NULL)")
 
     @contextmanager
@@ -53,3 +54,13 @@ class Catalog:
         if not path.is_relative_to(self.root):
             raise ValueError("Caminho fora do catálogo.")
         return path
+
+    def default(self, key):
+        with self.connect() as conn:
+            row = conn.execute("SELECT payload FROM defaults WHERE key = ?", (key,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def set_default(self, key, value):
+        with self.connect() as conn:
+            conn.execute("INSERT INTO defaults VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET payload=excluded.payload",
+                         (key, json.dumps(value, ensure_ascii=False)))

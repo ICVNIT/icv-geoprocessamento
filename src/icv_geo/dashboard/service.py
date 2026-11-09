@@ -257,10 +257,12 @@ def prepare(catalog, record, *, repair=False, rewrite=False):
 
 
 def public_record(catalog, record):
+    from .defaults import resolve
     result = {k: v for k, v in record.items() if k not in {"input"}}
     result["versions"] = [{k: v for k, v in p.items() if k != "path"} for p in record["versions"]]
     baseline = catalog.baseline(record["uf"] + ":" + record["source"])
     current = record.get("mapped_schema") or (record.get("original") or {}).get("schema", {})
     result["diff"] = schema_diff(current, baseline["schema"] if baseline else None)
+    result["defaults"] = resolve(catalog, record)
     result["baseline_id"] = baseline["load_id"] if baseline else None
     return result

@@ -16,6 +16,7 @@ from ..database import engine_from_url, healthcheck, write_table
 from .catalog import Catalog
 from .connection import ConnectionSettings
 from .recipes import public_recipes
+from .defaults import apply, configure, resolve
 from .workflows import execute
 from .service import (AREA_LABEL, check_month, extract_archive, now, prepare, public_record,
                       read_layer, register, revalidate)
@@ -94,15 +95,24 @@ def create_app(data_dir=None):
     def workflows():
         return jsonify(workflows=public_recipes())
 
+    @app.post("/api/loads/<identifier>/workflow-defaults")
+    def workflow_defaults(identifier):
+        with mutation_lock:
+            record = catalog.get(identifier)
+            configure(catalog, record, request.get_json())
+            record["events"].append({"time": now(), "action": "Padrão de processamento e limite IBGE 2024 configurados"})
+            catalog.save(record)
+            return jsonify(ok=True)
+
     @app.post("/api/loads/<identifier>/workflow-preview")
     def workflow_preview(identifier):
         with mutation_lock:
-            return jsonify(execute(catalog, catalog.get(identifier), request.get_json(), dry_run=True))
+            return jsonify(execute(catalog, catalog.get(identifier), apply(catalog, catalog.get(identifier), request.get_json()), dry_run=True))
 
     @app.post("/api/loads/<identifier>/workflow-run")
     def workflow_run(identifier):
         with mutation_lock:
-            result = execute(catalog, catalog.get(identifier), request.get_json())
+            result = execute(catalog, catalog.get(identifier), apply(catalog, catalog.get(identifier), request.get_json()))
             return jsonify(public_record(catalog, result))
 
     @app.get("/api/loads/<identifier>/artifacts/<version>/<filename>")
@@ -148,6 +158,8 @@ def create_app(data_dir=None):
     def preparation(identifier):
         with mutation_lock:
             body = request.get_json()
+            if resolve(catalog, catalog.get(identifier))["workflow"]:
+                raise ValueError("Esta fonte possui fluxo estadual obrigatório. Execute o processamento ICV.")
             if body.get("acknowledge") is not True:
                 raise ValueError("Confirme que esta é uma preparação técnica, sem regras legadas.")
             result = prepare(catalog, catalog.get(identifier), repair=body.get("repair") is True,
