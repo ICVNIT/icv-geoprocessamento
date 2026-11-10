@@ -257,3 +257,35 @@ Resultados vazios ou inválidos não são enviados; devem ser revisados no acerv
 O acervo e o histórico SQLite continuam necessários. Isso não migra o catálogo
 inteiro para PostgreSQL nem envia originais ou limites da biblioteca ao banco.
 A publicação no banco é armazenamento do resultado, não homologação pelo ICV.
+
+
+### Prévia espacial e imagem para apresentação
+
+Em uma carga com fluxo implementado, confira entradas/datas e autorizações e clique
+Conferir prévia do processamento. A janela de mapa exibe a base original, o resultado
+previsto, exclusões, resultados cujas entradas tiveram reparo e o limite IBGE.
+Ative/desative camadas, arraste, amplie, enquadre os dados ou o limite. Clique em uma
+feição ou busque um processo para consultar campos técnicos e motivos de exclusão.
+Detentores e CPF/CNPJ não são enviados ao mapa. Áreas e contagens antes/depois
+permanecem calculadas pelo fluxo completo; áreas parciais são identificadas.
+
+Baixar imagem PNG gera uma imagem de 1800 × 1280 com o enquadramento atual, camadas
+visíveis, legenda, contagens exibidas/totais, métricas e identificação de prévia não
+homologada. O mapa funciona offline, sem tiles ou imagens de satélite; a grade é
+orientativa e não deve ser usada para medir área/distância. A camada original permite
+comparar remoções parciais por desembargo com a saída; a camada de excluídas mostra
+feições inteiramente separadas, na posição original quando representável.
+
+Para limitar o volume no navegador, cada camada admite até 1500 feições e um orçamento
+de vértices, até 160 mil no conjunto. Pode haver amostragem e simplificação somente
+nas cópias visuais. A interface e a imagem informam omissões/simplificações; não se
+deve interpretar ausência no mapa como ausência no processamento. Até 300 registros
+de exclusão são listados na prévia, com total informado. Os relatórios da execução
+mantêm a lista completa. Geometrias ausentes ou não representáveis não ganham
+localização inventada. Reparos de uma entrada são rastreados por papel e linha original.
+
+A prévia não cria versão processada, não modifica entradas e nunca publica no PostGIS,
+mesmo quando Enviar resultado estiver marcado. A referência IBGE pode ser copiada
+para o acervo na primeira utilização para rastreabilidade. Alterar parâmetros invalida
+a prévia mostrada; recalcule para comparar. Executar fluxo recalcula o resultado com
+os parâmetros atuais. Nenhuma equivalência com ArcGIS é alegada.
