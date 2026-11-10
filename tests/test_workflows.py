@@ -70,7 +70,7 @@ def test_all_recipes_execute_and_preserve_inputs(tmp_path, key):
     if key in ('go_sga', 'mt_asv'):
         assert len(output) == 1
         assert version['unused_count'] == 1
-    if 'embargo' in key and key != 'pi_embargo':
+    if any(b['erase'] for b in RECIPES[key]['branches']):
         assert output.area.iloc[0] == pytest.approx(5000)
     else:
         # O segundo polígono intersecta o limite e NÃO deve ser cortado.
@@ -172,3 +172,30 @@ def test_reference_role_cannot_be_filled_by_normal_base(tmp_path):
     c.save(bound)
     with pytest.raises(ValueError, match='Referência'):
         execute(c, r, body)
+
+
+def test_es_rules_and_automatic_binding(tmp_path):
+    from icv_geo.dashboard.defaults import resolve
+    c, r, body = setup_flow(tmp_path, 'es_embargo')
+    r['source'] = 'Embargos IDAF'
+    c.save(r)
+    assert resolve(c, r)['workflow'] == 'es_embargo'
+    result = execute(c, r, body)
+    frame = gpd.read_file(c.resolve(result['versions'][-1]['path']))
+    assert set(frame.source) == {'IDAF/ES'}
+    assert set(frame.uf) == {'ES'}
+    assert frame.iloc[0].source_cod == 'es-emb-0-2020/2024'
+    assert frame.iloc[0].descriptio == 'Desmatamento-Desmatamento'
+    assert frame.iloc[0].embargo_dt == '2024-01-02'
+    assert frame.iloc[0].charged_at == '2024-01-02'
+    assert set(frame.detentor) == {' '}
+    assert set(frame.cpf_cnpj_d) == {' '}
+
+
+@pytest.mark.parametrize('value,expected', [
+    ('02/03/2024', '2024-03-02'), ('31/12/1979', ''),
+    ('01/01/1980', '1980-01-01'), ('31/12/2026', '2026-12-31'),
+    ('01/01/2027', ''), ('31/02/2024', ''), ('', ''), ('2024', ''),
+])
+def test_es_dates(value, expected):
+    assert convert(value, 'es_date') == expected

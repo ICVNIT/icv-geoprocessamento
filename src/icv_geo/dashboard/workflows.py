@@ -188,12 +188,12 @@ def normalize(frame, branch, key, base_date, audit):
     output["src_cd_pro"] = process
     # IDs locais reproduzíveis, sem fingir OBJECTIDs temporários do ArcGIS.
     ids = frame["_icv_row"].map(lambda n: str(int(n)))
-    separator = "-" if "-asv-" in branch["prefix"] else ""
+    separator = "-" if "-asv-" in branch["prefix"] or key == "es_embargo" else ""
     output["source_cod"] = branch["prefix"] + ids + separator + process
     desc = branch["description"]
     output["descriptio"] = " " if not desc else values(desc[0])
     if len(desc) == 2:
-        output["descriptio"] = output["descriptio"] + " - " + values(desc[1])
+        output["descriptio"] = output["descriptio"] + ("-" if key == "es_embargo" else " - ") + values(desc[1])
     if key == "go_ipe":
         output["descriptio"] = output["descriptio"].str.slice(0, 250)
     embargo = "embargo" in key

@@ -14,6 +14,11 @@ def recipe(label, uf, script, branches, notes=""):
 
 
 RECIPES = {
+    "es_embargo": recipe("ES · Embargos IDAF", "ES", "08 - Espirito Santo.py", [
+        branch("base", "Fiscalizações IDAF revisadas", "PROCESSO ITEM SUBITEM IUF_DATA DATA_DA_VI",
+               "IDAF/ES", "PROCESSO", ["ITEM", "SUBITEM"], prefix="es-emb-",
+               dates={"embargo_dt": ["IUF_DATA", "es_date"], "charged_at": ["DATA_DA_VI", "es_date"]})],
+        "Requer fiscalizações_rev e limite ES IBGE 2024. Preparação da base revisada não consta deste script. Datas usam dia primeiro e anos de 1980 a 2026, conforme legado. Datas incompletas ficam vazias e são contadas no relatório para não depender do dia de execução. Identificadores usam a linha original, não o FID temporário do ArcGIS."),
     "go_ipe": recipe("GO · ASVs IPÊ", "GO", "07 - Goiás (tranps. ativa sga ipê - poligono_ASV).py", [
         branch("base", "ASVs IPÊ", "codigosoli tipolicenc descricaoa dataemissa datavalida",
                "SEMAD/GO", "codigosoli", ["tipolicenc", "descricaoa"], prefix="go-asv-",
