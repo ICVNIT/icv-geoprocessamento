@@ -51,3 +51,42 @@ def read_table(engine, table, schema="public"):
     with engine.connect() as connection:
         result = gpd.read_postgis(query, connection, geom_col="geometry")
     return validate(result)
+
+
+def publish_version(frame, engine, table, schema, version_id, file_hash):
+    """Publish a processed copy and its receipt atomically; retries do not duplicate it."""
+    validate(frame)
+    identifier(table)
+    identifier(schema)
+    if table == "icv_publications":
+        raise ValueError("Nome reservado para o registro de publicações")
+    stored = frame.to_crs(epsg=4674)
+    validate(stored)
+    if stored.geometry.name != "geometry":
+        stored = stored.rename_geometry("geometry")
+    receipt = f'"{schema}"."icv_publications"'
+    with engine.begin() as conn:
+        conn.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key))"),
+                     {"key": schema + ":icv_publications"})
+        conn.execute(text(f"""CREATE TABLE IF NOT EXISTS {receipt} (
+            version_id text PRIMARY KEY, file_hash text NOT NULL,
+            table_name text NOT NULL UNIQUE, srid integer NOT NULL,
+            records bigint NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+        )"""))
+        previous = conn.execute(text(f"SELECT * FROM {receipt} WHERE version_id=:version"),
+                                {"version": version_id}).mappings().first()
+        if previous:
+            if previous["file_hash"] != file_hash or previous["table_name"] != table:
+                raise ValueError("Esta versão já foi enviada com outro arquivo ou tabela")
+            exists = conn.execute(text("SELECT to_regclass(:name)"),
+                                  {"name": f'"{schema}"."{table}"'}).scalar_one()
+            if exists is None:
+                raise ValueError("Tabela publicada não encontrada; confira o banco antes de reenviar")
+            return dict(table=table, schema=schema, srid=4674,
+                        records=previous["records"], already_published=True)
+        stored.to_postgis(table, conn, schema=schema, if_exists="fail", index=False)
+        conn.execute(text(f"""INSERT INTO {receipt}
+            (version_id,file_hash,table_name,srid,records)
+            VALUES (:version,:hash,:table,4674,:records)"""),
+                     {"version": version_id, "hash": file_hash, "table": table, "records": len(stored)})
+    return dict(table=table, schema=schema, srid=4674, records=len(stored), already_published=False)

@@ -12,15 +12,16 @@ from uuid import uuid4
 from flask import Flask, abort, jsonify, render_template, request, send_file
 from werkzeug.exceptions import HTTPException
 
-from ..database import engine_from_url, healthcheck, write_table
+from ..database import engine_from_url, healthcheck
 from .catalog import Catalog
 from .connection import ConnectionSettings
 from .recipes import public_recipes
 from .boundary_library import UFS, references, archive
 from .defaults import apply, configure, resolve
 from .workflows import execute
+from .publication import send
 from .service import (AREA_LABEL, check_month, extract_archive, now, prepare, public_record,
-                      read_layer, register, revalidate)
+                      register, revalidate)
 
 
 def create_app(data_dir=None):
@@ -121,6 +122,8 @@ def create_app(data_dir=None):
     def workflow_run(identifier):
         with mutation_lock:
             result = execute(catalog, catalog.get(identifier), apply(catalog, catalog.get(identifier), request.get_json()))
+            if request.get_json().get("publish_result") is True:
+                send(catalog, result, connection)
             return jsonify(public_record(catalog, result))
 
     @app.get("/api/loads/<identifier>/artifacts/<version>/<filename>")
@@ -259,18 +262,9 @@ def create_app(data_dir=None):
             if body.get("acknowledge") is not True:
                 raise ValueError("Confirme a gravação de dados internos no banco configurado.")
             record = catalog.get(identifier)
-            if not record["versions"]:
-                raise ValueError("Prepare uma versão antes de gravar no banco.")
-            frame = read_layer(catalog.resolve(record["versions"][-1]["path"]))
-            engine = engine_from_url(connection.active_url)
-            try:
-                write_table(frame, engine, body.get("table", ""), body.get("schema", "public"))
-            finally:
-                engine.dispose()
-            record["events"].append({"time": now(), "action": "Versão técnica gravada em tabela nova no PostGIS",
-                                      "table": body.get("table"), "schema": body.get("schema", "public")})
-            catalog.save(record)
-            return jsonify(ok=True)
+            receipt = send(catalog, record, connection, version_id=body.get("version_id"),
+                           table=body.get("table") or None, schema=body.get("schema") or None)
+            return jsonify(ok=receipt["status"] == "published", publication=receipt)
 
     return app
 
