@@ -1,7 +1,7 @@
-include README.md SECURITY.md requirements*.txt .env.example .gitignore
+include README.md requirements*.txt .env.example .gitignore
 include Abrir_dashboard.cmd Instalar_dashboard.cmd
 recursive-include scripts *.py
-recursive-include docs *.md *.json *.xml
+prune docs
 recursive-include examples *.py *.json *.geojson
 recursive-include tests *.py
 recursive-include .github *.yml
