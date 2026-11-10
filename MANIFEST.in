@@ -7,3 +7,5 @@ recursive-include tests *.py
 recursive-include .github *.yml
 
 recursive-include scripts *.spec
+
+recursive-include src/icv_geo/dashboard/boundaries *.zip *.json

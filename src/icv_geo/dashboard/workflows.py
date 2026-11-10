@@ -244,6 +244,7 @@ def execute(catalog, primary, body, *, dry_run=False):
     for role, frame in frames.items():
         audit["inputs"][role] = dict(load_id=records[role]["id"], sha256=records[role]["sha256"],
                                      filename=records[role]["filename"], encoding=records[role]["encoding"],
+                                     provenance=records[role].get("provenance"),
                                      mapping=records[role]["mapping"], summary=inspect_frame(frame.drop(columns="_icv_row")))
     boundary = clean(frames["limite"], "limite", options, audit, exclusions, boundary=True).to_crs(crs)
     if not np.isfinite(boundary.total_bounds).all() or not boundary.is_valid.all():

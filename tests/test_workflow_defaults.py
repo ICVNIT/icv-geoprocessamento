@@ -16,9 +16,9 @@ def records(tmp_path):
 
 def test_known_source_automatic_and_mandatory(tmp_path):
     c, base, limit = records(tmp_path)
-    assert resolve(c, base) == dict(workflow="mg_feam", limite="limit")
+    assert resolve(c, base) == dict(workflow="mg_feam", limite="ibge2024-MG")
     body = apply(c, base, {})
-    assert body == dict(workflow="mg_feam", inputs=dict(base="base", limite="limit"))
+    assert body == dict(workflow="mg_feam", inputs=dict(base="base", limite="ibge2024-MG"))
     with pytest.raises(ValueError, match="fluxo enviado"):
         apply(c, base, dict(workflow="mg_ief"))
     with pytest.raises(ValueError, match="limite enviado"):
@@ -37,9 +37,8 @@ def test_binding_survives_restart_and_next_month(tmp_path):
 def test_ambiguous_reference_and_unknown_source_block(tmp_path):
     c, base, limit = records(tmp_path)
     c.save(dict(limit, id="second"))
-    assert resolve(c, base)["limite"] is None
-    with pytest.raises(ValueError, match="Configure"):
-        apply(c, base, {})
+    assert resolve(c, base)["limite"] == "ibge2024-MG"
+    assert apply(c, base, {})["inputs"]["limite"] == "ibge2024-MG"
     configure(c, base, dict(workflow="mg_feam", limite="limit", confirm_ibge2024=True))
     assert resolve(c, base)["limite"] == "limit"
     assert resolve(c, dict(base, source="ASVs FEAM antiga duvidosa"))["workflow"] is None

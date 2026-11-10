@@ -166,11 +166,10 @@ em MG usa `mg_feam` (lógica dos scripts pol_b/pol_c recebidos, que diferem na d
 O sistema não executa arquivos Python enviados: aplica a implementação das regras,
 ainda sujeita à homologação. Datas e opções de reparo continuam explícitas.
 
-Uma referência do mesmo estado, identificada como IBGE 2024 pelo nome da fonte/arquivo,
-é preenchida automaticamente quando há exatamente uma candidata. Isso não certifica
-a procedência do arquivo. Se faltar referência ou houver várias, configure o padrão
-na seção de processamento. A escolha explícita do limite vale para as próximas
-execuções do estado. Nunca escolhemos silenciosamente a referência mais recente.
+O aplicativo inclui uma biblioteca offline com os limites oficiais IBGE 2024 das
+27 unidades da federação. A referência do estado é selecionada automaticamente,
+sem importação manual. Uma escolha explícita anterior é preservada e aparece
+na configuração do fluxo; é possível voltar à referência da biblioteca nessa tela.
 
 Fontes reconhecidas usam correspondência exata de nomes cadastrados (ignorando caixa,
 acentos e espaços repetidos), sem inferência por semelhança ou somente pela UF.
@@ -204,3 +203,28 @@ produz essa revisão, limite ES IBGE 2024 usado pelo ICV e resultado legado para
 comparação. Testes sintéticos não substituem essa comparação. Os scripts
 federais idênticos foram mantidos como referência; não foram ativados como
 fluxos executáveis nesta atualização e ainda dependem das entradas discutidas.
+
+
+### Biblioteca de limites IBGE 2024 (10/11/2026)
+
+A tela Biblioteca de limites lista as 27 UFs (incluindo DF), edição, CRS, URL de
+origem, SHA-256 e disponibilidade de fluxos, com download do ZIP original.
+Os arquivos são distribuídos com o aplicativo e funcionam sem internet.
+A importação aceita todas as UFs; fluxos específicos continuam disponíveis apenas
+onde implementados. Limite nacional e biomas são camadas distintas, não incluídas.
+
+Os arquivos oficiais estão em `src/icv_geo/dashboard/boundaries`, acompanhados de
+manifesto com URL e hash. Na primeira execução que utiliza uma referência, uma cópia
+é preservada no acervo com identificador estável. Essa cópia não aparece como carga
+mensal nem altera indicadores ou relatórios de bases. O arquivo distribuído é
+verificado por hash antes de uso, e as cópias são verificadas pelo processamento.
+As referências da biblioteca não podem receber mapeamentos ou alterações pela API.
+Os relatórios de execução registram a procedência do limite. Não há atualização
+silenciosa de edição nem substituição de configurações explícitas já salvas.
+
+Origem: https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2024/UFs/
+
+Verificado: 27 arquivos completos, geometrias válidas, UF correspondente e
+SIRGAS 2000 (EPSG:4674). A correspondência com eventuais cópias modificadas pelo ICV
+permanece parte da homologação. Para manutenção, uma edição futura deve ter nova
+identificação, manifesto e testes; não substituir os arquivos 2024 por outra edição.

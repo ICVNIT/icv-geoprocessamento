@@ -38,3 +38,6 @@ desktop.lock
 *.exe
 # Evidências locais podem conter caminhos e metadados do acervo.
 docs/evidence/
+
+# Official IBGE reference library distributed with the application.
+!src/icv_geo/dashboard/boundaries/*.zip
