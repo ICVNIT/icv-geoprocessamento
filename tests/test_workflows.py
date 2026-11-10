@@ -219,3 +219,34 @@ def test_automatic_publication_failure_keeps_processed_result(tmp_path,monkeypat
     retry=client.post(f'/api/loads/{r["id"]}/publish',json=dict(version_id=v['id'],acknowledge=True),headers=headers)
     assert retry.json['publication']['status']=='pending'
     assert len(c.get(r['id'])['versions'])==1
+
+
+def test_visual_preview_is_readonly_and_has_real_exclusions(tmp_path):
+    import json
+    c,r,body=setup_flow(tmp_path,'mt_asv')
+    result=execute(c,r,dict(body,visual_preview=True,publish_result=True),dry_run=True)
+    layers={layer['id']:layer for layer in result['map']['layers']}
+    assert layers['original']['total']==2 and layers['result']['total']==1
+    assert layers['excluded']['total']==1
+    assert 'filtro' in layers['excluded']['features'][0]['properties']['motivo']
+    assert result['map']['exclusions_total']==1
+    assert len(c.get(r['id'])['versions'])==0
+    assert not (c.root/'prepared').exists()
+    serialized=json.dumps(result['map'],allow_nan=False)
+    assert 'CPF_CNPJ' not in serialized and 'EMPREENDIM' not in serialized
+    assert result['summary']['records']==1
+
+
+def test_visual_preview_handles_missing_geometry(tmp_path):
+    c,r,body=setup_flow(tmp_path,'mg_feam')
+    frame=gpd.read_file(c.resolve(r['input']))
+    frame.loc[0,'geometry']=None
+    frame.to_file(c.resolve(r['input']))
+    from icv_geo.dashboard.service import fingerprint
+    r['sha256']=fingerprint(c.resolve(r['input']))
+    c.save(r)
+    result=execute(c,r,dict(body,visual_preview=True,quarantine=True),dry_run=True)
+    layers={layer['id']:layer for layer in result['map']['layers']}
+    assert layers['excluded']['total']==1 and layers['excluded']['displayed']==0
+    assert layers['excluded']['omitted']==1
+    assert 'ausente' in result['map']['exclusions'][0]['reason']

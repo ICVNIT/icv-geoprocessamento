@@ -92,6 +92,7 @@ def clean(frame, role, options, audit, exclusions, *, boundary=False):
             try:
                 repaired = make_valid(geom)
                 audit["repaired"] += 1
+                audit.setdefault("repair_features", []).append(dict(role=role, input_row=int(row["_icv_row"])))
                 audit["changed_geometry_types"] += int(repaired.geom_type != geom.geom_type)
                 geom = repaired
             except GEOSException:
@@ -322,6 +323,10 @@ def execute(catalog, primary, body, *, dry_run=False):
                    unused_count=len(discarded), repaired=audit["repaired"],
                    changed_geometry_types=audit["changed_geometry_types"])
     if dry_run:
+        if body.get("visual_preview") is True:
+            from .preview import build_preview
+            details["map"] = build_preview(frames, output, boundary, spec, exclusions,
+                                           audit.get("repair_features", []), crs)
         return details
     if body.get("acknowledge") is not True:
         raise ValueError("Confirme as adaptações e o uso para testes antes de gravar o resultado.")
