@@ -289,3 +289,7 @@ mesmo quando Enviar resultado estiver marcado. A referência IBGE pode ser copia
 para o acervo na primeira utilização para rastreabilidade. Alterar parâmetros invalida
 a prévia mostrada; recalcule para comparar. Executar fluxo recalcula o resultado com
 os parâmetros atuais. Nenhuma equivalência com ArcGIS é alegada.
+
+### Referência vigente dos campos
+
+As planilhas de controle recebidas em 10/11/2026 confirmam `expira_dat` (ASVs) e `src_cd_pro` (ASVs e embargos). Estes nomes prevalecem sobre `expira_at` e `src_cd_aut` da nota anterior. Ver [decisão, células de referência e pendências](docs/referencia_campos_2026-09.md). A decisão não altera tabelas já publicadas.
