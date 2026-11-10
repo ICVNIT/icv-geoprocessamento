@@ -199,3 +199,23 @@ def test_es_rules_and_automatic_binding(tmp_path):
 ])
 def test_es_dates(value, expected):
     assert convert(value, 'es_date') == expected
+
+
+def test_automatic_publication_failure_keeps_processed_result(tmp_path,monkeypatch):
+    from icv_geo.dashboard.defaults import configure
+    from icv_geo.dashboard import publication
+    c,r,body=setup_flow(tmp_path,'mt_asv')
+    configure(c,r,dict(workflow='mt_asv',limite=body['inputs']['limite'],confirm_ibge2024=True))
+    app=create_app(c.root)
+    client=app.test_client()
+    token=re.search(r'name="icv-token" content="([^\"]+)"',client.get('/').text)[1]
+    headers={'X-ICV-Token':token}
+    monkeypatch.setattr(publication,'engine_from_url',lambda url: (_ for _ in ()).throw(RuntimeError('secret-password')))
+    response=client.post(f'/api/loads/{r["id"]}/workflow-run',json=dict(body,publish_result=True),headers=headers)
+    assert response.status_code==200
+    v=response.json['versions'][-1]
+    assert v['publication']['status']=='pending'
+    assert 'secret-password' not in response.text
+    retry=client.post(f'/api/loads/{r["id"]}/publish',json=dict(version_id=v['id'],acknowledge=True),headers=headers)
+    assert retry.json['publication']['status']=='pending'
+    assert len(c.get(r['id'])['versions'])==1

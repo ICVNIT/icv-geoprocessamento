@@ -228,3 +228,32 @@ Verificado: 27 arquivos completos, geometrias válidas, UF correspondente e
 SIRGAS 2000 (EPSG:4674). A correspondência com eventuais cópias modificadas pelo ICV
 permanece parte da homologação. Para manutenção, uma edição futura deve ter nova
 identificação, manifesto e testes; não substituir os arquivos 2024 por outra edição.
+
+
+### Envio de resultados ao PostgreSQL (10/11/2026)
+
+Configure a conexão no aplicativo. O fluxo estadual apresenta a opção marcada
+Enviar somente o resultado ao PostgreSQL após processar. Desmarque para manter
+apenas a versão local. A importação e a prévia nunca enviam as bases originais.
+
+Cada resultado é enviado a uma tabela nova em public, com nome automático
+icv_<uf>_<id da versão>. A cópia enviada usa SIRGAS 2000 (EPSG:4674), preservando
+as colunas de área calculadas no processamento; o arquivo local mantém seu CRS.
+Não calcular hectares diretamente com ST_Area(geometry)/10000 sobre essa geometria
+em graus. O envio manual permite nome de tabela e schema específicos.
+
+A tabela de controle icv_publications é gravada na mesma transação que o resultado.
+Repetir o envio da mesma versão ao mesmo destino não duplica a tabela. Colisões com
+tabelas existentes falham sem substituir dados. O usuário do banco precisa de
+permissão para criar tabelas no schema escolhido e PostGIS deve estar instalado.
+O aplicativo não instala extensões nem concede permissões automaticamente.
+
+Falhas de conexão ou gravação deixam a versão no acervo com Envio pendente. Em
+Versões e resultados, use Enviar este resultado ao PostgreSQL para tentar novamente,
+sem reprocessar. O botão usa a conexão atualmente configurada. O registro da carga
+mostra destino, tabela, estado e data de envio, sem guardar credenciais em relatórios.
+Resultados vazios ou inválidos não são enviados; devem ser revisados no acervo.
+
+O acervo e o histórico SQLite continuam necessários. Isso não migra o catálogo
+inteiro para PostgreSQL nem envia originais ou limites da biblioteca ao banco.
+A publicação no banco é armazenamento do resultado, não homologação pelo ICV.
