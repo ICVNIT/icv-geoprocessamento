@@ -1,4 +1,4 @@
-"""Conversores explícitos dos scripts; limites de ano fixos preservados."""
+"""Conversores por fonte; ações usam data de obtenção quando informada."""
 
 import re
 from datetime import date, datetime
@@ -10,7 +10,8 @@ def text(value):
     return "" if value is None or pd.isna(value) else str(value)
 
 
-def convert(value, mode):
+def convert(value, mode, *, collection_date=None):
+    upper_year = 10000 if collection_date is not None else 2027
     s = text(value).strip()
     if not s:
         return ""
@@ -24,7 +25,7 @@ def convert(value, mode):
             second = parser.parse(s, dayfirst=True, default=datetime(2004, 2, 2))
             if first.date() != second.date():
                 raise ValueError("Data incompleta")
-            return first.strftime("%Y-%m-%d") if 1980 <= first.year < 2027 else ""
+            return first.strftime("%Y-%m-%d") if 1980 <= first.year < upper_year else ""
         if mode == "mg_year":
             year = s.split("/")[-1]
             return f"{year}-01-01" if len(year) == 4 and year.isdigit() else ""
@@ -34,21 +35,21 @@ def convert(value, mode):
                 y, m, d = s.split("-")
             else:
                 d, m, y = s.split("/")
-            return f"{y}-{m.zfill(2)}-{d.zfill(2)}" if len(y) == 4 and 1900 <= int(y) <= 2100 else ""
+            return f"{y}-{m.zfill(2)}-{d.zfill(2)}" if len(y) == 4 and 1900 <= int(y) < (10000 if collection_date else 2101) else ""
         if mode == "mg_ief":
             try:
                 dt = datetime.strptime(s, "%d/%m/%Y")
             except ValueError:
                 dt = datetime.strptime(s, "%d/%m/%y")
-            return dt.strftime("%Y-%m-%d") if dt.year < 2027 else ""
+            return dt.strftime("%Y-%m-%d") if dt.year < upper_year else ""
         if mode in {"object", "object_1980", "mt_author", "mt_expira"}:
             if not isinstance(value, date):
                 # O leitor converte campos DBF Date para Timestamp. Texto não vira data por suposição.
                 return ""
             y, m, d = value.year, value.month, value.day
-            if mode == "object_1980" and not 1980 <= y < 2027:
+            if mode == "object_1980" and not 1980 <= y < upper_year:
                 return ""
-            if mode in {"mt_author", "mt_expira"} and (y == 1899 or (mode == "mt_author" and y >= 2027)):
+            if mode in {"mt_author", "mt_expira"} and (y == 1899 or (mode == "mt_author" and y >= upper_year)):
                 return ""
         elif mode == "mt_text":
             if len(s) == 4 and s.isdigit():
@@ -60,7 +61,7 @@ def convert(value, mode):
                     m, d = 1, 1
                 if d > 31:
                     d = 1
-            if not 1980 <= y < 2027:
+            if not 1980 <= y < upper_year:
                 return ""
         elif mode == "mt_date":
             if isinstance(value, date):
@@ -74,7 +75,7 @@ def convert(value, mode):
                 y, m, d = int(yy) if len(yy) != 2 else 2000 + int(yy), int(mm), int(dd)
             else:
                 return ""
-            if not 1980 <= y < 2027:
+            if not 1980 <= y < upper_year:
                 return ""
         else:
             raise ValueError("Conversor não reconhecido")

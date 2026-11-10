@@ -18,7 +18,7 @@ from shapely.errors import GEOSException
 from .legacy_dates import convert, r_date, text
 from .recipes import RECIPES, public_recipes
 from .recipe_sources import SCRIPT_HASHES
-from .service import AREA_CRS, fingerprint, inspect_frame, map_fields, now, read_layer, schema_diff
+from .service import BIOME_REFERENCE, AREA_CRS, fingerprint, inspect_frame, map_fields, now, read_layer, schema_diff
 
 
 def lookup(frame, name):
@@ -199,13 +199,31 @@ def normalize(frame, branch, key, base_date, audit):
         output["descriptio"] = output["descriptio"].str.slice(0, 250)
     embargo = "embargo" in key
     for dest in (["embargo_dt", "charged_at"] if embargo else ["author_dat", "expira_dat"]):
-        output[dest] = " "
+        output[dest] = pd.Series(None, index=output.index, dtype="string")
     for dest, (source, mode) in branch["dates"].items():
         raw = frame[columns[source]]
-        output[dest] = raw.map(lambda value: convert(value, mode))
-        audit["date_blanks"][branch["key"] + ":" + dest] = int((raw.map(text).ne("") & output[dest].eq("")).sum())
+        is_action = dest != "expira_dat"
+        parsed = raw.map(lambda value: convert(value, mode, collection_date=base_date if is_action else None))
+        values_out = []
+        for idx, value in parsed.items():
+            value = text(value).strip() or None
+            if is_action and value:
+                try:
+                    action_date = date.fromisoformat(value)
+                except ValueError:
+                    value = None
+                else:
+                    if action_date > date.fromisoformat(base_date):
+                        audit["future_dates"].append(dict(
+                            role=branch["key"], input_row=int(frame.loc[idx, "_icv_row"]),
+                            field=dest, action_date=value, collection_date=base_date,
+                            treatment="NULL; registro e geometria preservados"))
+                        value = None
+            values_out.append(value)
+        output[dest] = pd.Series(values_out, index=output.index, dtype="string")
+        audit["date_blanks"][branch["key"] + ":" + dest] = int((raw.map(text).str.strip().ne("") & output[dest].isna()).sum())
     output["dat_d_base"], output["transparen"], output["jurisdicti"] = base_date, "Ativa", "Estadual"
-    output["embarg_are" if embargo else "asv_area"] = output.area / 10000
+    output["embarg_are" if embargo else "asv_area"] = output.to_crs(AREA_CRS).area / 10000
     lengths = {"detentor": 250, "cpf_cnpj_d": 100, "source": 50, "uf": 80, "source_cod": 150,
                "src_cd_pro": 100, "descriptio": 250, "dat_d_base": 50, "transparen": 50, "jurisdicti": 80}
     for field, maximum in lengths.items():
@@ -240,7 +258,7 @@ def execute(catalog, primary, body, *, dry_run=False):
     key, spec, records, frames, dates, crs = requested(catalog, primary, body)
     options = {k: body.get(k) is True for k in ("repair", "quarantine", "polygon_parts", "accept_text_warning")}
     audit = dict(repaired=0, changed_geometry_types=0, polygon_extractions=0,
-                 quarantined=0, date_blanks={}, adaptations=[], stages=[], inputs={})
+                 quarantined=0, date_blanks={}, future_dates=[], adaptations=[], stages=[], inputs={})
     exclusions, outputs, rejected = [], [], []
     for role, frame in frames.items():
         audit["inputs"][role] = dict(load_id=records[role]["id"], sha256=records[role]["sha256"],
@@ -305,7 +323,7 @@ def execute(catalog, primary, body, *, dry_run=False):
     audit["adaptations"] += [
         "Geometria: reparo GEOS quando autorizado, antes das operações espaciais; resultados podem diferir de ArcGIS/S2.",
         "source_cod usa posição original zero-based da feição, preservada em linhagem.csv; não reproduz OBJECTID/FID temporário do ArcGIS.",
-        "Operações e áreas de saída usam o CRS métrico informado; relatórios comparáveis usam Albers do diagnóstico.",
+        "Operações usam o CRS métrico informado. Áreas são calculadas após reprojeção explícita para Albers/SIRGAS 2000, com parâmetros em homologação.",
         "Registros problemáticos somente são separados com autorização; originais sempre preservados."]
     if spec["notes"]:
         audit["adaptations"].append(spec["notes"])
@@ -318,7 +336,9 @@ def execute(catalog, primary, body, *, dry_run=False):
     before = combined_before([audit["inputs"][b["key"]]["summary"] for b in spec["branches"]])
     details = dict(workflow=key, workflow_revision=spec["revision"], script=spec["script"],
                    reference_scripts_sha256=SCRIPT_HASHES,
-                   homologated=False, analysis_crs=crs.to_string(), dates=dates, options=options,
+                   homologated=False, analysis_crs=crs.to_string(), area_crs=AREA_CRS,
+                   biome_reference=BIOME_REFERENCE, date_policy="acoes_ate_data_obtencao_null_v1",
+                   future_dates_count=len(audit["future_dates"]), dates=dates, options=options,
                    audit=audit, before=before, summary=summary, exclusions_count=len(exclusions),
                    unused_count=len(discarded), repaired=audit["repaired"],
                    changed_geometry_types=audit["changed_geometry_types"])
@@ -340,11 +360,12 @@ def execute(catalog, primary, body, *, dry_run=False):
         if len(saved) != len(result_frame) or saved.crs != result_frame.crs:
             raise ValueError("Saída gravada diverge da saída calculada.")
         artifacts = {"resultado.gpkg": "Saída do fluxo", "linhagem.csv": "Relação com registros de origem",
-                     "exclusoes.csv": "Registros separados e motivos", "relatorio.json": "Relatório desta execução"}
+                     "exclusoes.csv": "Registros separados e motivos", "datas_inconsistentes.csv": "Datas futuras substituídas por NULL", "relatorio.json": "Relatório desta execução"}
         if len(discarded):
             public_frame(discarded).to_file(directory / "nao_utilizadas.gpkg", layer="nao_utilizadas", driver="GPKG", index=False)
             artifacts["nao_utilizadas.gpkg"] = "Não utilizadas pelo filtro"
         for filename, data, fields in [
+            ("datas_inconsistentes.csv", audit["future_dates"], ["role", "input_row", "field", "action_date", "collection_date", "treatment"]),
             ("exclusoes.csv", exclusions, ["role", "input_row", "reason"]),
             ("linhagem.csv", [dict(role=row["_icv_role"], input_row=int(row["_icv_row"]), output_row=i,
                                   load_id=records[row["_icv_role"]]["id"]) for i, row in output.iterrows()],

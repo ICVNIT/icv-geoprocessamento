@@ -250,3 +250,67 @@ def test_visual_preview_handles_missing_geometry(tmp_path):
     assert layers['excluded']['total']==1 and layers['excluded']['displayed']==0
     assert layers['excluded']['omitted']==1
     assert 'ausente' in result['map']['exclusions'][0]['reason']
+
+
+def test_future_action_null_preserves_geometry_and_expiry(tmp_path):
+    import sqlite3
+    from icv_geo.dashboard.service import AREA_CRS
+    from pyproj import CRS
+    c, r, body = setup_flow(tmp_path, 'mt_asv')
+    frame = gpd.read_file(c.resolve(r['input']))
+    frame['OBJETIVO'] = 'Desmatamento'
+    frame['MODELO'] = 'ASV'
+    frame['ATIVACAO'] = [datetime(2026, 9, 2), datetime(2026, 9, 1)]
+    frame['VENCIMENTO'] = [datetime(2030, 1, 1)] * 2
+    path = c.root / 'dates.gpkg'
+    frame.to_file(path, index=False)
+    r = register(c, path, 'dates', 'MT')
+    body['inputs']['base'] = r['id']
+    v = execute(c, r, body)['versions'][-1]
+    saved = c.resolve(v['path'])
+    output = gpd.read_file(saved)
+    assert len(output) == 2
+    assert output.geometry.geom_equals(frame.geometry).all()
+    assert output.author_dat.isna().tolist() == [True, False]
+    assert output.expira_dat.tolist() == ['2030-01-01'] * 2
+    with sqlite3.connect(saved) as conn:
+        assert conn.execute('SELECT count(*) FROM resultado WHERE author_dat IS NULL').fetchone()[0] == 1
+    assert v['future_dates_count'] == 1
+    assert v['audit']['future_dates'][0]['input_row'] == 0
+    assert (saved.parent / 'datas_inconsistentes.csv').exists()
+    assert output.asv_area.tolist() == pytest.approx(output.to_crs(AREA_CRS).area.div(10000).tolist())
+    assert CRS.from_wkt(v['area_crs']).geodetic_crs.to_epsg() == 4674
+    assert 'Albers' in CRS.from_wkt(v['area_crs']).coordinate_operation.method_name
+    assert v['biome_reference'] == dict(name='lm_bioma_250', provider='IBGE', year=2019, applied=False)
+
+
+@pytest.mark.parametrize('value,mode', [
+    (datetime(2028, 1, 1), 'object_1980'), (datetime(2028, 1, 1), 'mt_author'),
+    ('01/01/2028', 'mt_text'), ('2028-01', 'mt_date'),
+    ('01/01/2028', 'mg_ief'), ('01/01/2028', 'es_date')])
+def test_new_year_is_not_rejected_by_old_2027_cutoff(value, mode):
+    assert convert(value, mode, collection_date='2028-01-01') == '2028-01-01'
+
+
+def test_each_branch_uses_own_collection_date(tmp_path):
+    c, r, body = setup_flow(tmp_path, 'pi_asv')
+    body['dates'] = {'base': '2024-01-01', 'antes': '2024-01-02'}
+    v = execute(c, r, body)['versions'][-1]
+    output = gpd.read_file(c.resolve(v['path']))
+    assert len(output) == 4
+    assert output.author_dat.isna().tolist() == [True, True, False, False]
+    assert {item['role'] for item in v['audit']['future_dates']} == {'base'}
+
+
+def test_pre1980_rule_preserved_and_invalid_calendar_null(tmp_path):
+    assert convert('1979', 'mt_text', collection_date='2028-01-01') == ''
+    c, r, body = setup_flow(tmp_path, 'go_sga')
+    frame = gpd.read_file(c.resolve(r['input']))
+    frame['dt_abertur'] = '31/02/2026'
+    path = c.root / 'invalid_calendar.gpkg'
+    frame.to_file(path, index=False)
+    r = register(c, path, 'invalid_calendar', 'GO')
+    body['inputs']['base'] = r['id']
+    v = execute(c, r, body)['versions'][-1]
+    output = gpd.read_file(c.resolve(v['path']))
+    assert len(output) == 1 and output.author_dat.isna().all()

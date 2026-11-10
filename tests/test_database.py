@@ -38,12 +38,16 @@ def test_postgis_roundtrip(polygons):
             write_table(polygons, engine, "features", schema)
         assert len(read_table(engine, "features", schema)) == 2
         from icv_geo.dashboard.service import AREA_CRS
-        projected = polygons.to_crs(AREA_CRS).assign(area_ha=[1.5, 2.5])
+        projected = polygons.to_crs(AREA_CRS).assign(area_ha=[1.5, 2.5], author_dat=[None, '2026-09-01'], expira_dat=['2030-01-01', '2030-01-01'])
         published = publish_version(projected, engine, "processed", schema, "v1", "hash1")
         assert published["records"] == 2 and not published["already_published"]
         stored = read_table(engine, "processed", schema).sort_values("id")
         assert stored.crs.to_epsg() == 4674
         assert stored.area_ha.tolist() == [1.5, 2.5]
+        assert stored.author_dat.isna().tolist() == [True, False]
+        assert stored.expira_dat.tolist() == ['2030-01-01', '2030-01-01']
+        with engine.connect() as connection:
+            assert connection.execute(text(f'SELECT count(*) FROM "{schema}".processed WHERE author_dat IS NULL')).scalar_one() == 1
         assert publish_version(projected, engine, "processed", schema, "v1", "hash1")["already_published"]
         with pytest.raises(ValueError):
             publish_version(projected, engine, "processed", schema, "v2", "hash2")

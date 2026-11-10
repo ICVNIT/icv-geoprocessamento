@@ -10,7 +10,7 @@ def branch(key, label, fields, source, process, description, holder=None, tax=No
 
 def recipe(label, uf, script, branches, notes=""):
     return dict(label=label, uf=uf, script=script, branches=branches, notes=notes,
-                revision="2026-11-06.1", homologated=False)
+                revision="2026-11-10.2", homologated=False)
 
 
 RECIPES = {
@@ -18,7 +18,7 @@ RECIPES = {
         branch("base", "Fiscalizações IDAF revisadas", "PROCESSO ITEM SUBITEM IUF_DATA DATA_DA_VI",
                "IDAF/ES", "PROCESSO", ["ITEM", "SUBITEM"], prefix="es-emb-",
                dates={"embargo_dt": ["IUF_DATA", "es_date"], "charged_at": ["DATA_DA_VI", "es_date"]})],
-        "Requer fiscalizações_rev e limite ES IBGE 2024. Preparação da base revisada não consta deste script. Datas usam dia primeiro e anos de 1980 a 2026, conforme legado. Datas incompletas ficam vazias e são contadas no relatório para não depender do dia de execução. Identificadores usam a linha original, não o FID temporário do ArcGIS."),
+        "Requer fiscalizações_rev e limite ES IBGE 2024. Preparação da base revisada não consta deste script. Datas usam dia primeiro; corte anterior a 1980 preservado, sujeito a confirmação. Ações posteriores à obtenção da base recebem NULL. Datas incompletas ficam vazias e são contadas no relatório para não depender do dia de execução. Identificadores usam a linha original, não o FID temporário do ArcGIS."),
     "go_ipe": recipe("GO · ASVs IPÊ", "GO", "07 - Goiás (tranps. ativa sga ipê - poligono_ASV).py", [
         branch("base", "ASVs IPÊ", "codigosoli tipolicenc descricaoa dataemissa datavalida",
                "SEMAD/GO", "codigosoli", ["tipolicenc", "descricaoa"], prefix="go-asv-",
@@ -32,7 +32,7 @@ RECIPES = {
                "SEMAD/GO", "codigo_pro", ["categoria"], holder="nome_razao", tax="cpf_cnpj",
                prefix="go-emb-", erase="desembargos",
                dates={"embargo_dt": ["data_criac", "object_1980"]})],
-        "O script recebido não inclui os embargos em pontos. Não serão convertidos em polígonos por suposição."),
+        "ICV: embargos em pontos de Goiás fora do escopo atual; prioridade aos polígonos."),
     "mt_asv": recipe("MT · ASVs SEMA — filtradas", "MT", "08 - Mato Grosso (transp. ativa pol_ASV - filtradas.py", [
         branch("base", "Autorizações SEMA", "EMPREENDIM CPF_CNPJ PROCESSO MODELO OBJETIVO ATIVACAO VENCIMENTO",
                "SEMA/MT", "PROCESSO", ["MODELO", "OBJETIVO"], holder="EMPREENDIM", tax="CPF_CNPJ",

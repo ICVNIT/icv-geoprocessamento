@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "icv-geoprocessamento"
-version = "0.3.0"
+version = "0.3.1"
 description = "Base técnica vetorial do Produto 1.2 — TDR 076/2026"
 requires-python = ">=3.11"
 dependencies = [

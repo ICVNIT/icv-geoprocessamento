@@ -15,8 +15,18 @@ import geopandas as gpd
 import numpy as np
 
 # Proposta cartográfica registrada no Produto 1.1. Não equivale a homologação.
-AREA_CRS = "+proj=aea +lat_1=-2 +lat_2=-22 +lat_0=-12 +lon_0=-54 +ellps=GRS80 +units=m +no_defs +type=crs"
-AREA_LABEL = "Albers / elipsoide GRS80 · proposta do diagnóstico, não homologada"
+from pyproj import CRS
+from pyproj.crs import ProjectedCRS
+from pyproj.crs.coordinate_operation import AlbersEqualAreaConversion
+
+# Preserve the proposed parallels, but identify the datum explicitly, not just its ellipsoid.
+AREA_CRS = ProjectedCRS(
+    name="SIRGAS 2000 / Albers ICV (parâmetros em homologação)",
+    geodetic_crs=CRS.from_epsg(4674),
+    conversion=AlbersEqualAreaConversion(-2, -22, -12, -54),
+).to_wkt()
+AREA_LABEL = "Albers / SIRGAS 2000 · reprojeção explícita; parâmetros em homologação"
+BIOME_REFERENCE = {"name": "lm_bioma_250", "provider": "IBGE", "year": 2019, "applied": False}
 ALLOWED = {".shp", ".shx", ".dbf", ".prj", ".cpg", ".gpkg", ".geojson", ".kml"}
 
 
