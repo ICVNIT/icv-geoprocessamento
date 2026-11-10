@@ -67,14 +67,19 @@ def test_all_recipes_execute_and_preserve_inputs(tmp_path, key):
     assert not any(c.startswith('_icv_') for c in output.columns)
     assert output.source_cod.is_unique
     assert output.geometry.is_valid.all()
+    assert output.crs.to_epsg() == 4674
+    assert version["output_crs"] == "EPSG:4674"
+    if version["unused_count"]:
+        unused = gpd.read_file(catalog.resolve(version["path"]).parent / "nao_utilizadas.gpkg")
+        assert unused.crs.to_epsg() == 4674
     if key in ('go_sga', 'mt_asv'):
         assert len(output) == 1
         assert version['unused_count'] == 1
     if any(b['erase'] for b in RECIPES[key]['branches']):
-        assert output.area.iloc[0] == pytest.approx(5000)
+        assert output.to_crs(31981).area.iloc[0] == pytest.approx(5000)
     else:
         # O segundo polígono intersecta o limite e NÃO deve ser cortado.
-        assert output.area.iloc[-1] == pytest.approx(10000)
+        assert output.to_crs(31981).area.iloc[-1] == pytest.approx(10000)
 
 
 def test_missing_inputs_crs_and_consent_are_blocked(tmp_path):
@@ -270,7 +275,7 @@ def test_future_action_null_preserves_geometry_and_expiry(tmp_path):
     saved = c.resolve(v['path'])
     output = gpd.read_file(saved)
     assert len(output) == 2
-    assert output.geometry.geom_equals(frame.geometry).all()
+    assert output.to_crs(frame.crs).geometry.geom_equals_exact(frame.geometry, tolerance=0.001).all()
     assert output.author_dat.isna().tolist() == [True, False]
     assert output.expira_dat.tolist() == ['2030-01-01'] * 2
     with sqlite3.connect(saved) as conn:

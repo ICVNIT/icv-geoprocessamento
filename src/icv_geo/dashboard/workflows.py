@@ -328,7 +328,7 @@ def execute(catalog, primary, body, *, dry_run=False):
     if spec["notes"]:
         audit["adaptations"].append(spec["notes"])
     def public_frame(f):
-        return f.drop(columns=["_icv_row", "_icv_role"])
+        return f.drop(columns=["_icv_row", "_icv_role"]).to_crs(epsg=4674)
     result_frame = public_frame(output)
     summary = inspect_frame(result_frame)
     if len(output) and (summary["invalid"] or summary["null_empty"] or summary["nonfinite"]):
@@ -336,7 +336,7 @@ def execute(catalog, primary, body, *, dry_run=False):
     before = combined_before([audit["inputs"][b["key"]]["summary"] for b in spec["branches"]])
     details = dict(workflow=key, workflow_revision=spec["revision"], script=spec["script"],
                    reference_scripts_sha256=SCRIPT_HASHES,
-                   homologated=False, analysis_crs=crs.to_string(), area_crs=AREA_CRS,
+                   homologated=False, analysis_crs=crs.to_string(), area_crs=AREA_CRS, output_crs="EPSG:4674",
                    biome_reference=BIOME_REFERENCE, date_policy="acoes_ate_data_obtencao_null_v1",
                    future_dates_count=len(audit["future_dates"]), dates=dates, options=options,
                    audit=audit, before=before, summary=summary, exclusions_count=len(exclusions),

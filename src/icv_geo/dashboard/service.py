@@ -241,10 +241,11 @@ def prepare(catalog, record, *, repair=False, rewrite=False):
         changed_types = int((old_types != frame.geom_type).sum())
     if not frame.geometry.is_valid.all():
         raise ValueError("Há geometrias inválidas. Reparo opcional exige escolha explícita.")
+    frame = frame.to_crs(epsg=4674)
     after = inspect_frame(frame)
-    if after["null_empty"] or after["nonfinite"]:
+    if after["null_empty"] or after["nonfinite"] or after["invalid"] or after["outside_crs_bounds"]:
         raise ValueError("Reparo gerou geometrias vazias ou não finitas; revise a fonte.")
-    # Preserva o CRS original. A área do relatório usa a mesma projeção nas duas etapas.
+    # Saída obrigatória em SIRGAS 2000; áreas antes/depois usam Albers.
     version_id = uuid4().hex
     directory = catalog.root / "prepared" / record["id"] / version_id
     directory.mkdir(parents=True, exist_ok=False)
@@ -254,7 +255,7 @@ def prepare(catalog, record, *, repair=False, rewrite=False):
     if len(saved) != len(frame) or saved.crs != frame.crs:
         raise ValueError("A saída gravada não passou na verificação.")
     details = {"id": version_id, "created": now(), "kind": "Preparação técnica — sem regras legadas",
-               "path": str(output.relative_to(catalog.root)), "summary": after,
+               "path": str(output.relative_to(catalog.root)), "summary": after, "output_crs": "EPSG:4674",
                "before": before, "mapping": record["mapping"].copy(), "encoding": record["encoding"],
                "repair": repair, "rewrite": rewrite, "repaired": before["invalid"] if repair else 0,
                "changed_geometry_types": changed_types, "sha256": fingerprint(output),

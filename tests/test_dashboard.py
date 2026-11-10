@@ -43,7 +43,9 @@ def test_upload_validation_report_and_prepare(dashboard, polygons, tmp_path):
         assert r.status_code == 200
     assert len(r.json["versions"]) == 2
     version = r.json["versions"][-1]
-    assert version["area_difference_ha"] == pytest.approx(0)
+    assert version["area_difference_ha"] == pytest.approx(0, abs=1e-6)
+    assert version["output_crs"] == "EPSG:4674"
+    assert version["summary"]["crs"] == "EPSG:4674"
     assert version["summary"]["polygons"] == 2
     assert client.get(f"/api/loads/{identifier}/output/{version['id']}").status_code == 200
     report = client.get(f"/api/loads/{identifier}/report")
