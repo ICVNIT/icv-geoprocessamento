@@ -170,8 +170,8 @@ def map_fields(frame, mapping):
 
 
 def register(catalog, path, source, uf, month=None, stage="original", encoding="auto", note=""):
-    if not source.strip() or len(source) > 100 or uf not in {"GO", "MT", "PI", "MG"}:
-        raise ValueError("Informe fonte e UF válidas (GO, MT, PI ou MG).")
+    if not source.strip() or len(source) > 100 or uf not in {"GO", "MT", "PI", "MG", "ES"}:
+        raise ValueError("Informe fonte e UF válidas (GO, MT, PI, MG ou ES).")
     month = check_month(month)
     path = Path(path).resolve()
     if not path.is_relative_to(catalog.root):

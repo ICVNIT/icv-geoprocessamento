@@ -17,6 +17,14 @@ def convert(value, mode):
     if mode == "raw":
         return text(value)
     try:
+        if mode == "es_date":
+            from dateutil import parser
+            # Partial dates otherwise silently inherit the machine's current date.
+            first = parser.parse(s, dayfirst=True, default=datetime(2000, 1, 1))
+            second = parser.parse(s, dayfirst=True, default=datetime(2004, 2, 2))
+            if first.date() != second.date():
+                raise ValueError("Data incompleta")
+            return first.strftime("%Y-%m-%d") if 1980 <= first.year < 2027 else ""
         if mode == "mg_year":
             year = s.split("/")[-1]
             return f"{year}-01-01" if len(year) == 4 and year.isdigit() else ""

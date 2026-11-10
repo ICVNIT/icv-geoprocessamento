@@ -9,6 +9,7 @@ def normalized(value):
 
 
 ALIASES = {
+    "es_embargo": ["Embargos IDAF", "Fiscalizações IDAF", "Fiscalizações IDAF revisadas"],
     "go_ipe": ["ASVs IPÊ", "ASV IPÊ"],
     "go_sga": ["ASVs SGA", "Licenças SGA"],
     "go_embargo": ["Embargos poligonais", "Embargos SEMAD"],

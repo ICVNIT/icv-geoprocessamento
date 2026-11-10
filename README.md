@@ -183,3 +183,24 @@ divergentes. Fontes com fluxo vinculado não podem usar a preparação técnica 
 Alterações de padrão não mudam resultados históricos; cada execução mantém seus
 identificadores de entradas, hashes e fluxo no relatório. A importação não dispara
 a execução automaticamente nem publica dados no PostGIS.
+
+
+### Recebimento de scripts — 09/11/2026 (integração concluída em 10/11/2026)
+
+Comparação dos oito scripts: seis idênticos aos recebidos; MT ASVs filtradas
+contém apenas uma linha em branco adicional na expressão SQL, sem mudança de regra.
+Novo: `08 - Espirito Santo.py`, incorporado como `es_embargo` (IDAF/ES).
+
+Na importação selecione ES e fonte `Embargos IDAF`. O fluxo seleciona feições
+que intersectam o limite ES IBGE 2024, sem recortar as geometrias, e normaliza
+PROCESSO, ITEM, SUBITEM, IUF_DATA e DATA_DA_VI. Descrição usa ITEM-SUBITEM;
+detentor e CPF/CNPJ ficam em branco conforme o script. Datas seguem dia primeiro
+e intervalo 1980–2026. Datas incompletas ficam vazias e entram no contador do
+relatório, evitando herdar mês/dia da máquina. IDs usam a linha original como
+nos demais fluxos; reparos continuam opcionais e auditados.
+
+Pendente para homologar ES: base completa fiscalizações_rev, procedimento que
+produz essa revisão, limite ES IBGE 2024 usado pelo ICV e resultado legado para
+comparação. Testes sintéticos não substituem essa comparação. Os scripts
+federais idênticos foram mantidos como referência; não foram ativados como
+fluxos executáveis nesta atualização e ainda dependem das entradas discutidas.
