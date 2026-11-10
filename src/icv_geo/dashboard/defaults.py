@@ -1,6 +1,7 @@
 """Explicit source bindings and reusable IBGE 2024 references."""
 import unicodedata
 from .recipes import RECIPES
+from .boundary_library import UFS, identifier, materialize
 
 
 def normalized(value):
@@ -39,12 +40,8 @@ def resolve(catalog, record):
                 key = candidate
                 break
     limit = catalog.default("ibge2024:" + record["uf"])
-    if not limit:
-        candidates = [r for r in catalog.all() if r["uf"] == record["uf"]
-                      and r["stage"] == "reference" and "ibge" in normalized(r["source"] + " " + r["filename"])
-                      and "2024" in r["source"] + r["filename"]]
-        if len(candidates) == 1:
-            limit = candidates[0]["id"]
+    if not limit and record["uf"] in UFS:
+        limit = identifier(record["uf"])
     return dict(workflow=key, limite=limit)
 
 
@@ -52,11 +49,15 @@ def configure(catalog, record, body):
     key = body.get("workflow")
     if record["stage"] == "reference" or key not in RECIPES or RECIPES[key]["uf"] != record["uf"]:
         raise ValueError("Escolha o fluxo correspondente à fonte e ao estado.")
-    limit = catalog.get(body.get("limite", ""))
-    if limit["stage"] != "reference" or limit["uf"] != record["uf"]:
-        raise ValueError("O limite deve ser uma referência do mesmo estado.")
     if body.get("confirm_ibge2024") is not True:
         raise ValueError("Confirme que a referência corresponde ao limite estadual IBGE 2024.")
+    requested_limit = body.get("limite") or identifier(record["uf"])
+    if requested_limit == identifier(record["uf"]):
+        limit = materialize(catalog, record["uf"])
+    else:
+        limit = catalog.get(requested_limit)
+    if limit["stage"] != "reference" or limit["uf"] != record["uf"]:
+        raise ValueError("O limite deve ser uma referência do mesmo estado.")
     catalog.set_default(source_key(record), key)
     catalog.set_default("ibge2024:" + record["uf"], limit["id"])
 
@@ -70,5 +71,7 @@ def apply(catalog, record, body):
     inputs = dict(body.get("inputs") or {})
     if inputs.get("limite") and inputs["limite"] != binding["limite"]:
         raise ValueError("O limite enviado difere do padrão IBGE 2024 do estado.")
+    if binding["limite"] == identifier(record["uf"]):
+        materialize(catalog, record["uf"])
     inputs.update(base=record["id"], limite=binding["limite"])
     return dict(body, workflow=binding["workflow"], inputs=inputs)

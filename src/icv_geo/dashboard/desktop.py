@@ -224,6 +224,8 @@ def smoke_test(destination):
             assert client.get("/static/app.js").status_code == 200
             assert client.get("/static/workflows.js").status_code == 200
             assert len(client.get("/api/workflows").json["workflows"]) == 10
+            assert len(client.get("/api/loads").json["library"]) == 27
+            assert client.get("/api/library/ES/download").status_code == 200
             assert client.get("/api/db-settings").status_code == 200
             from .catalog import Catalog
             from .service import register

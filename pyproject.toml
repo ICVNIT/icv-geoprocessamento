@@ -25,7 +25,7 @@ icv-dashboard = "icv_geo.dashboard.app:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"icv_geo.dashboard" = ["templates/*.html", "static/*.css", "static/*.js", "static/*.ico"]
+"icv_geo.dashboard" = ["templates/*.html", "static/*.css", "static/*.js", "static/*.ico", "boundaries/*.zip", "boundaries/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

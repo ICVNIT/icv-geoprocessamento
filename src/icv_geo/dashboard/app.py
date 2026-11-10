@@ -16,6 +16,7 @@ from ..database import engine_from_url, healthcheck, write_table
 from .catalog import Catalog
 from .connection import ConnectionSettings
 from .recipes import public_recipes
+from .boundary_library import UFS, references, archive
 from .defaults import apply, configure, resolve
 from .workflows import execute
 from .service import (AREA_LABEL, check_month, extract_archive, now, prepare, public_record,
@@ -37,6 +38,8 @@ def create_app(data_dir=None):
         if request.method == "POST" and not secrets.compare_digest(request.headers.get("X-ICV-Token", ""), token):
             abort(403)
         if request.method == "POST":
+            if (request.view_args or {}).get("identifier", "").startswith("ibge2024-"):
+                raise ValueError("Referências da biblioteca são somente leitura.")
             origin = request.headers.get("Origin")
             if origin and origin != request.host_url.rstrip("/"):
                 abort(403)
@@ -60,7 +63,7 @@ def create_app(data_dir=None):
 
     @app.get("/")
     def home():
-        return render_template("index.html", token=token)
+        return render_template("index.html", token=token, ufs=UFS)
 
     @app.get("/favicon.ico")
     def favicon():
@@ -68,8 +71,13 @@ def create_app(data_dir=None):
 
     @app.get("/api/loads")
     def loads():
-        return jsonify(loads=[public_record(catalog, r) for r in catalog.all()],
-                       area_method=AREA_LABEL, database_configured=bool(connection.active_url))
+        return jsonify(loads=[public_record(catalog, r) for r in catalog.all() if not r.get("library")],
+                       library=references(), area_method=AREA_LABEL, database_configured=bool(connection.active_url))
+
+    @app.get("/api/library/<uf>/download")
+    def download_reference(uf):
+        path, _ = archive(uf)
+        return send_file(path, as_attachment=True, download_name=path.name)
 
     @app.post("/api/upload")
     def upload():
@@ -188,6 +196,8 @@ def create_app(data_dir=None):
                          "feicoes_poligonais", "area_ha", "area_completa", "feicoes_preparadas",
                          "area_preparada_ha", "situacao", "metodo_area"])
         for r in catalog.all():
+            if r.get("library"):
+                continue
             if request.args.get("uf") and request.args["uf"] != r["uf"]:
                 continue
             if request.args.get("month") and request.args["month"] != (r["month"] or "unknown"):

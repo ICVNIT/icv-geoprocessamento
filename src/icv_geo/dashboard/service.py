@@ -169,14 +169,16 @@ def map_fields(frame, mapping):
     return result
 
 
-def register(catalog, path, source, uf, month=None, stage="original", encoding="auto", note=""):
-    if not source.strip() or len(source) > 100 or uf not in {"GO", "MT", "PI", "MG", "ES"}:
-        raise ValueError("Informe fonte e UF válidas (GO, MT, PI, MG ou ES).")
+def register(catalog, path, source, uf, month=None, stage="original", encoding="auto", note="",
+             identifier=None, library=False):
+    from .boundary_library import UFS
+    if not source.strip() or len(source) > 100 or uf not in UFS:
+        raise ValueError("Informe fonte e uma UF brasileira válida.")
     month = check_month(month)
     path = Path(path).resolve()
     if not path.is_relative_to(catalog.root):
         raise ValueError("Arquivo deve ser copiado para o acervo local.")
-    record = {"id": uuid4().hex, "source": source.strip(), "uf": uf, "month": month,
+    record = {"id": identifier or uuid4().hex, "library": library, "source": source.strip(), "uf": uf, "month": month,
               "stage": stage, "filename": path.name, "input": str(path.relative_to(catalog.root)),
               "created": now(), "encoding": encoding, "note": note, "versions": [],
               "mapping": {}, "status": "Aguardando validação", "events": []}
