@@ -1,0 +1,34 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const context = vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/icv_geo/dashboard/static/preview.js'),'utf8'),context);
+const feature=(row,repaired)=>({geometry:{type:'Polygon',coordinates:[[[row,0],[row+1,0],[row,1],[row,0]]]},properties:{linha_original:row,reparada:repaired,simplificacao_m:5}});
+test('destaque reutiliza a amostra do resultado sem introduzir polígonos ou duplicar consultas',()=>{
+ const a=feature(0,false),b=feature(1,true),outside=feature(99,true);
+ const input=[{id:'result',features:[a,b],total:100,displayed:2,omitted:98,simplified:2},{id:'repaired',features:[outside],total:13,displayed:1}];
+ const original=JSON.stringify(input);
+ const layers=context.previewDisplayLayers(input);
+ assert.equal(layers[0].label,'Resultado processado (prévia)');
+ assert.equal(layers[1].label,'Destacar polígonos reparados');
+ assert.equal(layers[1].features.length,1);
+ assert.equal(layers[1].features[0],b);
+ assert.equal(layers[1].omitted,12);
+ assert.equal(layers[1].simplified,1);
+ const geometry=context.previewGeometryLayers(layers);
+ assert.equal(geometry.length,1);
+ assert.equal(geometry[0].features.length,2);
+ const item={layer:'result',feature:b};
+ assert.equal(context.previewHighlight(item,new Set(['result','repaired'])),true);
+ assert.equal(context.previewHighlight(item,new Set(['result'])),false);
+ assert.equal(context.previewHighlight({layer:'original',feature:b},new Set(['repaired'])),false);
+ assert.equal(JSON.stringify(input),original);
+});
+test('sem reparados na amostra, destaque fica vazio mesmo com reparos fora dela',()=>{
+ const layers=context.previewDisplayLayers([{id:'result',features:[feature(0,false)]},{id:'repaired',features:[feature(5,true)],total:4}]);
+ assert.equal(layers[1].features.length,0);
+ assert.equal(layers[1].omitted,4);
+ assert.equal(context.previewGeometryLayers(layers).length,1);
+});

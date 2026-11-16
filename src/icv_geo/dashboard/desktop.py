@@ -223,8 +223,17 @@ def smoke_test(destination):
             assert client.get("/").status_code == 200
             assert client.get("/static/app.js").status_code == 200
             assert client.get("/static/workflows.js").status_code == 200
-            assert len(client.get("/api/workflows").json["workflows"]) == 10
-            assert len(client.get("/api/loads").json["library"]) == 27
+            from .recipes import RECIPES
+            workflows = client.get("/api/workflows").json["workflows"]
+            assert {w["id"] for w in workflows} == set(RECIPES)
+            assert {w["id"] for w in workflows if w["uf"] == "BRA"} == {
+                "bra_asv", "bra_ibama_embargo", "bra_icmbio_embargo",
+                "bra_asv_filtered", "bra_asv_unused"}
+            assert 'BRA — Federal' in client.get("/").get_data(as_text=True)
+            folder = Path(__file__).parent
+            assert (folder / "federal_rules.json").is_file()
+            assert len(json.loads((folder / "legacy/manifest.json").read_text(encoding="utf-8"))) == 5
+            assert len(client.get("/api/loads").json["library"]) == 29
             assert client.get("/api/library/ES/download").status_code == 200
             assert client.get("/api/db-settings").status_code == 200
             from .catalog import Catalog

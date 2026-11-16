@@ -1,7 +1,7 @@
 """Explicit source bindings and reusable IBGE 2024 references."""
 import unicodedata
 from .recipes import RECIPES
-from .boundary_library import UFS, identifier, materialize
+from .boundary_library import SCOPES, identifier, materialize
 
 
 def normalized(value):
@@ -10,6 +10,11 @@ def normalized(value):
 
 
 ALIASES = {
+    "bra_asv": ["ASVs IBAMA", "ASVs IBAMA/PAMGIA", "ASVs Sinaflor"],
+    "bra_ibama_embargo": ["Embargos IBAMA", "Embargos IBAMA/PAMGIA"],
+    "bra_icmbio_embargo": ["Embargos ICMBio"],
+    "bra_asv_filtered": ["ASVs IBAMA preparadas — filtradas"],
+    "bra_asv_unused": ["ASVs IBAMA preparadas — não aproveitadas"],
     "es_embargo": ["Embargos IDAF", "Fiscalizações IDAF", "Fiscalizações IDAF revisadas"],
     "go_ipe": ["ASVs IPÊ", "ASV IPÊ"],
     "go_sga": ["ASVs SGA", "Licenças SGA"],
@@ -40,7 +45,7 @@ def resolve(catalog, record):
                 key = candidate
                 break
     limit = catalog.default("ibge2024:" + record["uf"])
-    if not limit and record["uf"] in UFS:
+    if not limit and record["uf"] in SCOPES:
         limit = identifier(record["uf"])
     return dict(workflow=key, limite=limit)
 
@@ -49,9 +54,14 @@ def configure(catalog, record, body):
     key = body.get("workflow")
     if record["stage"] == "reference" or key not in RECIPES or RECIPES[key]["uf"] != record["uf"]:
         raise ValueError("Escolha o fluxo correspondente à fonte e ao estado.")
-    if body.get("confirm_ibge2024") is not True:
+    if not RECIPES[key].get("biomes") and body.get("confirm_ibge2024") is not True:
         raise ValueError("Confirme que a referência corresponde ao limite estadual IBGE 2024.")
-    requested_limit = body.get("limite") or identifier(record["uf"])
+    if RECIPES[key].get("biomes"):
+        catalog.set_default(source_key(record), key)
+        return
+    requested_limit = body.get("limite") or (identifier(record["uf"]) if record["uf"] in SCOPES else None)
+    if not requested_limit:
+        raise ValueError("Importe e selecione o limite nacional IBGE 2024 como referência BRA.")
     if requested_limit == identifier(record["uf"]):
         limit = materialize(catalog, record["uf"])
     else:
@@ -64,6 +74,16 @@ def configure(catalog, record, body):
 
 def apply(catalog, record, body):
     binding = resolve(catalog, record)
+    if binding["workflow"] and RECIPES[binding["workflow"]].get("biomes"):
+        if body.get("workflow") and body["workflow"] != binding["workflow"]:
+            raise ValueError("O fluxo enviado difere do padrão obrigatório desta fonte.")
+        inputs = dict(body.get("inputs") or {})
+        selected_biomes = inputs.get("biomas") or identifier("BIOMAS")
+        if selected_biomes == identifier("BIOMAS"):
+            materialize(catalog, "BIOMAS")
+            body = dict(body, confirm_biomes_2019=True)
+        inputs.update(base=record["id"], biomas=selected_biomes)
+        return dict(body, workflow=binding["workflow"], inputs=inputs)
     if not binding["workflow"] or not binding["limite"]:
         raise ValueError("Configure uma vez o fluxo desta fonte e o limite IBGE 2024 do estado.")
     if body.get("workflow") and body["workflow"] != binding["workflow"]:

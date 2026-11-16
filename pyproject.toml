@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "icv-geoprocessamento"
-version = "0.3.2"
+version = "0.3.10"
 description = "Base técnica vetorial do Produto 1.2 — TDR 076/2026"
 requires-python = ">=3.11"
 dependencies = [
@@ -25,7 +25,7 @@ icv-dashboard = "icv_geo.dashboard.app:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"icv_geo.dashboard" = ["templates/*.html", "static/*.css", "static/*.js", "static/*.ico", "boundaries/*.zip", "boundaries/*.json"]
+"icv_geo.dashboard" = ["templates/*.html", "static/*.css", "static/*.js", "static/*.ico", "boundaries/*.zip", "boundaries/*.json", "static/*.geojson", "legacy/*.txt", "legacy/*.json", "script_library/*.txt", "script_library/*.json", "federal_rules.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

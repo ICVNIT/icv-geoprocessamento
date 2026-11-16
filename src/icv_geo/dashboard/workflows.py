@@ -6,13 +6,14 @@ import json
 import re
 import shutil
 from datetime import date
+from pathlib import Path
 from uuid import uuid4
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
 from pyproj import CRS
-from shapely import make_valid, union_all
+from shapely import make_valid, union_all, get_coordinates, is_valid_reason
 from shapely.errors import GEOSException
 
 from .legacy_dates import convert, r_date, text
@@ -100,7 +101,11 @@ def clean(frame, role, options, audit, exclusions, *, boundary=False):
         if not reason and geom.geom_type == "GeometryCollection":
             if not options.get("polygon_parts") or boundary:
                 raise ValueError(f"{role}: reparo produz GeometryCollection. Autorize extrair somente as partes poligonais ou revise a fonte.")
+            component_types = [part.geom_type for part in geom.geoms]
             geom = polygon_part(geom)
+            audit.setdefault("polygon_extraction_features", []).append(dict(
+                role=role, input_row=int(row["_icv_row"]), component_types=component_types,
+                treatment="Partes poligonais na cópia; geometria original preservada no acervo"))
             audit["polygon_extractions"] += 1
         if not reason and (geom is None or geom.is_empty or geom.geom_type not in {"Polygon", "MultiPolygon"}):
             reason = "sem componente poligonal"
@@ -127,6 +132,8 @@ def requested(catalog, primary, body):
     spec = RECIPES[key]
     if spec["uf"] != primary["uf"]:
         raise ValueError("O fluxo deve pertencer ao estado da carga principal.")
+    if spec.get("biomes") and body.get("confirm_biomes_2019") is not True:
+        raise ValueError("Confirme a referência lm_bioma_250 — IBGE 2019.")
     roles = next(r["roles"] for r in public_recipes() if r["id"] == key)
     selection = body.get("inputs", {})
     if not isinstance(selection, dict) or selection.get("base") != primary["id"]:
@@ -141,9 +148,9 @@ def requested(catalog, primary, body):
         record = catalog.get(selection[name])
         if record["uf"] != spec["uf"]:
             raise ValueError(f"{role['label']}: estado incompatível.")
-        if name == "limite" and record["stage"] != "reference":
+        if name in {"limite", "biomas"} and record["stage"] != "reference":
             raise ValueError("Importe o limite com finalidade Referência — limite estadual.")
-        if name != "limite" and record["stage"] == "reference":
+        if name not in {"limite", "biomas"} and record["stage"] == "reference":
             raise ValueError("Uma referência de limite não pode ocupar o papel de base a processar.")
         path = catalog.resolve(record["input"])
         if fingerprint(path) != record["sha256"]:
@@ -153,7 +160,7 @@ def requested(catalog, primary, body):
         diff = schema_diff(inspect_frame(frame)["schema"], baseline["schema"] if baseline else None)
         if diff["removed"] or diff["changed"]:
             raise ValueError(f"{role['label']}: esquema incompatível com a referência aprovada; revise campos/tipos.")
-        if name == "limite":
+        if name == "limite" and spec["uf"] != "BRA":
             for col in frame.columns:
                 if col.casefold() == "sigla_uf" and set(frame[col].map(text)) != {spec["uf"]}:
                     raise ValueError("O atributo SIGLA_UF do limite não corresponde ao estado do fluxo.")
@@ -182,7 +189,7 @@ def normalize(frame, branch, key, base_date, audit):
     output = gpd.GeoDataFrame(geometry=frame.geometry.copy(), crs=frame.crs)
     output["detentor"] = values(branch["holder"]) if branch["holder"] else " "
     output["cpf_cnpj_d"] = values(branch["tax"]) if branch["tax"] else " "
-    output["source"], output["uf"] = branch["source"], key[:2].upper()
+    output["source"], output["uf"] = branch["source"], values("uf") if key.startswith("bra_") else key[:2].upper()
     process = values(branch["process"])
     if key == "go_ipe":
         process = process.str.replace(r"[^0-9]", "", regex=True)
@@ -190,7 +197,7 @@ def normalize(frame, branch, key, base_date, audit):
     # IDs locais reproduzíveis, sem fingir OBJECTIDs temporários do ArcGIS.
     ids = frame["_icv_row"].map(lambda n: str(int(n)))
     separator = "-" if "-asv-" in branch["prefix"] or key == "es_embargo" else ""
-    output["source_cod"] = branch["prefix"] + ids + separator + process
+    output["source_cod"] = (output["uf"].str.lower() if key.startswith("bra_") else "") + branch["prefix"] + ids + ("" if key.startswith("bra_") else separator) + process
     desc = branch["description"]
     output["descriptio"] = " " if not desc else values(desc[0])
     if len(desc) == 2:
@@ -222,7 +229,7 @@ def normalize(frame, branch, key, base_date, audit):
             values_out.append(value)
         output[dest] = pd.Series(values_out, index=output.index, dtype="string")
         audit["date_blanks"][branch["key"] + ":" + dest] = int((raw.map(text).str.strip().ne("") & output[dest].isna()).sum())
-    output["dat_d_base"], output["transparen"], output["jurisdicti"] = base_date, "Ativa", "Estadual"
+    output["dat_d_base"], output["transparen"], output["jurisdicti"] = base_date, "Ativa", "Federal" if key.startswith("bra_") else "Estadual"
     output["embarg_are" if embargo else "asv_area"] = output.to_crs(AREA_CRS).area / 10000
     lengths = {"detentor": 250, "cpf_cnpj_d": 100, "source": 50, "uf": 80, "source_cod": 150,
                "src_cd_pro": 100, "descriptio": 250, "dat_d_base": 50, "transparen": 50, "jurisdicti": 80}
@@ -254,6 +261,60 @@ def combined_before(summaries):
     return result
 
 
+def finalize_geometry(frame, options, audit, exclusions):
+    """Valida também a reprojeção final, mantendo linhagem e consentimentos."""
+    projected = frame.to_crs(epsg=4674)
+    parts = []
+    for role, group in projected.groupby("_icv_role", sort=False):
+        repairs_before = len(audit.get("repair_features", []))
+        exclusions_before = len(exclusions)
+        try:
+            cleaned = clean(group, role, options, audit, exclusions)
+        except ValueError as exc:
+            raise ValueError(f"Saída SIRGAS 2000 — {exc}") from exc
+        for entry in audit.get("repair_features", [])[repairs_before:]:
+            entry["stage"] = "reprojeção final EPSG:4674"
+        for entry in exclusions[exclusions_before:]:
+            entry["reason"] = "saída EPSG:4674: " + entry["reason"]
+        audit["stages"].append(dict(role=role, operation="validação/reparo final EPSG:4674",
+                                    records=len(cleaned), removed=len(group)-len(cleaned)))
+        parts.append(cleaned)
+    result = gpd.GeoDataFrame(pd.concat(parts).sort_index(), crs=projected.crs) if parts else projected
+    for field in ("asv_area", "embarg_are"):
+        if field in result:
+            result[field] = result.to_crs(AREA_CRS).area / 10000
+    return result.reset_index(drop=True)
+
+
+def project_reference(frame, crs, role, options, audit):
+    """Repara somente a cópia reprojetada; entrada é validada estritamente antes."""
+    projected = frame.to_crs(crs)
+    for idx, geom in projected.geometry.items():
+        if geom is None or geom.is_empty or not np.isfinite(get_coordinates(geom)).all():
+            raise ValueError(f"{role}: reprojeção do limite produziu coordenadas inválidas. Confira o CRS das operações.")
+        if geom.is_valid:
+            continue
+        reason = is_valid_reason(geom)
+        if not options.get('repair'):
+            raise ValueError(f"{role}: limite válido na origem ficou inválido após reprojeção. Ative o reparo das cópias nas opções de processamento. Motivo: {reason}.")
+        repaired = make_valid(geom)
+        # Referências nunca são descartadas nem têm componentes retirados silenciosamente.
+        if (repaired.is_empty or not repaired.is_valid
+                or repaired.geom_type not in {'Polygon', 'MultiPolygon'}
+                or not np.isfinite(get_coordinates(repaired)).all()):
+            raise ValueError(f"{role}: reparo da referência reprojetada não produziu uma geometria poligonal válida. Revise a referência ou o CRS.")
+        audit.setdefault('reference_repairs', []).append(dict(
+            role=role, input_row=int(frame.loc[idx, '_icv_row']),
+            stage='referência após reprojeção', reason=reason,
+            geometry_before=geom.geom_type, geometry_after=repaired.geom_type,
+            area_delta_m2=float(repaired.area - geom.area),
+            original_preserved=True))
+        projected.at[idx, projected.geometry.name] = repaired
+    if audit.get('reference_repairs'):
+        audit['adaptations'].append('Referência territorial reparada somente na cópia reprojetada, com autorização de reparo. Consulte reference_repairs; original IBGE preservado. Não integra a contagem de reparos da base.')
+    return projected
+
+
 def execute(catalog, primary, body, *, dry_run=False):
     key, spec, records, frames, dates, crs = requested(catalog, primary, body)
     options = {k: body.get(k) is True for k in ("repair", "quarantine", "polygon_parts", "accept_text_warning")}
@@ -265,7 +326,13 @@ def execute(catalog, primary, body, *, dry_run=False):
                                      filename=records[role]["filename"], encoding=records[role]["encoding"],
                                      provenance=records[role].get("provenance"),
                                      mapping=records[role]["mapping"], summary=inspect_frame(frame.drop(columns="_icv_row")))
-    boundary = clean(frames["limite"], "limite", options, audit, exclusions, boundary=True).to_crs(crs)
+    reference_role = "biomas" if spec.get("biomes") else "limite"
+    boundary = clean(frames[reference_role], reference_role, options, audit, exclusions, boundary=True)
+    if spec.get("biomes"):
+        boundary = boundary.loc[boundary[lookup(boundary, "Bioma")] == "Caatinga"].copy()
+        if boundary.empty:
+            raise ValueError("A referência de biomas não contém Bioma = Caatinga.")
+    boundary = project_reference(boundary, crs, reference_role, options, audit)
     if not np.isfinite(boundary.total_bounds).all() or not boundary.is_valid.all():
         raise ValueError("Limite inválido após reprojeção.")
     boundary_union = boundary.geometry.union_all()
@@ -302,16 +369,34 @@ def execute(catalog, primary, body, *, dry_run=False):
             frame = frame.loc[~eliminated].copy()
             frame = clean(frame, role, options, audit, exclusions)
             audit["stages"].append(dict(role=role, operation="difference", records=len(frame), removed=int(eliminated.sum())))
-        inside = frame.intersects(boundary_union)
+        inside = pd.Series(True, index=frame.index) if spec.get("biomes") else frame.intersects(boundary_union)
         exclusions.extend(dict(role=role, input_row=int(row), reason="não intersecta limite estadual") for row in frame.loc[~inside, "_icv_row"])
         frame = frame.loc[inside].copy()
         audit["stages"].append(dict(role=role, operation="intersects (sem recorte)", records=len(frame), removed=int((~inside).sum())))
-        result = normalize(frame, b, key, dates[role], audit)
+        if spec.get("biomes"):
+            result = frame.copy()
+            result["_icv_role"] = role
+            result["src_cd_pro"] = result[lookup(result, "src_cd_pro")]
+            result["descriptio"] = result[lookup(result, "descriptio")]
+        else:
+            result = normalize(frame, b, key, dates[role], audit)
         keep = pd.Series(True, index=result.index)
         if b["filter_rule"] == "go_sga":
             keep = result.descriptio.isin(["Desmatamento", "Renovação de licença para desmatamento"])
         if b["filter_rule"] == "mt_asv":
             keep = ~result.descriptio.str.lower().str.contains("geral|isolad", regex=True, na=False)
+        if spec.get("biomes"):
+            rules = json.loads(Path(__file__).with_name("federal_rules.json").read_text(encoding="utf-8"))
+            rule = rules["filtered" if key.endswith("filtered") else "unused"]
+            selected = result.src_cd_pro.map(text).isin(rule["processes"]) | result.descriptio.isin(rule["descriptions"])
+            pmfs = result.descriptio.eq("PMFS/POA")
+            caatinga = result.intersects(boundary_union)
+            keep = (~selected | (pmfs & caatinga)) if key.endswith("filtered") else (selected | (pmfs & ~caatinga))
+            if not key.endswith("filtered"):
+                # The legacy Merge repeats matches present in both selections.
+                overlap = selected & pmfs & ~caatinga
+                if overlap.any():
+                    raise ValueError("As seleções legadas de não aproveitadas se sobrepõem. Revise a lista de processos antes de consolidar; não duplicar silenciosamente.")
         rejected.append(result.loc[~keep].copy())
         exclusions.extend(dict(role=role, input_row=int(row), reason="não utilizada pelo filtro de descrição") for row in result.loc[~keep, "_icv_row"])
         outputs.append(result.loc[keep].copy())
@@ -327,8 +412,10 @@ def execute(catalog, primary, body, *, dry_run=False):
         "Registros problemáticos somente são separados com autorização; originais sempre preservados."]
     if spec["notes"]:
         audit["adaptations"].append(spec["notes"])
+    output = finalize_geometry(output, options, audit, exclusions)
+    discarded = finalize_geometry(discarded, options, audit, exclusions)
     def public_frame(f):
-        return f.drop(columns=["_icv_row", "_icv_role"]).to_crs(epsg=4674)
+        return f.drop(columns=["_icv_row", "_icv_role"])
     result_frame = public_frame(output)
     summary = inspect_frame(result_frame)
     if len(output) and (summary["invalid"] or summary["null_empty"] or summary["nonfinite"]):
@@ -337,7 +424,7 @@ def execute(catalog, primary, body, *, dry_run=False):
     details = dict(workflow=key, workflow_revision=spec["revision"], script=spec["script"],
                    reference_scripts_sha256=SCRIPT_HASHES,
                    homologated=False, analysis_crs=crs.to_string(), area_crs=AREA_CRS, output_crs="EPSG:4674",
-                   biome_reference=BIOME_REFERENCE, date_policy="acoes_ate_data_obtencao_null_v1",
+                   biome_reference=dict(BIOME_REFERENCE, applied=bool(spec.get("biomes"))), date_policy="acoes_ate_data_obtencao_null_v1",
                    future_dates_count=len(audit["future_dates"]), dates=dates, options=options,
                    audit=audit, before=before, summary=summary, exclusions_count=len(exclusions),
                    unused_count=len(discarded), repaired=audit["repaired"],
@@ -359,6 +446,9 @@ def execute(catalog, primary, body, *, dry_run=False):
         saved = read_layer(path)
         if len(saved) != len(result_frame) or saved.crs != result_frame.crs:
             raise ValueError("Saída gravada diverge da saída calculada.")
+        saved_summary = inspect_frame(saved)
+        if any(saved_summary[k] for k in ("invalid", "null_empty", "nonfinite")):
+            raise ValueError("A geometria gravada não passou na validação; resultado não publicado.")
         artifacts = {"resultado.gpkg": "Saída do fluxo", "linhagem.csv": "Relação com registros de origem",
                      "exclusoes.csv": "Registros separados e motivos", "datas_inconsistentes.csv": "Datas futuras substituídas por NULL", "relatorio.json": "Relatório desta execução"}
         if len(discarded):

@@ -181,8 +181,8 @@ def map_fields(frame, mapping):
 
 def register(catalog, path, source, uf, month=None, stage="original", encoding="auto", note="",
              identifier=None, library=False):
-    from .boundary_library import UFS
-    if not source.strip() or len(source) > 100 or uf not in UFS:
+    from .boundary_library import SCOPES
+    if not source.strip() or len(source) > 100 or uf not in SCOPES:
         raise ValueError("Informe fonte e uma UF brasileira válida.")
     month = check_month(month)
     path = Path(path).resolve()

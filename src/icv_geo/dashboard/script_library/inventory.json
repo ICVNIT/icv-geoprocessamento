@@ -1,0 +1,3579 @@
+[
+  {
+    "id": "11a49c91157a8f6b2dcfb9f2",
+    "name": "00 - BRASIL ASV (Bases não aproveitadas).py",
+    "sha256": "11a49c91157a8f6b2dcfb9f2b11b50b145a0941fc1435dddb0336b9615784da4",
+    "uf": "BRA",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "CopyFeatures",
+      "EnvManager",
+      "Merge",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_BR",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\BR\\sinaflor_proj_externo_merge_a"
+      },
+      {
+        "name": "Limites_Biomas_Brasil",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\02 - Limites Biomas\\lm_bioma_250.shp"
+      },
+      {
+        "name": "br_asvs_bases_nao_utilizadas",
+        "reference": "memory\\br_asvs_bases_nao_utilizadas"
+      }
+    ],
+    "workflow": "bra_asv_unused",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "00 - BRASIL ASV (Bases não aproveitadas).py"
+    ]
+  },
+  {
+    "id": "65e00f263fba44e947e62279",
+    "name": "00 - BRASIL ASV (Filtrada).py",
+    "sha256": "65e00f263fba44e947e622797abefe6a0481f33321e9d56f3109c8bb238fb011",
+    "uf": "BRA",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "CopyFeatures",
+      "EnvManager",
+      "Merge",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASV_BR",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\BR\\sinaflor_proj_externo_merge_a"
+      },
+      {
+        "name": "Limites_Biomas_Brasil",
+        "reference": "Limites estaduais\\lm_bioma_250"
+      },
+      {
+        "name": "br_ibama_pamgia_filtrado",
+        "reference": "memory\\br_asvs_filtrada_merge"
+      }
+    ],
+    "workflow": "bra_asv_filtered",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/00 - BRASIL ASV (Filtrada).py"
+    ]
+  },
+  {
+    "id": "18711868f6b12a55208a9324",
+    "name": "00 - BRASIL ASV (Filtrada).py",
+    "sha256": "18711868f6b12a55208a932465bf0a362395ae33305d1ae2f39d25b41c62c34b",
+    "uf": "BRA",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "CopyFeatures",
+      "EnvManager",
+      "Merge",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASV_BR",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\BR\\sinaflor_proj_externo_merge_a"
+      },
+      {
+        "name": "Limites_Biomas_Brasil",
+        "reference": "Limites estaduais\\lm_bioma_250"
+      },
+      {
+        "name": "br_ibama_pamgia_filtrado",
+        "reference": "memory\\br_asvs_filtrada_merge"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "00 - BRASIL ASV (Filtrada).py"
+    ]
+  },
+  {
+    "id": "5a7ccf676e1fed0442f24eb8",
+    "name": "01 - IBAMA_ASV_Pamgia.py",
+    "sha256": "5a7ccf676e1fed0442f24eb8f1d13cee8f4aac0ca4fa9be013b768895a564904",
+    "uf": "BRA",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_Sinaflor_BR_IBAMA_Pamg_",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\BR\\sinaflor_proj_externo_merge_a"
+      },
+      {
+        "name": "Limites_território_nacional_BR",
+        "reference": "Limites estaduais\\br_limites_territorio_nacional_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IBAMA_Pamgia_BR_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Federal\""
+      },
+      {
+        "name": "br_asv_ibama_pamgia_shp_2_",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\br_asvs_copy_CopyFeatures"
+      }
+    ],
+    "workflow": "bra_asv",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/01 - IBAMA_ASV_Pamgia.py",
+      "01 - IBAMA_ASV_Pamgia.py"
+    ]
+  },
+  {
+    "id": "e8b4676ce65d1528a2d13d20",
+    "name": "01 - br_ autos de infracao- filtros - pontos.py",
+    "sha256": "e8b4676ce65d1528a2d13d2090a8cf8b86aa4d24c0ebf1e7b38a733b062175bd",
+    "uf": "BRA",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [],
+    "parameters": [],
+    "workflow": null,
+    "status": "empty",
+    "note": "Arquivo sem operações de processamento; solicitar a versão completa.",
+    "origins": [
+      "Autos_Infracao/Scripts/Pontos/01 - br_ autos de infracao- filtros - pontos.py"
+    ]
+  },
+  {
+    "id": "41c3fd94d2608e8293adf079",
+    "name": "01 - BR IBAMA_embargo_Pamgia.py",
+    "sha256": "41c3fd94d2608e8293adf07938f9d090e75ee2c5f480d4f38134531c9f3dd948",
+    "uf": "BRA",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_embargadas_IBAMA_PAMGIA",
+        "reference": "BASES POLÍGONOS - ATIVAS\\adm_embargos_ibama_a"
+      },
+      {
+        "name": "Limites_Território_Nacional",
+        "reference": "Limites estaduais\\br_limites_territorio_nacional_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IBAMA_Pamgia_BR_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Federal\""
+      },
+      {
+        "name": "br_ibama_pamgia_embargos_shp",
+        "reference": "memory\\embargos_br_ibama_pamgia"
+      }
+    ],
+    "workflow": "bra_ibama_embargo",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "01 - BR IBAMA_embargo_Pamgia.py"
+    ]
+  },
+  {
+    "id": "d22c9776629bc039c97373cf",
+    "name": "01 - BR ICMBio_embargo.py",
+    "sha256": "d22c9776629bc039c97373cf6d4be58c70e05f0f19e3ea629f552af25a294e20",
+    "uf": "BRA",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_embargadas_ICMBio",
+        "reference": "BASES POLÍGONOS\\embargos_icmbio"
+      },
+      {
+        "name": "Limites_Território_Nacional",
+        "reference": "Limites estaduais\\br_limites_territorio_nacional_ibge_2024"
+      },
+      {
+        "name": "Data_Base_ICMBio_BR_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Federal\""
+      },
+      {
+        "name": "br_icmbio_embargos_shp",
+        "reference": "memory\\embargos_br_icmbio_copy"
+      }
+    ],
+    "workflow": "bra_icmbio_embargo",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "01 - BR ICMBio_embargo.py"
+    ]
+  },
+  {
+    "id": "7471041770b049e843f48396",
+    "name": "02 - Acre.py",
+    "sha256": "7471041770b049e843f4839604cbbe27663fe1c400bf3ce8b9acd6f95c77dc1b",
+    "uf": "AC",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Merge",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Embargos_adm_IMAC_2026_shp_2_",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\AC\\embargo\\Embargos_adm_IMAC_2026.shp"
+      },
+      {
+        "name": "Embargos_ADM_IMAC_2023",
+        "reference": "BASES POLÍGONOS - ATIVAS\\AC\\Embargos_ADM_IMAC_2023"
+      },
+      {
+        "name": "Embargos_adm_IMAC_2024_2_",
+        "reference": "BASES POLÍGONOS - ATIVAS\\AC\\Embargos_adm_IMAC_2024"
+      },
+      {
+        "name": "embargos_adm_IMAC_2025_2_",
+        "reference": "BASES POLÍGONOS - ATIVAS\\AC\\embargos_adm_IMAC_2025"
+      },
+      {
+        "name": "Limites_estado_AC",
+        "reference": "Limites estaduais\\ac_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IMAC_AC_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "ac_embargos_shp",
+        "reference": "memory\\embargos_al_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Poligonos/02 - Acre.py"
+    ]
+  },
+  {
+    "id": "265a4393cd6d10bb9787795e",
+    "name": "02 - Amazonas (transp. ativa pontos - 2026).py",
+    "sha256": "265a4393cd6d10bb9787795e872d851544259d95aef041be8e6eba4d31c26dc0",
+    "uf": "AM",
+    "theme": "ASVs",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "am_asv_ponto",
+        "reference": "BASES PONTOS - ATIVAS\\AM\\am_asv_2026_xlsx_NOVO_tratada"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_AM",
+        "reference": "Limites estaduais\\am_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IPAAM_AM_",
+        "reference": "\"2026-04-22\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "am_embargos_pontos_shp",
+        "reference": "memory\\am_asvs_buff_60m_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Pontos/02 - Amazonas (transp. ativa pontos - 2026).py"
+    ]
+  },
+  {
+    "id": "119b8c04aa818fdfc5461886",
+    "name": "05 - Amazonas (pontos - Transp. ativa 1) - com filtro.py",
+    "sha256": "119b8c04aa818fdfc5461886acc683aec2936fd9348791f08796e745162f04ec",
+    "uf": "AM",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "am_autos_2026_rev_csv_shp",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\AM\\autos\\am_autos_2026_rev_csv.shp"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_AM",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\am_limites_do_estado_ibge_2024.shp"
+      },
+      {
+        "name": "Data_Base_IPAAM_AM_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Pontos/05 - Amazonas (pontos - Transp. ativa 1) - com filtro.py"
+    ]
+  },
+  {
+    "id": "ede515f035aa282ba2d6af78",
+    "name": "05 - Amazonas (transp. ativa - poligonos) - com filtro.py",
+    "sha256": "ede515f035aa282ba2d6af78b5718aa4d0351fd75b4318d48e1b4ea260525243",
+    "uf": "AM",
+    "theme": "Autos de infração",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração",
+        "reference": "BASES POLÍGONOS - ATIVAS\\AM\\Autos de Infração - Sistema de Fiscalização do IPAAM"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "Limites estaduais\\am_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IPAAM_AM_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_31_",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\vw_autos_ina_sga_poligono_publico_CopyFeatures"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Poligonos/05 - Amazonas (transp. ativa - poligonos) - com filtro.py"
+    ]
+  },
+  {
+    "id": "805f5e4c4e144b347adabf77",
+    "name": "05 - Amazonas (transp ativa - pontos) a.py",
+    "sha256": "805f5e4c4e144b347adabf7765cb748f69c190ac22fc1700d4b7c755348985b1",
+    "uf": "AM",
+    "theme": "Embargos",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_Embargadas_am_Ativa_Pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\AM\\am_embargos_2026_csv_rev"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "am_limites_do_estado_ibge_2024",
+        "reference": "Limites estaduais\\am_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IPAAM_AM_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_raio",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "embargos_am_ipaam_pontos_shp_30_",
+        "reference": "memory\\am_embargos_buff_60m_spt_join_CopyFeatures1"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Pontos/05 - Amazonas (transp ativa - pontos) a.py"
+    ]
+  },
+  {
+    "id": "e3444d692a31f70d1e76d951",
+    "name": "05 - Amazonas (transp passiva - pontos).py",
+    "sha256": "e3444d692a31f70d1e76d951c76c4c7a7fa68339b3f066420c066ae12a36d383",
+    "uf": "AM",
+    "theme": "Embargos",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_Embargadas_AM_Pontos_",
+        "reference": "BASES PONTOS - PASSIVAS\\TEI_GEFA_DESMATAMENTO_2024"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Data_Base_IPAAM_AM_",
+        "reference": "\"2025-03-31\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Passiva\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "am_embargos_pontos_shp",
+        "reference": "memory\\am_embargos_buff_60m_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Pontos/05 - Amazonas (transp passiva - pontos).py"
+    ]
+  },
+  {
+    "id": "7e91aa1ca54f56e1cc660b0a",
+    "name": "03 - Amapá (pontos).py",
+    "sha256": "7e91aa1ca54f56e1cc660b0a6d713f06f28d82b7edcf7b0283d1f532393d9aa4",
+    "uf": "AP",
+    "theme": "ASVs",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Merge",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_AP_Pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\AP\\ap_asv_xlsx"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_AP",
+        "reference": "Limites estaduais\\ap_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "UAS_AP_Pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\AP\\ap_uas_xlsx"
+      },
+      {
+        "name": "Data_Base_SEMA_AP_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "Data_Base_SEMA_AP_2_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_2_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_2_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição_2_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "ap_asvs_final_pontos",
+        "reference": "C:\\00 - PROJETOS\\2025\\Atualizações plataforma MapBiomas Alerta\\00 - ArcPro\\00 - ArcPro\\Default.gdb\\ap_asvs_buff_60m_copy_Merge"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Pontos/03 - Amapá (pontos).py"
+    ]
+  },
+  {
+    "id": "43d8d28542af44fa1e543207",
+    "name": "04 - Bahia (pontos).py",
+    "sha256": "43d8d28542af44fa1e54320721b64b97916ddcef2256c76a083d872b5bfb7bcd",
+    "uf": "BA",
+    "theme": "ASVs",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_BA_Pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\BA\\ato_autorizativo_asv_emitida_publico_inemaMPoint"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_BA",
+        "reference": "Limites estaduais\\ba_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_INEMA_BA_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "ba_embargos_pontos_shp",
+        "reference": "memory\\ba_asvs_buff_60m_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Pontos/04 - Bahia (pontos).py"
+    ]
+  },
+  {
+    "id": "5631e035677a654f7362ae5f",
+    "name": "04 - Bahia (transp. ativa pol).py",
+    "sha256": "5631e035677a654f7362ae5f3df7bc048dee3243866a26f111a2006b36cf5bf1",
+    "uf": "BA",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_BA",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\202602\\01 - Bases Mapbiomas\\BA\\ASV\\ba_asv_shp\\ato_autorizativo_asv_emitida_publico_inemaPolygon.shp"
+      },
+      {
+        "name": "Limites_estado_BA",
+        "reference": "Limites estaduais\\ba_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_INEMA_BA_",
+        "reference": "\"2026-08-04\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "asvs_inema_ba_shp",
+        "reference": "memory\\ba_inema_asvs_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/04 - Bahia (transp. ativa pol).py"
+    ]
+  },
+  {
+    "id": "0b8d04468f466734eb3dbcf1",
+    "name": "05 - Ceará (transp. ativa ponto - 2025).py",
+    "sha256": "0b8d04468f466734eb3dbcf17a5cb236fcbabb8f29b3e1e974f19874680e63d4",
+    "uf": "CE",
+    "theme": "ASVs",
+    "geometry": "Pontos",
+    "operations": [],
+    "parameters": [],
+    "workflow": null,
+    "status": "empty",
+    "note": "Arquivo sem operações de processamento; solicitar a versão completa.",
+    "origins": [
+      "ASVs/Scripts/Pontos/05 - Ceará (transp. ativa ponto - 2025).py"
+    ]
+  },
+  {
+    "id": "29f58f7cfea1dc6450a2f124",
+    "name": "05 - Ceará (transp. ativa pontos - 2026).py",
+    "sha256": "29f58f7cfea1dc6450a2f12470c398bf515811d943db6f16c850f68084b750a5",
+    "uf": "CE",
+    "theme": "ASVs",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Merge",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "ce_asv_rev",
+        "reference": "BASES PONTOS - ATIVAS\\CE\\ce_asv_rev"
+      },
+      {
+        "name": "ce_uas_rev",
+        "reference": "BASES PONTOS - ATIVAS\\CE\\ce_uas_rev"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_CE",
+        "reference": "Limites estaduais\\ce_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMACE_CE_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "ce_asvs_pontos_shp",
+        "reference": "memory\\ce_asvs_buff_60m_SpatialJoin_CopyFeatures"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Pontos/05 - Ceará (transp. ativa pontos - 2026).py"
+    ]
+  },
+  {
+    "id": "0afb4daf8ca6c0c5fe247d65",
+    "name": "06 - Ceará (Transp. Ativa - pontos) 2.py",
+    "sha256": "0afb4daf8ca6c0c5fe247d65fd6484d75cdaa536ec952fc9fbcdbedd36a7db98",
+    "uf": "CE",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "Merge",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "auto_infracao_2012_2018",
+        "reference": "BASES PONTOS - ATIVAS\\CE\\auto_infracao_2012-2018"
+      },
+      {
+        "name": "autos_infração_2019_2024_rev",
+        "reference": "BASES PONTOS - ATIVAS\\CE\\autos_infração_2019_2024_rev"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_CE",
+        "reference": "Limites estaduais\\ce_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMACE_CE_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_ce_semace_pontos_shp_30_",
+        "reference": "memory\\ce_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Pontos/06 - Ceará (Transp. Ativa - pontos) 2.py"
+    ]
+  },
+  {
+    "id": "5aeb832250ec466ae2b7decc",
+    "name": "04 - Ceará (transp. ativa - ponto_a) RAD 2025.py",
+    "sha256": "5aeb832250ec466ae2b7decc0786e1ba965f20e65d28f37edf1e8e8420717bff",
+    "uf": "CE",
+    "theme": "Ações de fiscalização",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "ações",
+        "reference": "BASES EM PONTOS - ATIVAS\\CE\\TCRDA_2017-JUL2024"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "LIMITES ESTADUAIS\\ce_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "acoes_de_fiscalizacao_28_",
+        "reference": "memory\\acoes_de_fiscalizacao_buff_60m_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Acoes_de_fiscalizacao/Scripts/Pontos/04 - Ceará (transp. ativa - ponto_a) RAD 2025.py"
+    ]
+  },
+  {
+    "id": "f791c5a06a1aefed0a6eca88",
+    "name": "04 - Ceará (transp. ativa - ponto_b) RAD 2025.py",
+    "sha256": "f791c5a06a1aefed0a6eca8864189eee7be4dce6e6e7ff50e4a5021d55919d8f",
+    "uf": "CE",
+    "theme": "Ações de fiscalização",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "ações",
+        "reference": "BASES EM PONTOS - ATIVAS\\CE\\1001_ce_tcr_danos_ambientais_2024_rev"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "LIMITES ESTADUAIS\\ce_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Data_Base",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "acoes_de_fiscalizacao_28_",
+        "reference": "memory\\acoes_de_fiscalizacao_buff_60m_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Acoes_de_fiscalizacao/Scripts/Pontos/04 - Ceará (transp. ativa - ponto_b) RAD 2025.py"
+    ]
+  },
+  {
+    "id": "fe7efd507850cea9961257b8",
+    "name": "06 - Ceará (pontos) a.py",
+    "sha256": "fe7efd507850cea9961257b8c7f42ff0bf192fe206ecc5a247306b7898094ca7",
+    "uf": "CE",
+    "theme": "Embargos",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "_0200_ce_termo_embargo_2012_2024_pto_rev",
+        "reference": "BASES PONTOS - ATIVAS\\CE\\0200_ce_termo_embargo_2012_2024_pto_rev"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_CE",
+        "reference": "Limites estaduais\\ce_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMACE_CE_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "ce_embargos_pontos_shp",
+        "reference": "memory\\ce_embargos_buff_60m_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Pontos/06 - Ceará (pontos) a.py"
+    ]
+  },
+  {
+    "id": "a4663f8854767d1cf99ba80f",
+    "name": "06 - Ceará (pontos) b.py",
+    "sha256": "a4663f8854767d1cf99ba80ffe3b55dad183c7f79adca8d1e2392505a038fbea",
+    "uf": "CE",
+    "theme": "Embargos",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "_0200_ce_termo_embargo_2012_2024_pto_rev",
+        "reference": "BASES PONTOS - ATIVAS\\CE\\0200_ce_termo_embargo_2012_2024_pto_rev"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_CE",
+        "reference": "Limites estaduais\\ce_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMACE_CE_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "ce_embargos_pontos_shp",
+        "reference": "memory\\ce_embargos_buff_60m_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Pontos/06 - Ceará (pontos) b.py"
+    ]
+  },
+  {
+    "id": "87f92e191c873976065c336a",
+    "name": "07 - Distrito Federal.py",
+    "sha256": "87f92e191c873976065c336addeff2407031c5192abff3099c1d6c07c0e1e0bf",
+    "uf": "DF",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_embargadas_DF",
+        "reference": "BASES POLÍGONOS - ATIVAS\\DF\\survey"
+      },
+      {
+        "name": "Limites_estado_DF",
+        "reference": "Limites estaduais\\df_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IBRAM_DF_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "df_embargos_shp",
+        "reference": "memory\\embargos_df_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Poligonos/07 - Distrito Federal.py"
+    ]
+  },
+  {
+    "id": "450680c5f77a6c494bd6eeb9",
+    "name": "08 - Espírito Santo (transp. ativa - poligono) RAD 2025.py",
+    "sha256": "450680c5f77a6c494bd6eeb92e1684c6c3598f04900142f023a4fe599ab64deb",
+    "uf": "ES",
+    "theme": "Ações de fiscalização",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "açoes",
+        "reference": "BASES EM POLÍGONOS - ATIVAS\\ES\\Relatório de fiscalizações ambientais e florestais Idaf 01_01_2018 a 06_03_2026_polígono_rev_outras_ações"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "LIMITES ESTADUAIS\\es_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "acoes_de_fiscalizacao_29_",
+        "reference": "memory\\go_semad_autos_de_infracao_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Acoes_de_fiscalizacao/Scripts/Poligonos/08 - Espírito Santo (transp. ativa - poligono) RAD 2025.py"
+    ]
+  },
+  {
+    "id": "a9d2af1b2cd06ab6b51f02aa",
+    "name": "08 - Espirito Santo.py",
+    "sha256": "a9d2af1b2cd06ab6b51f02aa81c7063e2f04897f94383c0588d1fb4233bb0f5d",
+    "uf": "ES",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_embargadas_ES",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\202602\\01 - Bases Mapbiomas\\ES\\fiscalizações_rev.shp"
+      },
+      {
+        "name": "Limites_estado_ES",
+        "reference": "Limites estaduais\\es_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IDAF_ES_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "es_embargos_shp",
+        "reference": "memory\\embargos_es_copy"
+      }
+    ],
+    "workflow": "es_embargo",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "08 - Espirito Santo.py"
+    ]
+  },
+  {
+    "id": "7e1d00c30bb36d262d11dd74",
+    "name": "07 - Goiás (tranps. ativa sga ipê - poligono_ASV).py",
+    "sha256": "7e1d00c30bb36d262d11dd7478c6c96a52f325e5aa903d43911d4d08f5355ece",
+    "uf": "GO",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_GO",
+        "reference": "BASES POLÍGONOS - ATIVAS\\GO\\vw_asv_ipe_sga_publico_rev"
+      },
+      {
+        "name": "Limites_estado_GO",
+        "reference": "Limites estaduais\\go_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMAD_GO_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "Output_Feature_Class",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\go_semad_asvs_copy_CopyFeatures"
+      }
+    ],
+    "workflow": "go_ipe",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "07 - Goiás (tranps. ativa sga ipê - poligono_ASV).py"
+    ]
+  },
+  {
+    "id": "aea3bf158b044602396ffb7d",
+    "name": "07 - Goiás (transp. ativa sga - poligono_ASV).py",
+    "sha256": "aea3bf158b044602396ffb7d07f8f3d548fb0ffa9e8cefd6a8bab67f7ccc8445",
+    "uf": "GO",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_GO",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\GO\\vw_sga_poligono_publico"
+      },
+      {
+        "name": "Limites_estado_GO",
+        "reference": "Limites estaduais\\go_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMAD_GO_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "filtrado",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\go_semad_asvs_copy_CopyFeatures"
+      },
+      {
+        "name": "nao_utilizadas",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\go_semad_asvs_copy_CopyFeatures"
+      }
+    ],
+    "workflow": "go_sga",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/07 - Goiás (transp. ativa sga - poligono_ASV).py",
+      "07 - Goiás (transp. ativa sga - poligono_ASV).py"
+    ]
+  },
+  {
+    "id": "2738de779645d9ce69999031",
+    "name": "08 - Goiás (polígonos - transp. ativa) - com filtro.py",
+    "sha256": "2738de779645d9ce69999031cd592c46a2c43a4b15da92f870773a4980a68096",
+    "uf": "GO",
+    "theme": "Autos de infração",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração",
+        "reference": "BASES POLÍGONOS - ATIVAS\\GO\\vw_autos_ina_sga_poligono_publico_rev"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\go_limites_do_estado_ibge_2024.shp"
+      },
+      {
+        "name": "Data_Base_SEMAD_GO_",
+        "reference": "\"2026-05-06\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_31_",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\vw_autos_ina_sga_poligono_publico_CopyFeatures"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Poligonos/08 - Goiás (polígonos - transp. ativa) - com filtro.py"
+    ]
+  },
+  {
+    "id": "4daae58e4d23705ff3a15a97",
+    "name": "09 - Goiás (pontos).py",
+    "sha256": "4daae58e4d23705ff3a15a9797ea78f8bd8433d9fce48f6234d173b59b734744",
+    "uf": "GO",
+    "theme": "Embargos",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Erase",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_Embargadas_GO_pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\GO\\vw_embargo_ina_sga_ponto_publico"
+      },
+      {
+        "name": "Áreas_Desembargadas_GO_Pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\GO\\vw_desembargos_ina_sga_ponto_publico"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_GO",
+        "reference": "Limites estaduais\\go_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMAD_GO_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "go_embargos_pontos_shp",
+        "reference": "memory\\go_embargos_buff_60m_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Incluído na migração por autorização do responsável. Requer buffers de 60 m, desembargos em pontos e conferência da junção espacial.",
+    "origins": [
+      "Embargos/Scripts/Pontos/09 - Goiás (pontos).py"
+    ]
+  },
+  {
+    "id": "de157d526e53d2b47efb7f0c",
+    "name": "09 - Goiás_embargo.py",
+    "sha256": "de157d526e53d2b47efb7f0c30c424768d397d0cf6e5c88118b90ea0642bc6b9",
+    "uf": "GO",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Erase",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_embargadas_GO",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\GO\\embargo\\vw_embargo_ina_sga_poligono_publico.shp"
+      },
+      {
+        "name": "Áreas_desembargadas_GO",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\GO\\desembargo\\vw_desembargos_ina_sga_poligono_publico.shp"
+      },
+      {
+        "name": "Limites_estado_GO",
+        "reference": "Limites estaduais\\go_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMAD_GO_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "go_embargos_shp",
+        "reference": "memory\\embargos_go_copy"
+      }
+    ],
+    "workflow": "go_embargo",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "09 - Goiás_embargo.py"
+    ]
+  },
+  {
+    "id": "4cd1c6e9f94cbf5962f4964d",
+    "name": "06 - Minas Gerais (transp. ativa pol_a).py",
+    "sha256": "4cd1c6e9f94cbf5962f4964d54b9b09f7ef30890213a2f0e4298362c26070015",
+    "uf": "MG",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_MG",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\MG\\ide_2105_mg_area_autorizada_intervencao_ambiental_ief_pol"
+      },
+      {
+        "name": "Limites_estado_MG",
+        "reference": "mg_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMAD_MG_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "asvs_semad_mg_shp",
+        "reference": "memory\\mg_semad_asvs_copy"
+      }
+    ],
+    "workflow": "mg_ief",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/06 - Minas Gerais (transp. ativa pol_a).py",
+      "06 - Minas Gerais (transp. ativa pol_a).py"
+    ]
+  },
+  {
+    "id": "a9363cfe80e062ac14458b31",
+    "name": "06 - Minas Gerais (transp. ativa pol_b).py",
+    "sha256": "a9363cfe80e062ac14458b31423376087b80f632bc16c03f45c93d269ed56a14",
+    "uf": "MG",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_MG",
+        "reference": "BASES POLÍGONOS - ATIVAS\\MG\\ide_2105_mg_area_autoriz_interv_amb_feam_pol"
+      },
+      {
+        "name": "Limites_estado_MG",
+        "reference": "mg_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMAD_MG_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "asvs_semad_mg_shp",
+        "reference": "memory\\mg_semad_asvs_copy"
+      }
+    ],
+    "workflow": "mg_feam",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "06 - Minas Gerais (transp. ativa pol_b).py"
+    ]
+  },
+  {
+    "id": "da13e3d38fe76a2f81b33c42",
+    "name": "06 - Minas Gerais (transp. ativa pol_c).py",
+    "sha256": "da13e3d38fe76a2f81b33c42284c3544e70024f9f4a5a96378bf6578636135d4",
+    "uf": "MG",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_MG",
+        "reference": "BASES POLÍGONOS - ATIVAS\\MG\\ide_2105_mg_area_autoriz_interv_amb_feam_pol"
+      },
+      {
+        "name": "Limites_estado_MG",
+        "reference": "mg_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMAD_MG_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "asvs_semad_mg_shp",
+        "reference": "memory\\mg_semad_asvs_copy"
+      }
+    ],
+    "workflow": "mg_feam",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/06 - Minas Gerais (transp. ativa pol_c).py",
+      "06 - Minas Gerais (transp. ativa pol_c).py"
+    ]
+  },
+  {
+    "id": "2bd4e68237b740d64a294b5f",
+    "name": "07 - Minas Gerais (transp. ativa - ponto) RAD 2025.py",
+    "sha256": "2bd4e68237b740d64a294b5f5b5ea03daa6251401438d90376fa3fc6105744a5",
+    "uf": "MG",
+    "theme": "Ações de fiscalização",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "ações",
+        "reference": "BASES EM PONTOS - ATIVAS\\MG\\ide_2301_mg_fiscalizacoes_realizadas_pto"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\mg_limites_do_estado_ibge_2024.shp"
+      },
+      {
+        "name": "Data_Base",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "acoes_de_fiscalizacao_28_",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\acoes_de_fiscali_SpatialJoin_CopyFeatures1"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Acoes_de_fiscalizacao/Scripts/Pontos/07 - Minas Gerais (transp. ativa - ponto) RAD 2025.py"
+    ]
+  },
+  {
+    "id": "95c1d67c5371bbd5132e56e7",
+    "name": "16 - Mato Grosso do Sul.py",
+    "sha256": "95c1d67c5371bbd5132e56e7d73b6dff89ca2f901548648e66203043ee507efc",
+    "uf": "MS",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_MS",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\MS\\lice_asv"
+      },
+      {
+        "name": "Limites_estado_MS",
+        "reference": "Limites estaduais\\ms_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IMASUL_MS_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "utilizada",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\ms_imasul_asvs_copy_CopyFeatures1_CopyFeatures"
+      },
+      {
+        "name": "nao_utilizada",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\ms_imasul_asvs_copy_CopyFeatures2_CopyFeatures"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/16 - Mato Grosso do Sul.py"
+    ]
+  },
+  {
+    "id": "49e0540a516f7551910f2cf4",
+    "name": "17 - Mato Grosso do Sul (Transp. ativa - pontos) - com filtro.py",
+    "sha256": "49e0540a516f7551910f2cf438f7f0d5b556c954cb089aa1c4f5b3adec24ca6b",
+    "uf": "MS",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_MS_Pontos_",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\MS\\autos\\ms_autos_xlsx_csv_filter.shp"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_MS",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\ms_limites_do_estado_ibge_2024.shp"
+      },
+      {
+        "name": "Data_Base_IMASUL_MS_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_ms_semad_pontos_shp_29_",
+        "reference": "memory\\go_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Pontos/17 - Mato Grosso do Sul (Transp. ativa - pontos) - com filtro.py"
+    ]
+  },
+  {
+    "id": "dc0629828b0ac681dc00637e",
+    "name": "08 - Mato Grosso (transp. ativa pol) - filtradas.py",
+    "sha256": "dc0629828b0ac681dc00637eff7fa44263e93e04984b9d71f83eb142b5d40821",
+    "uf": "MT",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [],
+    "parameters": [],
+    "workflow": null,
+    "status": "empty",
+    "note": "Arquivo sem operações de processamento; solicitar a versão completa.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/08 - Mato Grosso (transp. ativa pol) - filtradas.py"
+    ]
+  },
+  {
+    "id": "65f883f90b605fce4dc7c68c",
+    "name": "08 - Mato Grosso (transp. ativa pol_ ASV- nao utilizadas.py",
+    "sha256": "65f883f90b605fce4dc7c68c87a884fdeab12da0fb3411cfc77d49138fd8b374",
+    "uf": "MT",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_MT",
+        "reference": "BASES POLÍGONOS - ATIVAS\\MT\\AUTORIZACAO_DESMATE_SEMA"
+      },
+      {
+        "name": "Limites_estado_MT",
+        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMA_MT_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "não_utilizadas",
+        "reference": "memory\\mt_sema_asvs_copy_CopyFeatures"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/08 - Mato Grosso (transp. ativa pol_ ASV- nao utilizadas.py",
+      "08 - Mato Grosso (transp. ativa pol_ ASV- nao utilizadas.py"
+    ]
+  },
+  {
+    "id": "19e0bda45d6ebb2caa63b8df",
+    "name": "08 - Mato Grosso (transp. ativa pol_ASV - filtradas.py",
+    "sha256": "19e0bda45d6ebb2caa63b8df7e12c2c5a47aa660e0cbf91f6997c7afe657913b",
+    "uf": "MT",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_MT",
+        "reference": "BASES POLÍGONOS - ATIVAS\\MT\\AUTORIZACAO_DESMATE_SEMA"
+      },
+      {
+        "name": "Limites_estado_MT",
+        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMA_MT_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "Filtrada",
+        "reference": "memory\\mt_sema_asvs_copy_CopyFeatures"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/08 - Mato Grosso (transp. ativa pol_ASV - filtradas.py"
+    ]
+  },
+  {
+    "id": "4c90dce8bc9d7e213fa11a6d",
+    "name": "08 - Mato Grosso (transp. ativa pol_ASV - filtradas.py",
+    "sha256": "4c90dce8bc9d7e213fa11a6ddfb90f5b38842ad76bef845988f00503e38ca316",
+    "uf": "MT",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [],
+    "parameters": [],
+    "workflow": null,
+    "status": "empty",
+    "note": "Arquivo sem operações de processamento; solicitar a versão completa.",
+    "origins": [
+      "08 - Mato Grosso (transp. ativa pol_ASV - filtradas.py"
+    ]
+  },
+  {
+    "id": "281ef59d1c23d9f3a7b48f9d",
+    "name": "08 - Mato Grosso (transp. ativa pol_ASV - filtradas.py",
+    "sha256": "281ef59d1c23d9f3a7b48f9d3605e52d45a462dcb619d20f66c526e854365864",
+    "uf": "MT",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_MT",
+        "reference": "BASES POLÍGONOS - ATIVAS\\MT\\AUTORIZACAO_DESMATE_SEMA"
+      },
+      {
+        "name": "Limites_estado_MT",
+        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMA_MT_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "Filtrada",
+        "reference": "memory\\mt_sema_asvs_copy_CopyFeatures"
+      }
+    ],
+    "workflow": "mt_asv",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "08 - Mato Grosso (transp. ativa pol_ASV - filtradas.py"
+    ]
+  },
+  {
+    "id": "93c7043fcbab0f9c93a35459",
+    "name": "02  - Mato Grosso (pontos - fora SIGA).py",
+    "sha256": "93c7043fcbab0f9c93a35459f0f5cd1874441ddbc07ec190dbcda0c88f182217",
+    "uf": "MT",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_MT_Pontos_",
+        "reference": "Ativa - ponto\\MVW_TIT_AUTUACAO"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_MT",
+        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMA_MT_",
+        "reference": "\"2026-05-05\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_mt_sema_pontos_shp_28_",
+        "reference": "memory\\mt_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Pontos/02  - Mato Grosso (pontos - fora SIGA).py"
+    ]
+  },
+  {
+    "id": "6f0d6a6c569309a6c19091d9",
+    "name": "02 - Mato Grosso (poligono).py",
+    "sha256": "6f0d6a6c569309a6c19091d95511f6b585685f035c026ea367608fa1bac4e3ad",
+    "uf": "MT",
+    "theme": "Autos de infração",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_MT",
+        "reference": "BASES POLÍGONOS - ATIVAS\\MT\\AUTOS_DE_INFRACAO_SIGA_POLIGONO"
+      },
+      {
+        "name": "Limites_estado_MT",
+        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMA_MT_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_sema_mt_shp_31_",
+        "reference": "D:\\00 - PROJETOS\\2025\\Atualizações plataforma MapBiomas Alerta\\02 - Shapefiles\\02 - Processamento\\03 - Autos de Infração\\MT\\mt_sema_autos_de_infracao_copy.shp"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Poligonos/02 - Mato Grosso (poligono).py"
+    ]
+  },
+  {
+    "id": "4f1c0b14fdfbea3d94f0d95d",
+    "name": "10 - Mato Grosso (pontos).py",
+    "sha256": "4f1c0b14fdfbea3d94f0d95db5ba2096105eda0ddd0a4e787e1d7d515a2bcd34",
+    "uf": "MT",
+    "theme": "Embargos",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Erase",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_Embargadas_MT_pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\MT\\AREA_EMBARGADA_SIGA_PONTO"
+      },
+      {
+        "name": "Áreas_Desembargadas_MT_Pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\MT\\AREAS_DESEMBARGADAS_SIGA_PONTO"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_MT",
+        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMA_MT_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "mt_embargos_pontos_shp",
+        "reference": "memory\\mt_embargos_buff_60m_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Pontos/10 - Mato Grosso (pontos).py"
+    ]
+  },
+  {
+    "id": "e23d738372aa968a0b493501",
+    "name": "10 - Mato Grosso_Embargo.py",
+    "sha256": "e23d738372aa968a0b4935013a55454e8f3db69195935d788f525ae2cc58c15b",
+    "uf": "MT",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Erase",
+      "Merge",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_embargadas_Sema_MT",
+        "reference": "BASES POLÍGONOS - ATIVAS\\AREAS_EMBARGADAS_SEMA"
+      },
+      {
+        "name": "Áreas_desembargadas_Sema_MT",
+        "reference": "BASES POLÍGONOS - ATIVAS\\AREAS_DESEMBARGADAS_SEMA"
+      },
+      {
+        "name": "Áreas_embargadas_SIGA_MT",
+        "reference": "BASES POLÍGONOS - ATIVAS\\AREA_EMBARGADA_SIGA_POLIGONO"
+      },
+      {
+        "name": "Áreas_desembargadas_SIGA_MT",
+        "reference": "BASES POLÍGONOS - ATIVAS\\AREAS_DESEMBARGADAS_SIGA_POLIGONO"
+      },
+      {
+        "name": "Limites_estado_MT",
+        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMA_MT_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "Data_Base_SIGA_MT_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_SIGA_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_2_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "Output_Dataset",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\sema_CopyFeatures_Merge"
+      }
+    ],
+    "workflow": "mt_embargo",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Embargos/Scripts/Poligonos/10 - Mato Grosso_Embargo.py",
+      "10 - Mato Grosso_Embargo.py"
+    ]
+  },
+  {
+    "id": "48fbcce62fe267880559b072",
+    "name": "09 - Pará.py",
+    "sha256": "48fbcce62fe267880559b07262fc15e2d24d49b4ac2fba686cda02fd391e5d1f",
+    "uf": "PA",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_PA",
+        "reference": "BASES POLÍGONOS - ATIVAS\\PA\\SUPRESSÃO"
+      },
+      {
+        "name": "Limites_estado_PA",
+        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMAS_PA_",
+        "reference": "\"2026-06-23\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "asvs_semas_pa_shp",
+        "reference": "memory\\pa_semas_asvs_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/09 - Pará.py"
+    ]
+  },
+  {
+    "id": "fe6d8461f1ac7847a0b2dfad",
+    "name": "20 - Pará (transp. ativa - pontos).py",
+    "sha256": "fe6d8461f1ac7847a0b2dfad83f4d9fa82079fef1e1a9ccf0474ad36a8696b7b",
+    "uf": "PA",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "pa_autos_rev_shp",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\PA\\autos\\pa_autos_rev.shp"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "Limites estaduais\\pa_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_",
+        "reference": "\"2026-05-07\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Pontos/20 - Pará (transp. ativa - pontos).py"
+    ]
+  },
+  {
+    "id": "705843c204bacfb6b1d24e2b",
+    "name": "11 - Pará.py",
+    "sha256": "705843c204bacfb6b1d24e2b1a57750c2398f9cdc5a4d86ecc5370b3633089c7",
+    "uf": "PA",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Merge",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_embargadas_PA_LDI_pub_manual_",
+        "reference": "BASES POLÍGONOS - ATIVAS\\LDI_publicacao_manual"
+      },
+      {
+        "name": "Áreas_embargadas_PA_LDI_pub_automatizado_",
+        "reference": "BASES POLÍGONOS - ATIVAS\\LDI_publicacao_automatizado"
+      },
+      {
+        "name": "Áreas_embargadas_PA_LDI_pub_sem_sobrep_",
+        "reference": "BASES POLÍGONOS - ATIVAS\\LDI_publicacao_sem_sobresicao"
+      },
+      {
+        "name": "Limites_estado_PA",
+        "reference": "Limites estaduais\\pa_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMAS_PA_LDI_Pub_Manual_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_LDI_Pub_Manual_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_LDI_Pub_Manual_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "Data_Base_SEMAS_PA_LDI_Pub_Automatiz_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_LDI_Pub_Automatiz_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_LDI_Pub_Automatiz_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "Data_Base_SEMAS_PA_LDI_Pub_sem_Sobrep_",
+        "reference": "\"2026-09-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_Pub_Sem_Sobrep_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_Pub_Sem_Sobrep_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "pa_embargos_shp",
+        "reference": "memory\\merge_emb_ldi_pa_semas"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Poligonos/11 - Pará.py"
+    ]
+  },
+  {
+    "id": "ad0b0d24cd90a49e59319ea6",
+    "name": "11 - Piauí_ASV.py",
+    "sha256": "ad0b0d24cd90a49e59319ea64bb0c750762941dfb1c2784b0b071305bd25d2ac",
+    "uf": "PI",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Merge",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_SIGA_PI",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\PI\\asv_processo_siga_rev"
+      },
+      {
+        "name": "Limites_estado_PI",
+        "reference": "Limites estaduais\\pi_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMAR_SIGA_PI_",
+        "reference": "\"2026-08-05\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "ASVs_antes_SIGA_PI",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\PI\\asv_antes_processo_siga_rev"
+      },
+      {
+        "name": "Data_Base_SEMAR_antes_SIGA_PI_",
+        "reference": "\"2026-08-05\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_2_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_2_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "asvs_semar_pi",
+        "reference": "memory\\pi_semar_siga_asvs_sin_Merge"
+      }
+    ],
+    "workflow": "pi_asv",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "11 - Piauí_ASV.py"
+    ]
+  },
+  {
+    "id": "84fc352bd7db823f472e6fc2",
+    "name": "13 - Piauí_embargos.py",
+    "sha256": "84fc352bd7db823f472e6fc2669a766e3cb7268f4fc9b38d08ab9037c786b2ef",
+    "uf": "PI",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Áreas_embargadas_PI",
+        "reference": "BASES POLÍGONOS - ATIVAS\\PI\\Embargos_rev"
+      },
+      {
+        "name": "Limtes_estado_PI",
+        "reference": "Limites estaduais\\pi_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMAR_PI_",
+        "reference": "\"2026-09-02\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "pi_embargos_shp",
+        "reference": "memory\\embargos_pi_copy"
+      }
+    ],
+    "workflow": "pi_embargo",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "13 - Piauí_embargos.py"
+    ]
+  },
+  {
+    "id": "3dfe9d288228958a60e440e9",
+    "name": "19 - Paraná b.py",
+    "sha256": "3dfe9d288228958a60e440e9afba7392e4fdd139829056f247c8c63dde92d392",
+    "uf": "PR",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_PR",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\PR\\Autorizacoes_Florestais_SINAFLOR_4674"
+      },
+      {
+        "name": "Limites_estado_PR",
+        "reference": "Limites estaduais\\pr_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IAT_PR_",
+        "reference": "\"2026-09-02\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "filtrado",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\go_semad_asvs_copy_CopyFeatures"
+      },
+      {
+        "name": "nao_utilizadas",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\go_semad_asvs_copy_CopyFeatures"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/19 - Paraná b.py"
+    ]
+  },
+  {
+    "id": "875754aa3124f1d1b16ac838",
+    "name": "16 - Rondônia (pontos) não finalizado.py",
+    "sha256": "875754aa3124f1d1b16ac838efe196f2f5c30fc75529275e28e99b54b90e152f",
+    "uf": "RO",
+    "theme": "Embargos",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "vw_coai_areas_embargadasPoint",
+        "reference": "BASES PONTOS - ATIVAS\\RO\\vw_coai_areas_embargadasPoint"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_RO",
+        "reference": "Limites estaduais\\ro_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_NATURATINS_TO_",
+        "reference": "\"2025-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Passiva\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "ro_embargos_shp",
+        "reference": "memory\\ro_embargos_buff_60m_spt_join_CopyFeatures"
+      }
+    ],
+    "workflow": null,
+    "status": "unfinished",
+    "note": "O arquivo recebido está identificado como não finalizado.",
+    "origins": [
+      "Embargos/Scripts/Pontos/16 - Rondônia (pontos) não finalizado.py"
+    ]
+  },
+  {
+    "id": "5780710fbe3d4a71b11e0d4f",
+    "name": "15 - Roraima (pontos - transp. ativa) FEMARH.py",
+    "sha256": "5780710fbe3d4a71b11e0d4f280412070581186098810ca09b0a943aa62749c6",
+    "uf": "RR",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "tabela_autos_infracao_exportada_Layer_rev_shp",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\RR\\autos\\tabela_autos_infracao_exportada_Layer_rev.shp"
+      },
+      {
+        "name": "rr_limites_do_estado_ibge_2024",
+        "reference": "Limites estaduais\\rr_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_CIPA_RR_",
+        "reference": "\"2026-05-06\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Pontos/15 - Roraima (pontos - transp. ativa) FEMARH.py"
+    ]
+  },
+  {
+    "id": "11e0ace3514b05c341466bd3",
+    "name": "17 - Roraima (poligonos - transp. ativa) CIPA - ok.py",
+    "sha256": "11e0ace3514b05c341466bd3fa19c10abd55294f8c76b6c60051fb6e04d81ee6",
+    "uf": "RR",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "polygons_cipa_2026_2_",
+        "reference": "BASES POLÍGONOS - ATIVAS\\RR\\polygons_cipa_2026"
+      },
+      {
+        "name": "rr_limites_do_estado_ibge_2024_shp",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\rr_limites_do_estado_ibge_2024.shp"
+      },
+      {
+        "name": "Data_Base_CIPA_RR_",
+        "reference": "\"2026-09-02\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "embargoPoint_CopyFeatures",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\auto_infracao_pontos2Point_CopyFeatures_CopyFeatures"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Poligonos/17 - Roraima (poligonos - transp. ativa) CIPA - ok.py"
+    ]
+  },
+  {
+    "id": "d8cd3d3b183972d7c12429a1",
+    "name": "17 - Roraima (poligonos - transp.ativa) IBAMA.py",
+    "sha256": "d8cd3d3b183972d7c12429a12e20c05b811e643a6224196f419b387dea2ae710",
+    "uf": "RR",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ibama_rr",
+        "reference": "BASES POLÍGONOS - ATIVAS\\RR\\embargos_IBAMA"
+      },
+      {
+        "name": "limites_rr",
+        "reference": "Limites estaduais\\rr_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IBAMA_Pamgia_BR_",
+        "reference": "\"2026-09-02\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "br_ibama_pamgia_embargos_shp",
+        "reference": "memory\\embargos_br_ibama_pamgia"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Poligonos/17 - Roraima (poligonos - transp.ativa) IBAMA.py"
+    ]
+  },
+  {
+    "id": "85a06e42c757fc645989832e",
+    "name": "17 - Roraima (pontos - transp. ativa) FEMARH.py",
+    "sha256": "85a06e42c757fc645989832ec49b1b79f45b1f873cd86735c83ff8de5a232266",
+    "uf": "RR",
+    "theme": "Embargos",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Merge",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "points_2022",
+        "reference": "BASES PONTOS - ATIVAS\\RR\\points_2022"
+      },
+      {
+        "name": "points_2023",
+        "reference": "BASES PONTOS - ATIVAS\\RR\\points_2023"
+      },
+      {
+        "name": "points_2024",
+        "reference": "BASES PONTOS - ATIVAS\\RR\\points_2024"
+      },
+      {
+        "name": "points_2025",
+        "reference": "BASES PONTOS - ATIVAS\\RR\\points_2025"
+      },
+      {
+        "name": "points_2026",
+        "reference": "BASES PONTOS - ATIVAS\\RR\\points_2026"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_RR",
+        "reference": "Limites estaduais\\rr_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_FEMARH_RR_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "embargo_femarh_rr_shp",
+        "reference": "memory\\rr_embargos_buff_60m_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Pontos/17 - Roraima (pontos - transp. ativa) FEMARH.py"
+    ]
+  },
+  {
+    "id": "b7546bd610b6b3ff92fb7cf1",
+    "name": "10 - Rio Grande do Sul (pontos).py",
+    "sha256": "b7546bd610b6b3ff92fb7cf1ba8910c61c548f86c20fd1e1c8dab4a074f31f87",
+    "uf": "RS",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_RS_Pontos_",
+        "reference": "Ativa - ponto\\Autos de Infração - mapa shapefile"
+      },
+      {
+        "name": "Limites_estado_RS",
+        "reference": "Limites estaduais\\rs_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Data_Base_FEPAM_RS_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_rs_fepam_pontos_shp_28_",
+        "reference": "memory\\rs_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Pontos/10 - Rio Grande do Sul (pontos).py"
+    ]
+  },
+  {
+    "id": "f36f2d6c7e2e5b3e2606a4fc",
+    "name": "20 - Santa Catarina (Tranps. ativa polígono).py",
+    "sha256": "f36f2d6c7e2e5b3e2606a4fc902a85357a57fff39a835864d0f3623227af13ce",
+    "uf": "SC",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "ASVs_SC",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\SC\\autorizacao_cortePolygon"
+      },
+      {
+        "name": "Limites_estado_SC",
+        "reference": "Limites estaduais\\sc_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IMA_SC_",
+        "reference": "\"2026-09-02\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "utilizada",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\ms_imasul_asvs_copy_CopyFeatures1_CopyFeatures"
+      },
+      {
+        "name": "nao_utilizada",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\ms_imasul_asvs_copy_CopyFeatures2_CopyFeatures"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/20 - Santa Catarina (Tranps. ativa polígono).py"
+    ]
+  },
+  {
+    "id": "82e7d96443af60ac58ad9629",
+    "name": "20 - Santa Catarina (Transp. ativa ponto).py",
+    "sha256": "82e7d96443af60ac58ad96290564c5e104d6aa535caa147f339edb4ab5b95821",
+    "uf": "SC",
+    "theme": "ASVs",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "SC_Pontos",
+        "reference": "BASES PONTOS - ATIVAS\\SC\\autorizacao_cortePoint"
+      },
+      {
+        "name": "Limites_estado_SC",
+        "reference": "Limites estaduais\\sc_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IMA_SC_",
+        "reference": "\"2026-03-30\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "sc_asvs_pontos_shp",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\sc_asvs_buff_60m_SpatialJoin_CopyFeatures"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Pontos/20 - Santa Catarina (Transp. ativa ponto).py"
+    ]
+  },
+  {
+    "id": "0d8031e75a4f85461d29e9e9",
+    "name": "18 - Santa Catarina (Transp. ativa - pontos) - sem filtro.py",
+    "sha256": "0d8031e75a4f85461d29e9e90993769c5ae42cbf0cf53f82803cbd487504908d",
+    "uf": "SC",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "auto_infracacao_ambiental_atual",
+        "reference": "BASES PONTOS - ATIVAS\\SC\\auto_infracacao_ambiental_atual"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "Limites estaduais\\sc_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IMA_SC_",
+        "reference": "\"2026-06-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Pontos/18 - Santa Catarina (Transp. ativa - pontos) - sem filtro.py"
+    ]
+  },
+  {
+    "id": "ef338846127678fdc4946e33",
+    "name": "14 - São Paulo.py",
+    "sha256": "ef338846127678fdc4946e33f71328b87346a0286f3820a823477b43c28430e6",
+    "uf": "SP",
+    "theme": "ASVs",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Merge",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Data_Base_SEMIL_SP_",
+        "reference": "\"2026-09-02\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2026_POLPolygon",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\SP\\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2026_POLPolygon"
+      },
+      {
+        "name": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2025_POLPolygon",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\SP\\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2025_POLPolygon"
+      },
+      {
+        "name": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2024_POLPolygon",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\SP\\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2024_POLPolygon"
+      },
+      {
+        "name": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2023_POLPolygon",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\SP\\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2023_POLPolygon"
+      },
+      {
+        "name": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2022_POLPolygon",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\SP\\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2022_POLPolygon"
+      },
+      {
+        "name": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2021_POLPolygon",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\SP\\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2021_POLPolygon"
+      },
+      {
+        "name": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2020_POLPolygon",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\SP\\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2020_POLPolygon"
+      },
+      {
+        "name": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2019_POLPolygon",
+        "reference": "POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\SP\\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2019_POLPolygon"
+      },
+      {
+        "name": "Limites_estado_SP",
+        "reference": "Limites estaduais\\sp_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "asvs_semil_sp_shp",
+        "reference": "memory\\sp_semil_asvs_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "ASVs/Scripts/Poligonos/14 - São Paulo.py"
+    ]
+  },
+  {
+    "id": "7777ec88914b3449bfe21b70",
+    "name": "11 - São Paulo (transp. ativa pontos) - com filtro.py",
+    "sha256": "7777ec88914b3449bfe21b70e9928b08ddf8b6e1ad96f5d74d4046deee52b1aa",
+    "uf": "SP",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_SP_Pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\SP\\VWM_AIA_GEOVALID_SIGAM_2024_a_2026_merge"
+      },
+      {
+        "name": "Raio_Buffer_2_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_SP",
+        "reference": "Limites estaduais\\sp_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMIL_SP_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_sp_semil_pontos_shp_28_",
+        "reference": "memory\\sp_autos_de_infracao_buff_60m_cop"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Pontos/11 - São Paulo (transp. ativa pontos) - com filtro.py"
+    ]
+  },
+  {
+    "id": "567cea42c9fe7bdfe02f1e6f",
+    "name": "18 - São Paulo.py",
+    "sha256": "567cea42c9fe7bdfe02f1e6fde9e837b8a3b0ed7cd59940b8acb08bed10fe635",
+    "uf": "SP",
+    "theme": "Embargos",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "Merge",
+      "RepairGeometry",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "VWM_INTERVENCAO_FLORA_CFB_POL_2024Polygon_shp",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\202608\\01  - Bases Mapbiomas\\SP\\VWM_INTERVENCAO_FLORA_CFB_POL_2024\\VWM_INTERVENCAO_FLORA_CFB_POL_2024Polygon.shp"
+      },
+      {
+        "name": "VWM_INTERVENCAO_FLORA_CFB_POL_2025Polygon_shp",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\202608\\01  - Bases Mapbiomas\\SP\\VWM_INTERVENCAO_FLORA_CFB_POL_2025\\VWM_INTERVENCAO_FLORA_CFB_POL_2025Polygon.shp"
+      },
+      {
+        "name": "VWM_INTERVENCAO_FLORA_CFB_POL_2026Polygon_shp",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\202608\\01  - Bases Mapbiomas\\SP\\VWM_INTERVENCAO_FLORA_CFB_POL_2026\\VWM_INTERVENCAO_FLORA_CFB_POL_2026Polygon.shp"
+      },
+      {
+        "name": "Limites_estado_SP",
+        "reference": "Limites estaduais\\sp_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMIL_SP_",
+        "reference": "\"2026-09-02\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "sp_embargos_shp",
+        "reference": "memory\\embargos_sp_copy"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Embargos/Scripts/Poligonos/18 - São Paulo.py"
+    ]
+  },
+  {
+    "id": "544cdbe04f8088599e8e57a8",
+    "name": "12 - Tocantins (pontos).py",
+    "sha256": "544cdbe04f8088599e8e57a80b0560555c2e7f126d055d904a6f14d114625f40",
+    "uf": "TO",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_2022a2023_final_merge",
+        "reference": "BASES PONTOS - ATIVAS\\TO\\Autos_2022a2023_final_merge"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "to_limites_do_estado_ibge_2024",
+        "reference": "Limites estaduais\\to_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_NATURATINS_TO_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_to_naturatins_pontos_shp_28_",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\to_autos_de_infracao_buff_60m_spt_join__CopyFeatures1"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": null,
+    "status": "pending",
+    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "origins": [
+      "Autos_Infracao/Scripts/Pontos/12 - Tocantins (pontos).py"
+    ]
+  }
+]

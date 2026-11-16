@@ -1,0 +1,3 @@
+# Preservar os bytes dos scripts de referência para validar SHA-256 em qualquer sistema.
+src/icv_geo/dashboard/legacy/*.txt -text
+src/icv_geo/dashboard/script_library/*.txt -text

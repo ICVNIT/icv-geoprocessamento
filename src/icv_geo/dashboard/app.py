@@ -6,6 +6,7 @@ import os
 import secrets
 import threading
 import webbrowser
+from datetime import date
 from pathlib import Path
 from uuid import uuid4
 
@@ -16,10 +17,11 @@ from ..database import engine_from_url, healthcheck
 from .catalog import Catalog
 from .connection import ConnectionSettings
 from .recipes import public_recipes
-from .boundary_library import UFS, references, archive
+from .boundary_library import SCOPES, references, archive
 from .defaults import apply, configure, resolve
 from .workflows import execute
 from .publication import send
+from . import script_library, received_package
 from .service import (AREA_LABEL, check_month, extract_archive, now, prepare, public_record,
                       register, revalidate)
 
@@ -36,10 +38,12 @@ def create_app(data_dir=None):
 
     @app.before_request
     def protect():
+        if request.endpoint == 'upload_received_package':
+            request.max_content_length = 2 * 1024**3
         if request.method == "POST" and not secrets.compare_digest(request.headers.get("X-ICV-Token", ""), token):
             abort(403)
         if request.method == "POST":
-            if (request.view_args or {}).get("identifier", "").startswith("ibge2024-"):
+            if (request.view_args or {}).get("identifier", "").startswith(("ibge2024-", "ibge2019-")):
                 raise ValueError("Referências da biblioteca são somente leitura.")
             origin = request.headers.get("Origin")
             if origin and origin != request.host_url.rstrip("/"):
@@ -51,7 +55,7 @@ def create_app(data_dir=None):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-store"
-        response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+        response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com https://a.basemaps.cartocdn.com https://b.basemaps.cartocdn.com https://c.basemaps.cartocdn.com https://d.basemaps.cartocdn.com; connect-src 'self'; frame-ancestors 'none'"
         return response
 
     @app.errorhandler(Exception)
@@ -64,7 +68,7 @@ def create_app(data_dir=None):
 
     @app.get("/")
     def home():
-        return render_template("index.html", token=token, ufs=UFS)
+        return render_template("index.html", token=token, ufs=SCOPES, federal_workflows=[r for r in public_recipes() if r["uf"] == "BRA"])
 
     @app.get("/favicon.ico")
     def favicon():
@@ -79,6 +83,33 @@ def create_app(data_dir=None):
     def download_reference(uf):
         path, _ = archive(uf)
         return send_file(path, as_attachment=True, download_name=path.name)
+
+    @app.get('/api/script-library')
+    def scripts_library():
+        package = received_package.current(catalog)
+        return jsonify(scripts=script_library.entries(),
+                       package={'name': package['name'], 'layers': package['layers']})
+
+    @app.get('/api/script-library/<identifier>/download')
+    def download_script(identifier):
+        path, row = script_library.script(identifier)
+        return send_file(path, as_attachment=True, download_name=row['name'] + '.txt',
+                         mimetype='text/plain')
+
+    @app.post('/api/received-package')
+    def upload_received_package():
+        with mutation_lock:
+            uploaded = request.files.get('file')
+            if not uploaded or not uploaded.filename.lower().endswith('.zip'):
+                raise ValueError('Selecione o ZIP com as bases recebidas.')
+            package = received_package.install(catalog, uploaded)
+            return jsonify(name=package['name'], layers=package['layers']), 201
+
+    @app.post('/api/received-package/<identifier>/import')
+    def import_received_layer(identifier):
+        with mutation_lock:
+            record = received_package.import_layer(catalog, identifier, request.get_json() or {})
+            return jsonify(public_record(catalog, record)), 201
 
     @app.post("/api/upload")
     def upload():
@@ -151,6 +182,24 @@ def create_app(data_dir=None):
             record["events"].append({"time": now(), "action": "Competência informada pelo operador"})
             catalog.save(record)
             return jsonify(public_record(catalog, record))
+
+    @app.post('/api/loads/<identifier>/collection-date')
+    def collection_date(identifier):
+        with mutation_lock:
+            record = catalog.get(identifier)
+            value = (request.get_json() or {}).get('collection_date')
+            if value not in (None, ''):
+                try:
+                    if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
+                        raise ValueError()
+                except (ValueError, TypeError):
+                    raise ValueError('Informe uma data válida no formato AAAA-MM-DD.') from None
+            value = value or None
+            if record.get('collection_date') != value:
+                record['events'].append({'time': now(), 'action': f'Data de obtenção atualizada: {value or "vazia"}'})
+            record['collection_date'] = value
+            catalog.save(record)
+            return jsonify(collection_date=value)
 
     @app.post("/api/loads/<identifier>/baseline")
     def baseline(identifier):

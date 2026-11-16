@@ -23,6 +23,29 @@ def dashboard(tmp_path):
     return app, client, {"X-ICV-Token": token}
 
 
+def test_collection_date_persists_per_load_without_changing_month(dashboard, polygons):
+    app, client, headers = dashboard
+    catalog = app.config['CATALOG']
+    path = catalog.root/'dates.gpkg'
+    polygons.to_file(path, index=False)
+    first = register(catalog, path, 'ASVs', 'MT', '2026-09')
+    second = register(catalog, path, 'ASVs', 'MT', '2026-10')
+    endpoint = f"/api/loads/{first['id']}/collection-date"
+    assert client.post(endpoint, json={'collection_date':'2026-09-15'}).status_code == 403
+    assert client.post(endpoint, headers=headers, json={'collection_date':'2026-09-15'}).status_code == 200
+    restarted = create_app(catalog.root).test_client()
+    loads = {r['id']:r for r in restarted.get('/api/loads').json['loads']}
+    assert loads[first['id']]['collection_date'] == '2026-09-15'
+    assert loads[first['id']]['month'] == '2026-09'
+    assert not loads[second['id']].get('collection_date')
+    for invalid in ['2026-02-30', '15/09/2026', '20260915', 123]:
+        assert client.post(endpoint, headers=headers, json={'collection_date':invalid}).status_code == 400
+    assert catalog.get(first['id'])['collection_date'] == '2026-09-15'
+    assert client.post(endpoint, headers=headers, json={'collection_date':''}).status_code == 200
+    assert catalog.get(first['id'])['collection_date'] is None
+    assert catalog.get(first['id'])['month'] == '2026-09'
+
+
 def test_upload_validation_report_and_prepare(dashboard, polygons, tmp_path):
     app, client, headers = dashboard
     source = tmp_path / "source.gpkg"

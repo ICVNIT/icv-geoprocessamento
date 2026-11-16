@@ -14,6 +14,24 @@ from icv_geo.dashboard.service import register
 from icv_geo.dashboard.workflows import execute, extract_pi, combined_before
 
 
+def test_final_geometry_repair_requires_consent_and_preserves_lineage():
+    from shapely.geometry import Polygon
+    from icv_geo.dashboard.workflows import finalize_geometry
+    from icv_geo.dashboard.service import AREA_CRS
+    frame = gpd.GeoDataFrame({'_icv_row': [7], '_icv_role': ['base'], 'asv_area': [0.]},
+        geometry=[Polygon([(-44,-20),(-43,-19),(-44,-19),(-43,-20),(-44,-20)])], crs=4674)
+    audit = dict(repaired=0, changed_geometry_types=0, polygon_extractions=0, quarantined=0, stages=[])
+    with pytest.raises(ValueError, match='Saída SIRGAS 2000'):
+        finalize_geometry(frame, {}, audit, [])
+    exclusions = []
+    result = finalize_geometry(frame, {'repair': True}, audit, exclusions)
+    assert len(result) == 1 and result.is_valid.all()
+    assert result._icv_row.tolist() == [7] and result._icv_role.tolist() == ['base']
+    assert exclusions == [] and not frame.is_valid.all()
+    assert audit['repair_features'][0]['stage'] == 'reprojeção final EPSG:4674'
+    assert result.asv_area.tolist() == pytest.approx(result.to_crs(AREA_CRS).area.div(10000).tolist())
+
+
 def add(catalog, uf, name, attrs, geometries):
     path = catalog.root / (name + '.gpkg')
     frame = gpd.GeoDataFrame(attrs, geometry=geometries, crs=31981)
@@ -34,6 +52,10 @@ def setup_flow(tmp_path, key):
                 attrs[col] = [datetime(2024, 1, 2)] * 2
             elif mode != 'mg_year':
                 attrs[col] = ['02/01/2024'] * 2
+        if 'uf' in attrs:
+            attrs['uf'] = ['MG', 'GO']
+        if 'source_cod' in attrs:
+            attrs['source_cod'] = ['original-1', 'original-2']
         if branch['key'] == 'antes':
             attrs[branch['process']] = ['2022/2024', '2023/2024']
         record = add(catalog, spec['uf'], branch['key'], attrs,
@@ -48,6 +70,22 @@ def setup_flow(tmp_path, key):
     catalog.save(limit)
     inputs['limite'] = limit['id']
     body = dict(workflow=key, inputs=inputs, dates=dates, analysis_crs='EPSG:31981', acknowledge=True)
+    if spec.get('biomes'):
+        bio = add(catalog, 'BRA', 'biomas', {'Bioma': ['Caatinga']}, [box(499900, 8299900, 500150, 8300200)])
+        bio['stage'] = 'reference'
+        catalog.save(bio)
+        inputs.pop('limite')
+        inputs['biomas'] = bio['id']
+        body['confirm_biomes_2019'] = True
+        if key.endswith('unused'):
+            path = catalog.resolve(catalog.get(inputs['base'])['input'])
+            f = gpd.read_file(path)
+            f['descriptio'] = 'POA'
+            f.to_file(path, index=False)
+            from icv_geo.dashboard.service import fingerprint
+            r = catalog.get(inputs['base'])
+            r['sha256'] = fingerprint(path)
+            catalog.save(r)
     return catalog, catalog.get(inputs['base']), body
 
 
@@ -319,3 +357,70 @@ def test_pre1980_rule_preserved_and_invalid_calendar_null(tmp_path):
     v = execute(c, r, body)['versions'][-1]
     output = gpd.read_file(c.resolve(v['path']))
     assert len(output) == 1 and output.author_dat.isna().all()
+
+@pytest.mark.parametrize('key', ['bra_asv', 'bra_ibama_embargo', 'bra_icmbio_embargo'])
+def test_federal_scope_preserves_record_uf_and_requires_national_reference(tmp_path, key):
+    from icv_geo.dashboard.defaults import resolve, configure
+    c, r, body = setup_flow(tmp_path, key)
+    r['source'] = RECIPES[key]['label']
+    assert resolve(c, r) == {'workflow': key, 'limite': 'ibge2024-BRA'}
+    configure(c, r, {'workflow': key, 'confirm_ibge2024': True})
+    assert c.get('ibge2024-BRA')['provenance']['year'] == 2024
+    result = execute(c, r, body)
+    f = gpd.read_file(c.resolve(result['versions'][-1]['path']))
+    assert f.uf.tolist() == ['MG', 'GO']
+    assert set(f.jurisdicti) == {'Federal'}
+    assert f.source_cod.iloc[0].startswith('mg-')
+    assert f.source_cod.iloc[1].startswith('go-')
+
+
+def test_biome_year_and_caatinga_filter_are_explicit(tmp_path):
+    from icv_geo.dashboard.service import fingerprint
+    c, r, body = setup_flow(tmp_path, 'bra_asv_filtered')
+    with pytest.raises(ValueError, match='IBGE 2019'):
+        execute(c, r, dict(body, confirm_biomes_2019=False))
+    p = c.resolve(r['input'])
+    f = gpd.read_file(p)
+    f['descriptio'] = ['PMFS/POA', 'POA']
+    f.to_file(p, index=False)
+    r['sha256'] = fingerprint(p)
+    c.save(r)
+    preview = execute(c, r, dict(body, visual_preview=True), dry_run=True)
+    assert preview['biome_reference']['year'] == 2019
+    assert preview['biome_reference']['applied'] is True
+    assert preview['summary']['records'] == 1
+    assert preview['unused_count'] == 1
+    result = execute(c, r, body)
+    saved = gpd.read_file(c.resolve(result['versions'][-1]['path']))
+    assert saved.source_cod.tolist() == ['original-1']
+    assert saved.to_crs(31981).area.iloc[0] == pytest.approx(10000)
+
+
+def test_federal_dates():
+    assert convert('2026-09-01 10:20:30.000+00', 'federal_asv') == '2026-09-01'
+    assert convert('2020', 'federal_embargo') == '2020-01-01'
+    assert convert('2020-02', 'federal_embargo') == '2020-02-01'
+    assert convert('2020-02-30', 'federal_embargo') == ''
+
+
+def test_bra_import_and_library_ui(tmp_path):
+    app = create_app(tmp_path / 'app')
+    client = app.test_client()
+    page = client.get('/').get_data(as_text=True)
+    assert 'value="BRA">BRA — Federal' in page
+    assert 'lm_bioma_250 — IBGE 2019' in page
+    specs = client.get('/api/workflows').json['workflows']
+    assert len([w for w in specs if w['uf'] == 'BRA']) == 5
+
+
+def test_polygon_extraction_records_original_row_and_component_types():
+    from shapely.geometry import GeometryCollection, LineString
+    from icv_geo.dashboard.workflows import clean
+    geom = GeometryCollection([box(0,0,1,1), LineString([(2,0),(2,1)])])
+    f = gpd.GeoDataFrame({'_icv_row':[7]}, geometry=[geom], crs=31981)
+    audit = dict(repaired=0, changed_geometry_types=0, polygon_extractions=0, quarantined=0)
+    result = clean(f,'base',{'repair':True,'polygon_parts':True},audit,[])
+    assert result.geometry.iloc[0].geom_type == 'Polygon'
+    assert f.geometry.iloc[0].geom_type == 'GeometryCollection'
+    assert audit['polygon_extraction_features'][0]['input_row'] == 7
+    assert audit['polygon_extraction_features'][0]['component_types'] == ['Polygon','LineString']

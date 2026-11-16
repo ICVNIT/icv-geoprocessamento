@@ -10,7 +10,7 @@ def branch(key, label, fields, source, process, description, holder=None, tax=No
 
 def recipe(label, uf, script, branches, notes=""):
     return dict(label=label, uf=uf, script=script, branches=branches, notes=notes,
-                revision="2026-11-10.2", homologated=False)
+                revision="2026-11-15.1", homologated=False)
 
 
 RECIPES = {
@@ -32,7 +32,7 @@ RECIPES = {
                "SEMAD/GO", "codigo_pro", ["categoria"], holder="nome_razao", tax="cpf_cnpj",
                prefix="go-emb-", erase="desembargos",
                dates={"embargo_dt": ["data_criac", "object_1980"]})],
-        "ICV: embargos em pontos de Goiás fora do escopo atual; prioridade aos polígonos."),
+        "Este fluxo atende apenas polígonos. O script de pontos de Goiás foi incluído no inventário de migração e exige implementação própria de buffers e desembargos pontuais; não use pontos nesta entrada."),
     "mt_asv": recipe("MT · ASVs SEMA — filtradas", "MT", "08 - Mato Grosso (transp. ativa pol_ASV - filtradas.py", [
         branch("base", "Autorizações SEMA", "EMPREENDIM CPF_CNPJ PROCESSO MODELO OBJETIVO ATIVACAO VENCIMENTO",
                "SEMA/MT", "PROCESSO", ["MODELO", "OBJETIVO"], holder="EMPREENDIM", tax="CPF_CNPJ",
@@ -68,14 +68,42 @@ RECIPES = {
 }
 
 
+RECIPES.update({
+    "bra_asv": recipe("BRA · ASVs IBAMA/PAMGIA — preparação", "BRA", "01 - IBAMA_ASV_Pamgia.py", [
+        branch("base", "ASVs IBAMA/PAMGIA", "uf nm_detento nu_cpf_cnp nu_autoriz tipo_ativi dt_valid_i dt_valid_f",
+               "IBAMA/BR", "nu_autoriz", ["tipo_ativi"], holder="nm_detento", tax="nu_cpf_cnp", prefix="-asv-",
+               dates={"author_dat": ["dt_valid_i", "federal_asv"], "expira_dat": ["dt_valid_f", "federal_asv"]})],
+        "Preparação da base bruta. A filtragem por processos e Caatinga é uma etapa posterior, sobre a saída preparada. Usa o limite nacional IBGE 2024 da biblioteca automaticamente."),
+    "bra_ibama_embargo": recipe("BRA · Embargos IBAMA/PAMGIA", "BRA", "01 - BR IBAMA_embargo_Pamgia.py", [
+        branch("base", "Embargos IBAMA/PAMGIA", "uf nome_embar cpf_cnpj_e num_proces des_tad dat_embarg",
+               "IBAMA/BR", "num_proces", ["des_tad"], holder="nome_embar", tax="cpf_cnpj_e", prefix="-emb-",
+               dates={"embargo_dt": ["dat_embarg", "federal_embargo"]})]),
+    "bra_icmbio_embargo": recipe("BRA · Embargos ICMBio", "BRA", "01 - BR ICMBio_embargo.py", [
+        branch("base", "Embargos ICMBio", "uf autuado cpf_cnpj processo desc_infra data",
+               "ICMBio/BR", "processo", ["desc_infra"], holder="autuado", tax="cpf_cnpj", prefix="-emb-",
+               dates={"embargo_dt": ["data", "federal_embargo"]})]),
+})
+for key, label, script in [
+    ("bra_asv_filtered", "BRA · ASVs preparadas — filtradas", "00 - BRASIL ASV (Filtrada).py"),
+    ("bra_asv_unused", "BRA · ASVs preparadas — não aproveitadas", "00 - BRASIL ASV (Bases não aproveitadas).py"),
+]:
+    RECIPES[key] = recipe(label, "BRA", script, [branch("base", "ASVs IBAMA já preparadas",
+        "uf source_cod src_cd_pro descriptio asv_area", "IBAMA/BR", "src_cd_pro", ["descriptio"], prefix="-asv-")],
+        "Entrada: saída preparada do IBAMA, com campos padronizados. Requer lm_bioma_250 — IBGE 2019, com campo Bioma. Seleção por interseção com Caatinga, sem recortar polígonos. As duas seleções legadas não são necessariamente complementares; podem compartilhar registros. Não consolide as saídas sem revisão.")
+    RECIPES[key]["biomes"] = True
+
+
 def public_recipes():
     result = []
     for key, spec in RECIPES.items():
         roles = []
         for b in spec["branches"]:
-            roles.append(dict(key=b["key"], label=b["label"], fields=b["fields"], dated=True))
+            roles.append(dict(key=b["key"], label=b["label"], fields=b["fields"], dated=not spec.get("biomes", False)))
             if b["erase"]:
                 roles.append(dict(key=b["erase"], label=b["erase"].replace("_", " ").title(), fields=[], dated=False))
-        roles.append(dict(key="limite", label=f"Limite {spec['uf']} — IBGE 2024", fields=[], dated=False))
+        if spec.get("biomes"):
+            roles.append(dict(key="biomas", label="lm_bioma_250 — IBGE 2019", fields=["Bioma"], dated=False))
+        else:
+            roles.append(dict(key="limite", label=f"Limite {spec['uf']} — IBGE 2024", fields=[], dated=False))
         result.append(dict(id=key, **spec, roles=roles))
     return result

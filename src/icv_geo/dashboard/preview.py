@@ -95,7 +95,7 @@ def build_preview(frames, output, boundary, spec, exclusions, repairs, crs):
     excluded = gpd.GeoDataFrame(pd.concat(removed,ignore_index=True),crs=crs)
     add("excluded", "Excluídas / não utilizadas (original)", excluded, props)
     add("original", "Base original", original, props)
-    add("boundary", "Limite IBGE", boundary, lambda row: dict(referencia="Limite estadual usado no processamento"))
+    add("boundary", "Limite IBGE", boundary, lambda row: dict(referencia="Caatinga — lm_bioma_250 / IBGE 2019" if spec.get("biomes") else "Limite nacional IBGE 2024" if spec["uf"] == "BRA" else "Limite estadual IBGE 2024"))
     return dict(layers=layers, crs="EPSG:4326", max_features_per_layer=MAX_FEATURES,
                 max_vertices=MAX_VERTICES, exclusions=exclusions[:300],
                 exclusions_total=len(exclusions), exclusions_shown=min(300,len(exclusions)),

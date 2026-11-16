@@ -18,6 +18,10 @@ jobs:
       - run: python -m pip install -e ".[dev,dashboard]"
       - run: ruff check .
       - run: pytest -m "not integration" --cov=icv_geo --cov-report=xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/test_preview_layers.cjs
       - run: python -m build
       - run: python examples/generate.py
       - run: icv-geo batch examples/batch.json

@@ -18,6 +18,22 @@ def convert(value, mode, *, collection_date=None):
     if mode == "raw":
         return text(value)
     try:
+        if mode in {"federal_asv", "federal_embargo"}:
+            if isinstance(value, date):
+                return value.strftime("%Y-%m-%d")
+            if mode == "federal_embargo":
+                if re.fullmatch(r"\d{4}", s):
+                    return date(int(s), 1, 1).isoformat()
+                if re.fullmatch(r"\d{4}-\d{1,2}", s):
+                    return date(*map(int, s.split("-")), 1).isoformat()
+                return date.fromisoformat(s).isoformat()
+            s = s.split("+")[0].split(".")[0]
+            for fmt in ("%Y/%m/%d %H:%M:%S", "%Y-%m-%d %H:%M:%S", "%Y/%m/%d", "%Y-%m-%d"):
+                try:
+                    return datetime.strptime(s, fmt).date().isoformat()
+                except ValueError:
+                    pass
+            return ""
         if mode == "es_date":
             from dateutil import parser
             # Partial dates otherwise silently inherit the machine's current date.

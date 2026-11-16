@@ -322,5 +322,33 @@
     "name": "Tocantins",
     "year": 2024,
     "download_date": "2026-11-10"
+  },
+  {
+    "key": "BRA",
+    "uf": "BRA",
+    "file": "BR_Pais_2024.zip",
+    "url": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2024/Brasil/BR_Pais_2024.zip",
+    "sha256": "e84c4d4ab199e646b5a180e0f5b7a991fe4c3d424dff8ae3dcf4495992c128d5",
+    "features": 1,
+    "crs": "EPSG:4674",
+    "invalid": 0,
+    "name": "Brasil — limite nacional",
+    "year": 2024,
+    "download_date": "2026-11-12",
+    "kind": "national"
+  },
+  {
+    "key": "BIOMAS",
+    "uf": "BRA",
+    "file": "Biomas_250mil.zip",
+    "url": "https://geoftp.ibge.gov.br/informacoes_ambientais/estudos_ambientais/biomas/vetores/Biomas_250mil.zip",
+    "sha256": "1d8a4d860d9c203b10ef41dd0701ced2e389ad86442e23a815a7cccdc98ca0c5",
+    "features": 6,
+    "crs": "EPSG:4674",
+    "invalid": 0,
+    "name": "lm_bioma_250 — biomas do Brasil",
+    "year": 2019,
+    "download_date": "2026-11-12",
+    "kind": "biomes"
   }
 ]
