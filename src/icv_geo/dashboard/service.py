@@ -27,6 +27,7 @@ AREA_CRS = ProjectedCRS(
 ).to_wkt()
 AREA_LABEL = "Albers / SIRGAS 2000 · reprojeção explícita; parâmetros em homologação"
 BIOME_REFERENCE = {"name": "lm_bioma_250", "provider": "IBGE", "year": 2019, "applied": False}
+MAX_EXTRACTED_BYTES = 4 * 1024**3
 ALLOWED = {".shp", ".shx", ".dbf", ".prj", ".cpg", ".gpkg", ".geojson", ".kml"}
 
 
@@ -50,8 +51,8 @@ def extract_archive(stream, destination):
             for member in archive.infolist():
                 budget[1] += 1
                 budget[0] += member.file_size
-                if budget[1] > 250 or budget[0] > 768 * 1024 * 1024:
-                    raise ValueError("ZIP excede limite de 250 arquivos ou 768 MB descompactados.")
+                if budget[1] > 250 or budget[0] > MAX_EXTRACTED_BYTES:
+                    raise ValueError("ZIP excede limite de 250 arquivos ou 4 GB descompactados.")
                 p = PurePosixPath(member.filename.replace("\\", "/"))
                 if p.is_absolute() or ".." in p.parts or ":" in member.filename:
                     raise ValueError("ZIP contém caminho não permitido.")

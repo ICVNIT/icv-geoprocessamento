@@ -26,8 +26,40 @@ function toast(message,error=false){
  showOverlay(el);
  if(!error)toastTimer=setTimeout(()=>hideOverlay(el),9000);
 }
-async function api(url,body){const opts=body===undefined?{}:{method:'POST',headers:{'X-ICV-Token':token},body:body instanceof FormData?body:JSON.stringify(body)};if(body!==undefined&&!(body instanceof FormData))opts.headers['Content-Type']='application/json';const res=await fetch(url,opts);const data=await res.json();if(!res.ok)throw Error(data.error||'Falha na operação');return data}
-async function task(label,fn){hideOverlay($('#toast'));$('#busy-label').textContent=label;showOverlay($('#busy'));try{await fn()}catch(e){toast(e.message,true)}finally{hideOverlay($('#busy'))}}
+async function api(url,body){
+ const background=body!==undefined&&/\/workflow-(preview|run)$/.test(url);
+ if(background)body={...body,background:true};
+ const opts=body===undefined?{}:{method:'POST',headers:{'X-ICV-Token':token},body:body instanceof FormData?body:JSON.stringify(body)};
+ if(body!==undefined&&!(body instanceof FormData))opts.headers['Content-Type']='application/json';
+ const res=await fetch(url,opts);const data=await res.json();if(!res.ok)throw Error(data.error||'Falha na operação');
+ return background&&data.job_id?await watchJob(data.job_id):data;
+}
+function progressView(data){
+ const bar=$('#busy-progress'),counter=$('#busy-counter');
+ $('#busy-stage').textContent=data.stage||'Aguardando atualização da etapa…';
+ if(data.total>0&&Number.isFinite(data.current)){bar.max=data.total;bar.value=data.current;counter.textContent=`${n(data.current)} de ${n(data.total)} registros nesta etapa (${Math.floor(100*data.current/data.total)}%)`;}else{bar.removeAttribute('value');counter.textContent='Esta operação não informa percentual.';}
+ $('#busy-status').textContent=data.seconds_since_update>30?`Aplicação respondendo. A etapa está há ${n(data.seconds_since_update)} s sem nova atualização; isso não confirma uma parada.`:'Atualização recebida da aplicação.';
+}
+async function watchJob(id){
+ let failures=0;
+ while(true){
+  let response,data;
+  try{response=await fetch(`/api/jobs/${id}`,{headers:{'X-ICV-Token':token},signal:AbortSignal.timeout(15000)});data=await response.json();}
+  catch(error){failures++;$('#busy-status').textContent='Sem resposta da aplicação. Tentando restabelecer o acompanhamento; não inicie outra execução.';if(failures>=5)throw Error('Não foi possível acompanhar a execução. Ela pode continuar em andamento. Confira as versões salvas antes de tentar novamente.');await new Promise(resolve=>setTimeout(resolve,1500));continue;}
+  if(!response.ok)throw Error(data.error||'Acompanhamento indisponível. Confira as versões salvas.');
+  failures=0;progressView(data);
+  if(data.status==='failed')throw Error(data.error);
+  if(data.status==='complete'){
+   const result=await fetch(`/api/jobs/${id}?result=1`,{headers:{'X-ICV-Token':token},signal:AbortSignal.timeout(30000)}).catch(()=>{throw Error('A execução terminou, mas não foi possível receber o resultado. Confira as versões salvas antes de executar novamente.');});const completed=await result.json();if(!result.ok)throw Error(completed.error||'Resultado indisponível. Confira as versões salvas.');return completed.result;
+  }
+  await new Promise(resolve=>setTimeout(resolve,750));
+ }
+}
+async function task(label,fn){
+ hideOverlay($('#toast'));$('#busy-label').textContent=label;$('#busy-stage').textContent='Iniciando…';$('#busy-counter').textContent='';$('#busy-status').textContent='';$('#busy-progress').removeAttribute('value');
+ const started=Date.now();const tick=()=>{$('#busy-elapsed').textContent=`Tempo decorrido: ${Math.floor((Date.now()-started)/60000)} min ${Math.floor((Date.now()-started)/1000)%60} s`;};tick();const timer=setInterval(tick,1000);showOverlay($('#busy'));
+ try{await fn()}catch(e){toast(e.message,true)}finally{clearInterval(timer);hideOverlay($('#busy'))}
+}
 async function refresh(){const data=await api('/api/loads');if(!workflowSpecs.length)workflowSpecs=(await api('/api/workflows')).workflows;loads=data.loads;boundaryLibrary=data.library||[];renderBoundaryLibrary();dbConfigured=data.database_configured;fillFilters();render()}
 function fillFilters(){for(const [selector,values,first,format] of [['#month-filter',[...new Set(loads.map(r=>r.month||'unknown'))].sort().reverse(),'Todas as competências',v=>v==='unknown'?'Não informada':month(v)],['#source-filter',[...new Set(loads.map(r=>r.source))].sort(),'Todas as fontes',v=>v]]){const el=$(selector),old=el.value;el.innerHTML=`<option value="">${first}</option>`+values.map(v=>`<option value="${esc(v)}">${esc(format(v))}</option>`).join('');el.value=old;}$('#source-options').innerHTML=[...new Set([...loads.map(r=>r.source),...workflowSpecs.map(w=>w.label)])].map(v=>`<option value="${esc(v)}"></option>`).join('')}
 function filtered(){return loads.filter(r=>(!$('#uf-filter').value||r.uf===$('#uf-filter').value)&&(!$('#source-filter').value||r.source===$('#source-filter').value)&&(!$('#month-filter').value||(r.month||'unknown')===$('#month-filter').value))}

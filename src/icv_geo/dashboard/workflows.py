@@ -19,6 +19,8 @@ from shapely.errors import GEOSException
 from .legacy_dates import convert, r_date, text
 from .recipes import RECIPES, public_recipes
 from .recipe_sources import SCRIPT_HASHES
+from .repair_diagnostics import describe_repair
+from .progress import report as report_progress
 from .service import BIOME_REFERENCE, AREA_CRS, fingerprint, inspect_frame, map_fields, now, read_layer, schema_diff
 
 
@@ -75,11 +77,14 @@ def polygon_part(geometry):
     return None
 
 
-def clean(frame, role, options, audit, exclusions, *, boundary=False):
+def clean(frame, role, options, audit, exclusions, *, boundary=False, stage="entrada"):
     if frame.crs is None:
         raise ValueError(f"{role}: CRS ausente. Corrija a fonte; o sistema não presume CRS.")
     out, removed = [], 0
-    for idx, row in frame.iterrows():
+    report_progress(f'Validando geometrias: {role} · {stage}', 0, len(frame))
+    for position, (idx, row) in enumerate(frame.iterrows()):
+        if position % 256 == 0:
+            report_progress(f'Validando geometrias: {role} · {stage}', position, len(frame))
         geom, reason = row.geometry, None
         if geom is None or geom.is_empty:
             reason = "geometria ausente/vazia"
@@ -93,7 +98,9 @@ def clean(frame, role, options, audit, exclusions, *, boundary=False):
             try:
                 repaired = make_valid(geom)
                 audit["repaired"] += 1
-                audit.setdefault("repair_features", []).append(dict(role=role, input_row=int(row["_icv_row"])))
+                entries = audit.setdefault("repair_features", [])
+                entries.append(describe_repair(geom, repaired, frame.crs, role, row['_icv_row'], stage,
+                                              include_shapes=len(entries) < 50))
                 audit["changed_geometry_types"] += int(repaired.geom_type != geom.geom_type)
                 geom = repaired
             except GEOSException:
@@ -122,6 +129,7 @@ def clean(frame, role, options, audit, exclusions, *, boundary=False):
     if out:
         result.geometry = gpd.GeoSeries([g for _, g in out], index=result.index, crs=frame.crs)
     audit["quarantined"] += removed
+    report_progress(f'Geometrias verificadas: {role} · {stage}', len(frame), len(frame))
     return result
 
 
@@ -143,6 +151,7 @@ def requested(catalog, primary, body):
     frames, records, dates = {}, {}, {}
     for role in roles:
         name = role["key"]
+        report_progress(f"Lendo e verificando entrada: {role['label']}")
         if not selection.get(name):
             raise ValueError(f"Selecione a entrada: {role['label']}.")
         record = catalog.get(selection[name])
@@ -183,6 +192,7 @@ def requested(catalog, primary, body):
 
 
 def normalize(frame, branch, key, base_date, audit):
+    report_progress(f"Padronizando campos, datas e áreas: {branch['label']}")
     columns = {name: lookup(frame, name) for name in branch["fields"]}
     def values(name):
         return frame[columns.get(name) or lookup(frame, name)].map(text)
@@ -269,7 +279,7 @@ def finalize_geometry(frame, options, audit, exclusions):
         repairs_before = len(audit.get("repair_features", []))
         exclusions_before = len(exclusions)
         try:
-            cleaned = clean(group, role, options, audit, exclusions)
+            cleaned = clean(group, role, options, audit, exclusions, stage='reprojeção final EPSG:4674')
         except ValueError as exc:
             raise ValueError(f"Saída SIRGAS 2000 — {exc}") from exc
         for entry in audit.get("repair_features", [])[repairs_before:]:
@@ -288,6 +298,7 @@ def finalize_geometry(frame, options, audit, exclusions):
 
 def project_reference(frame, crs, role, options, audit):
     """Repara somente a cópia reprojetada; entrada é validada estritamente antes."""
+    report_progress('Reprojetando e validando a referência territorial')
     projected = frame.to_crs(crs)
     for idx, geom in projected.geometry.items():
         if geom is None or geom.is_empty or not np.isfinite(get_coordinates(geom)).all():
@@ -348,7 +359,7 @@ def execute(catalog, primary, body, *, dry_run=False):
                 raise ValueError(f"{b['label']}: possível acentuação incorreta. Revise a codificação ou confirme explicitamente a preservação dos textos com alerta.")
             audit["adaptations"].append(f"{role}: operador aceitou preservar textos com suspeita de acentuação; não houve correção automática.")
         frame = clean(frame, role, options, audit, exclusions).to_crs(crs)
-        frame = clean(frame, role, options, audit, exclusions)
+        frame = clean(frame, role, options, audit, exclusions, stage='após reprojeção para operações')
         if len(frame) and (not np.isfinite(frame.total_bounds).all() or not frame.is_valid.all()):
             raise ValueError(f"{role}: reprojeção não produziu geometria válida/finita.")
         if b["erase"]:
@@ -360,15 +371,19 @@ def execute(catalog, primary, body, *, dry_run=False):
                 # Consulta somente desembargos próximos, sem construir um overlay nacional por feição.
                 tree = erase.sindex
                 differences = []
-                for geom in frame.geometry:
+                report_progress('Removendo áreas desembargadas', 0, len(frame))
+                for position, geom in enumerate(frame.geometry):
+                    if position % 256 == 0:
+                        report_progress('Removendo áreas desembargadas', position, len(frame))
                     positions = tree.query(geom, predicate="intersects")
                     differences.append(geom.difference(erase.geometry.iloc[positions].union_all()) if len(positions) else geom)
                 frame.geometry = gpd.GeoSeries(differences, index=frame.index, crs=crs)
             eliminated = frame.geometry.is_empty
             exclusions.extend(dict(role=role, input_row=int(row), reason="totalmente coberto por desembargo") for row in frame.loc[eliminated, "_icv_row"])
             frame = frame.loc[~eliminated].copy()
-            frame = clean(frame, role, options, audit, exclusions)
+            frame = clean(frame, role, options, audit, exclusions, stage='após remoção de desembargos')
             audit["stages"].append(dict(role=role, operation="difference", records=len(frame), removed=int(eliminated.sum())))
+        report_progress('Selecionando registros que intersectam o limite territorial')
         inside = pd.Series(True, index=frame.index) if spec.get("biomes") else frame.intersects(boundary_union)
         exclusions.extend(dict(role=role, input_row=int(row), reason="não intersecta limite estadual") for row in frame.loc[~inside, "_icv_row"])
         frame = frame.loc[inside].copy()
@@ -431,6 +446,7 @@ def execute(catalog, primary, body, *, dry_run=False):
                    changed_geometry_types=audit["changed_geometry_types"])
     if dry_run:
         if body.get("visual_preview") is True:
+            report_progress('Preparando a amostra vinculada e o mapa da prévia')
             from .preview import build_preview
             details["map"] = build_preview(frames, output, boundary, spec, exclusions,
                                            audit.get("repair_features", []), crs)
@@ -442,7 +458,9 @@ def execute(catalog, primary, body, *, dry_run=False):
     directory.mkdir(parents=True, exist_ok=False)
     try:
         path = directory / "resultado.gpkg"
+        report_progress('Gravando resultado no acervo')
         result_frame.to_file(path, layer="resultado", driver="GPKG", index=False)
+        report_progress('Conferindo o arquivo gravado')
         saved = read_layer(path)
         if len(saved) != len(result_frame) or saved.crs != result_frame.crs:
             raise ValueError("Saída gravada diverge da saída calculada.")
@@ -451,10 +469,23 @@ def execute(catalog, primary, body, *, dry_run=False):
             raise ValueError("A geometria gravada não passou na validação; resultado não publicado.")
         artifacts = {"resultado.gpkg": "Saída do fluxo", "linhagem.csv": "Relação com registros de origem",
                      "exclusoes.csv": "Registros separados e motivos", "datas_inconsistentes.csv": "Datas futuras substituídas por NULL", "relatorio.json": "Relatório desta execução"}
+        artifacts['reparos.csv'] = 'Motivos e comparação dos reparos'
         if len(discarded):
             public_frame(discarded).to_file(directory / "nao_utilizadas.gpkg", layer="nao_utilizadas", driver="GPKG", index=False)
             artifacts["nao_utilizadas.gpkg"] = "Não utilizadas pelo filtro"
+        report_progress('Gerando relatórios e registrando a versão')
         for filename, data, fields in [
+            ('reparos.csv', [dict(entrada=e['role'], linha_original=e['input_row'], etapa=e['stage'],
+                motivo=e['reason'], tipo_antes=e['before']['type'], tipo_depois=e['after']['type'],
+                partes_antes=e['before']['parts'], partes_depois=e['after']['parts'],
+                aneis_antes=e['before']['rings'], aneis_depois=e['after']['rings'],
+                valida_antes=e['before']['valid'], valida_depois=e['after']['valid'],
+                area_antes_ha=e['before']['area_ha'], area_depois_ha=e['after']['area_ha'],
+                diferenca_ha=e['area_delta_ha'], longitude=(e['location'] or [None,None])[0],
+                latitude=(e['location'] or [None,None])[1]) for e in audit.get('repair_features', [])],
+             ['entrada','linha_original','etapa','motivo','tipo_antes','tipo_depois','partes_antes','partes_depois',
+              'aneis_antes','aneis_depois','valida_antes','valida_depois','area_antes_ha','area_depois_ha',
+              'diferenca_ha','longitude','latitude']),
             ("datas_inconsistentes.csv", audit["future_dates"], ["role", "input_row", "field", "action_date", "collection_date", "treatment"]),
             ("exclusoes.csv", exclusions, ["role", "input_row", "reason"]),
             ("linhagem.csv", [dict(role=row["_icv_role"], input_row=int(row["_icv_row"]), output_row=i,

@@ -22,8 +22,12 @@ from .defaults import apply, configure, resolve
 from .workflows import execute
 from .publication import send
 from . import script_library, received_package
+from .progress import Jobs, report as report_progress
 from .service import (AREA_LABEL, check_month, extract_archive, now, prepare, public_record,
                       register, revalidate)
+
+
+BASE_UPLOAD_LIMIT = 1024**3
 
 
 def create_app(data_dir=None):
@@ -35,9 +39,12 @@ def create_app(data_dir=None):
     connection = ConnectionSettings(catalog.root, os.getenv("ICV_DATABASE_URL"))
     token = secrets.token_urlsafe(32)
     mutation_lock = threading.Lock()
+    jobs = Jobs()
 
     @app.before_request
     def protect():
+        if request.endpoint == 'upload':
+            request.max_content_length = BASE_UPLOAD_LIMIT + 1024**2  # Margem para o formulário.
         if request.endpoint == 'upload_received_package':
             request.max_content_length = 2 * 1024**3
         if request.method == "POST" and not secrets.compare_digest(request.headers.get("X-ICV-Token", ""), token):
@@ -60,6 +67,9 @@ def create_app(data_dir=None):
 
     @app.errorhandler(Exception)
     def error(exc):
+        if isinstance(exc, HTTPException) and exc.code == 413:
+            limit = "2 GB" if request.endpoint == "upload_received_package" else "1 GB" if request.endpoint == "upload" else "256 MB"
+            return jsonify(error=f"Arquivo excede o limite de {limit} desta importação."), 413
         if isinstance(exc, HTTPException):
             return jsonify(error="Pedido recusado. Confira o tamanho do arquivo e atualize a página."), exc.code
         if isinstance(exc, ValueError):
@@ -125,6 +135,9 @@ def create_app(data_dir=None):
             directory.mkdir(parents=True)
             saved = directory / filename
             f.save(saved)
+            if saved.stat().st_size > BASE_UPLOAD_LIMIT:
+                saved.unlink()
+                abort(413)
             path = extract_archive(saved, directory / "files") if saved.suffix.lower() == ".zip" else saved
             record = register(catalog, path, request.form.get("source", ""), request.form.get("uf"),
                               month, stage="reference" if request.form.get("stage") == "reference" else "original",
@@ -146,16 +159,35 @@ def create_app(data_dir=None):
 
     @app.post("/api/loads/<identifier>/workflow-preview")
     def workflow_preview(identifier):
-        with mutation_lock:
-            return jsonify(execute(catalog, catalog.get(identifier), apply(catalog, catalog.get(identifier), request.get_json()), dry_run=True))
+        body = request.get_json() or {}
+        def operation():
+            with mutation_lock:
+                report_progress('Carregando configuração e referências')
+                return execute(catalog, catalog.get(identifier), apply(catalog, catalog.get(identifier), body), dry_run=True)
+        if body.get('background') is True:
+            return jsonify(job_id=jobs.start(operation)), 202
+        return jsonify(operation())
 
     @app.post("/api/loads/<identifier>/workflow-run")
     def workflow_run(identifier):
-        with mutation_lock:
-            result = execute(catalog, catalog.get(identifier), apply(catalog, catalog.get(identifier), request.get_json()))
-            if request.get_json().get("publish_result") is True:
-                send(catalog, result, connection)
-            return jsonify(public_record(catalog, result))
+        body = request.get_json() or {}
+        def operation():
+            with mutation_lock:
+                report_progress('Carregando configuração e referências')
+                result = execute(catalog, catalog.get(identifier), apply(catalog, catalog.get(identifier), body))
+                if body.get("publish_result") is True:
+                    report_progress('Enviando resultado ao PostgreSQL — aguardando resposta do banco')
+                    send(catalog, result, connection)
+                return public_record(catalog, result)
+        if body.get('background') is True:
+            return jsonify(job_id=jobs.start(operation)), 202
+        return jsonify(operation())
+
+    @app.get('/api/jobs/<identifier>')
+    def job_status(identifier):
+        if not secrets.compare_digest(request.headers.get('X-ICV-Token', ''), token):
+            abort(403)
+        return jsonify(jobs.get(identifier, include_result=request.args.get('result') == '1'))
 
     @app.get("/api/loads/<identifier>/artifacts/<version>/<filename>")
     def workflow_artifact(identifier, version, filename):
