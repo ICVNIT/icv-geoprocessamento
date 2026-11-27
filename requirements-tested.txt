@@ -6,7 +6,7 @@ geopandas==1.2.0
 numpy==2.5.4
 packaging==26.3
 pandas==3.1.1
-psycopg==3.3.8
+psycopg==3.3.9
 psycopg-binary==3.3.8
 pyogrio==0.13.0
 pyproj==3.8.0
