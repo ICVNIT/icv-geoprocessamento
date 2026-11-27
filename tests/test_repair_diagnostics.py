@@ -24,3 +24,19 @@ def test_detail_budget_omits_shapes_but_keeps_reason_and_location():
     data = describe_repair(original, make_valid(original), 4674, 'base', 0, 'entrada', False)
     assert data['map_shapes'] is None and data['location'] == [0.5,0.5]
     assert data['reason'] == 'Autointerseção'
+
+def test_complex_polygon_keeps_local_unsimplified_outlines():
+    from shapely import segmentize, get_coordinates
+    ring = Polygon([(-49,-28),(-48.99,-27.99),(-48.99,-28),(-49,-27.99),(-49,-28)]).exterior
+    original = Polygon(segmentize(ring, 0.00001))
+    assert len(get_coordinates(original)) > 2000
+    data = describe_repair(original, make_valid(original), 4674, 'base', 0, 'entrada')
+    assert data['map_detail'] == 'local_outlines'
+    assert data['map_shapes'] is not None
+    for kind in ('before', 'after'):
+        detail = shape(data['map_shapes'][kind])
+        assert not detail.is_empty
+        assert detail.geom_type in ('LineString', 'MultiLineString', 'GeometryCollection')
+        assert detail.distance(__import__('shapely').geometry.Point(data['location'])) < 1e-8
+    assert data['before']['valid'] is False
+    json.dumps(data, allow_nan=False)

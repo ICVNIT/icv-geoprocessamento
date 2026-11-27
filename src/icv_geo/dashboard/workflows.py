@@ -77,7 +77,7 @@ def polygon_part(geometry):
     return None
 
 
-def clean(frame, role, options, audit, exclusions, *, boundary=False, stage="entrada"):
+def clean(frame, role, options, audit, exclusions, *, boundary=False, stage="entrada", allow_points=False):
     if frame.crs is None:
         raise ValueError(f"{role}: CRS ausente. Corrija a fonte; o sistema não presume CRS.")
     out, removed = [], 0
@@ -114,7 +114,7 @@ def clean(frame, role, options, audit, exclusions, *, boundary=False, stage="ent
                 role=role, input_row=int(row["_icv_row"]), component_types=component_types,
                 treatment="Partes poligonais na cópia; geometria original preservada no acervo"))
             audit["polygon_extractions"] += 1
-        if not reason and (geom is None or geom.is_empty or geom.geom_type not in {"Polygon", "MultiPolygon"}):
+        if not reason and (geom is None or geom.is_empty or geom.geom_type not in ({"Point", "MultiPoint"} if allow_points else {"Polygon", "MultiPolygon"})):
             reason = "sem componente poligonal"
         if reason:
             if boundary or not options.get("quarantine"):
@@ -133,16 +133,17 @@ def clean(frame, role, options, audit, exclusions, *, boundary=False, stage="ent
     return result
 
 
-def requested(catalog, primary, body):
+def requested(catalog, primary, body, *, recipes=None):
+    registry = RECIPES if recipes is None else recipes
     key = body.get("workflow")
-    if key not in RECIPES:
+    if key not in registry:
         raise ValueError("Selecione um fluxo disponível.")
-    spec = RECIPES[key]
+    spec = registry[key]
     if spec["uf"] != primary["uf"]:
         raise ValueError("O fluxo deve pertencer ao estado da carga principal.")
     if spec.get("biomes") and body.get("confirm_biomes_2019") is not True:
         raise ValueError("Confirme a referência lm_bioma_250 — IBGE 2019.")
-    roles = next(r["roles"] for r in public_recipes() if r["id"] == key)
+    roles = next(r["roles"] for r in public_recipes(registry) if r["id"] == key)
     selection = body.get("inputs", {})
     if not isinstance(selection, dict) or selection.get("base") != primary["id"]:
         raise ValueError("A carga aberta deve ser a entrada principal do fluxo.")
@@ -427,6 +428,12 @@ def execute(catalog, primary, body, *, dry_run=False):
         "Registros problemáticos somente são separados com autorização; originais sempre preservados."]
     if spec["notes"]:
         audit["adaptations"].append(spec["notes"])
+    return finish(catalog, primary, body, dry_run, key, spec, records, frames, dates,
+                  crs, options, audit, exclusions, output, discarded, boundary)
+
+
+def finish(catalog, primary, body, dry_run, key, spec, records, frames, dates,
+           crs, options, audit, exclusions, output, discarded, boundary):
     output = finalize_geometry(output, options, audit, exclusions)
     discarded = finalize_geometry(discarded, options, audit, exclusions)
     def public_frame(f):

@@ -16,6 +16,14 @@ function previewDisplayLayers(source){
 }
 function previewGeometryLayers(layers){return layers.filter(l=>l.id!=='repaired')}
 function previewHighlight(item,active){return item.layer==='result'&&active.has('repaired')&&item.feature.properties.reparada===true}
+function previewRepairLines(g){
+ if(!g)return [];
+ if(g.type==='LineString')return [g.coordinates];
+ if(g.type==='MultiLineString'||g.type==='Polygon')return g.coordinates;
+ if(g.type==='MultiPolygon')return g.coordinates.flat();
+ if(g.type==='GeometryCollection')return g.geometries.flatMap(previewRepairLines);
+ return [];
+}
 async function openVisualPreview(p,r){
  let context=null;
  try{const response=await fetch('/static/brasil-contexto.geojson');if(response.ok)context=await response.json()}catch(error){/* A prévia permanece disponível sem o contexto. */}
@@ -37,7 +45,7 @@ async function openVisualPreview(p,r){
  const merc=coord=>[coord[0]*Math.PI/180,Math.log(Math.tan(Math.PI/4+Math.max(-85,Math.min(85,coord[1]))*Math.PI/360))];
  const inverse=xy=>[xy[0]*180/Math.PI,(2*Math.atan(Math.exp(xy[1]))-Math.PI/2)*180/Math.PI];
  function polygons(g){if(g.type==='Polygon')return [g.coordinates];if(g.type==='MultiPolygon')return g.coordinates;if(g.type==='GeometryCollection')return g.geometries.flatMap(polygons);return []}
- const items=previewGeometryLayers(layers).flatMap(l=>l.features.map((f,i)=>{const rings=polygons(f.geometry).map(poly=>poly.map(ring=>ring.map(merc)));const pts=rings.flat(2);return {key:l.id+':'+i,layer:l.id,feature:f,rings,bounds:pts.length?[Math.min(...pts.map(x=>x[0])),Math.min(...pts.map(x=>x[1])),Math.max(...pts.map(x=>x[0])),Math.max(...pts.map(x=>x[1]))]:null}})).filter(i=>i.bounds);
+ const items=previewGeometryLayers(layers).flatMap(l=>l.features.map((f,i)=>{const rings=polygons(f.geometry).map(poly=>poly.map(ring=>ring.map(merc)));const points=(f.geometry.type==='Point'?[f.geometry.coordinates]:f.geometry.type==='MultiPoint'?f.geometry.coordinates:[]).map(merc);const pts=[...rings.flat(2),...points];return {key:l.id+':'+i,layer:l.id,feature:f,rings,points,bounds:pts.length?[Math.min(...pts.map(x=>x[0])),Math.min(...pts.map(x=>x[1])),Math.max(...pts.map(x=>x[0])),Math.max(...pts.map(x=>x[1]))]:null}})).filter(i=>i.bounds);
  let center=[0,0],scale=1,paths=[],selected=null,repairView=null,drag=null,moved=false;
  let basemap='offline',showLabels=false,closed=false,redraw=null,tileMissing=0,tileErrors=0;
  const tileCache=new Map();
@@ -78,7 +86,8 @@ async function openVisualPreview(p,r){
  for(let lon=Math.ceil(ll[0]/step)*step;lon<=ur[0]&&lon<=180;lon+=step){const x=screen(merc([lon,0]))[0];ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();ctx.fillText(lon.toFixed(step<1?3:0)+'°',x+3,17)}
  for(let lat=Math.max(-85,Math.ceil(ll[1]/step)*step);lat<=ur[1]&&lat<=85;lat+=step){const y=screen(merc([0,lat]))[1];ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();ctx.fillText(lat.toFixed(step<1?3:0)+'°',6,y-4)}
  }
- for(const item of items){if(!active.has(item.layer)||(repairView&&dataLayer(item.layer)))continue;const path=new Path2D();for(const poly of item.rings)for(const ring of poly){ring.forEach((pt,j)=>{const xy=screen(pt);if(j)path.lineTo(...xy);else path.moveTo(...xy)});path.closePath()}
+ for(const item of items){if(!active.has(item.layer)||(repairView?.map_shapes&&dataLayer(item.layer)))continue;const path=new Path2D();for(const poly of item.rings)for(const ring of poly){ring.forEach((pt,j)=>{const xy=screen(pt);if(j)path.lineTo(...xy);else path.moveTo(...xy)});path.closePath()}
+ for(const point of item.points||[]){const xy=screen(point);path.moveTo(xy[0]+4,xy[1]);path.arc(xy[0],xy[1],4,0,Math.PI*2)}
  const itemColor=previewHighlight(item,active)?colors.repaired:colors[item.layer];
  ctx.fillStyle=itemColor+(item.layer==='brazil'?(item.feature.properties.uf===r.uf?'65':'25'):item.layer==='boundary'?'0a':'35');ctx.strokeStyle=itemColor;ctx.lineWidth=item.layer==='boundary'?1:1.5;if(basemap==='offline'||dataLayer(item.layer))ctx.fill(path,'evenodd');ctx.stroke(path);paths.push({path,item});
  if(item.layer==='brazil'&&basemap==='offline'){
@@ -90,10 +99,10 @@ async function openVisualPreview(p,r){
  }
  }
  if(repairView){
-  for(const [kind,color] of [['before','#2563eb'],['after','#e49600']]){
+  for(const [kind,color] of [['after','#e49600'],['before','#2563eb']]){
    if(!q('#repair-'+kind)?.checked||!repairView.map_shapes?.[kind])continue;
-   ctx.beginPath();for(const poly of polygons(repairView.map_shapes[kind]))for(const ring of poly){ring.forEach((coord,index)=>{const xy=screen(merc(coord));if(index)ctx.lineTo(...xy);else ctx.moveTo(...xy)});ctx.closePath()}
-   ctx.strokeStyle=color;ctx.lineWidth=kind==='before'?3:2;ctx.setLineDash(kind==='before'?[6,4]:[]);ctx.stroke();ctx.setLineDash([]);
+   ctx.beginPath();for(const ring of previewRepairLines(repairView.map_shapes[kind])){ring.forEach((coord,index)=>{const xy=screen(merc(coord));if(index)ctx.lineTo(...xy);else ctx.moveTo(...xy)})}
+   ctx.strokeStyle=color;ctx.lineWidth=kind==='before'?2:4;ctx.setLineDash(kind==='before'?[6,4]:[]);ctx.stroke();ctx.setLineDash([]);
   }
   if(repairView.location){const xy=screen(merc(repairView.location));ctx.strokeStyle='#dc2626';ctx.lineWidth=2;ctx.beginPath();ctx.arc(...xy,8,0,2*Math.PI);ctx.moveTo(xy[0]-13,xy[1]);ctx.lineTo(xy[0]+13,xy[1]);ctx.moveTo(xy[0],xy[1]-13);ctx.lineTo(xy[0],xy[1]+13);ctx.stroke();}
  }
@@ -108,9 +117,9 @@ async function openVisualPreview(p,r){
  }
  function locate(item){repairView=null;selected=item;q('#pv-feature').value=item.key;const labels={entrada:'Entrada',linha_original:'Linha original (inicia em 0)',motivo:'Motivo da exclusão',reparada:'Polígono passou por reparo no processamento',src_cd_pro:'Processo',source_cod:'Código de saída',descriptio:'Descrição',author_dat:'Data de autorização',expira_dat:'Validade',embargo_dt:'Data do embargo',charged_at:'Data da autuação',asv_area:'Área calculada (ha)',embarg_are:'Área calculada (ha)',simplificacao_m:'Simplificação para exibição (m)'};q('#pv-detail').innerHTML=`<b>${esc(layers.find(l=>l.id===item.layer).label)}</b><dl>${Object.entries(item.feature.properties).map(([k,v])=>`<dt>${esc(labels[k]||k)}</dt><dd>${esc(typeof v==='boolean'?(v?'Sim':'Não'):typeof v==='number'?fmt(v):v===''?'—':v)}</dd>`).join('')}</dl>`;
  const reports=(p.audit.repair_features||[]).filter(e=>e.role===item.feature.properties.entrada&&e.input_row===item.feature.properties.linha_original);
- if(reports.length){q('#pv-detail').insertAdjacentHTML('beforeend',`<h4>Diagnóstico dos reparos</h4>${reports.map((e,i)=>`<article class="review-card"><b>${esc(e.reason||'Reparo registrado em versão anterior')}</b><p>${esc(e.stage||'Etapa não informada')}</p>${e.before?`<table><tr><th></th><th>Antes</th><th>Depois</th></tr><tr><td>Válida</td><td>${e.before.valid?'Sim':'Não'}</td><td>${e.after.valid?'Sim':'Não'}</td></tr><tr><td>Tipo</td><td>${esc(e.before.type)}</td><td>${esc(e.after.type)}</td></tr><tr><td>Partes</td><td>${n(e.before.parts)}</td><td>${n(e.after.parts)}</td></tr><tr><td>Anéis</td><td>${n(e.before.rings)}</td><td>${n(e.after.rings)}</td></tr><tr><td>Área (ha)</td><td>${e.before.area_ha==null?'Não confiável':fmt(e.before.area_ha)}</td><td>${e.after.area_ha==null?'Indisponível':fmt(e.after.area_ha)}</td></tr></table><p>Diferença de área: ${e.area_delta_ha==null?'não calculada, pois a geometria original era inválida.':fmt(e.area_delta_ha)+' ha'}</p><p>${esc(e.map_note)}</p><button class="secondary" data-repair-detail="${i}" ${e.location||e.map_shapes?'':'disabled'}>${e.map_shapes?'Ver alteração no mapa':'Ver localização do defeito'}</button>`:'<p>Gere uma nova prévia para obter o diagnóstico detalhado.</p>'}</article>`).join('')}<div id="repair-controls" hidden><label><input type="checkbox" id="repair-before" checked> Antes — azul tracejado</label><label><input type="checkbox" id="repair-after" checked> Depois — amarelo</label><p>Alvo vermelho: localização informada pelo validador. Somente esta operação está em exibição.</p><button class="secondary" id="repair-close">Voltar à prévia</button></div>`);
+ if(reports.length){q('#pv-detail').insertAdjacentHTML('beforeend',`<h4>Diagnóstico dos reparos</h4>${reports.map((e,i)=>`<article class="review-card"><b>${esc(e.reason||'Reparo registrado em versão anterior')}</b><p>${esc(e.stage||'Etapa não informada')}</p>${e.before?`<table><tr><th></th><th>Antes</th><th>Depois</th></tr><tr><td>Válida</td><td>${e.before.valid?'Sim':'Não'}</td><td>${e.after.valid?'Sim':'Não'}</td></tr><tr><td>Tipo</td><td>${esc(e.before.type)}</td><td>${esc(e.after.type)}</td></tr><tr><td>Partes</td><td>${n(e.before.parts)}</td><td>${n(e.after.parts)}</td></tr><tr><td>Anéis</td><td>${n(e.before.rings)}</td><td>${n(e.after.rings)}</td></tr><tr><td>Área (ha)</td><td>${e.before.area_ha==null?'Não confiável':fmt(e.before.area_ha)}</td><td>${e.after.area_ha==null?'Indisponível':fmt(e.after.area_ha)}</td></tr></table><p>Diferença de área: ${e.area_delta_ha==null?'não calculada, pois a geometria original era inválida.':fmt(e.area_delta_ha)+' ha'}</p><p>${esc(e.map_note)}</p><button class="secondary" data-repair-detail="${i}" ${e.location||e.map_shapes?'':'disabled'}>${e.map_shapes?'Ver alteração no mapa':'Ver localização do defeito'}</button>`:'<p>Gere uma nova prévia para obter o diagnóstico detalhado.</p>'}</article>`).join('')}<div id="repair-controls" hidden><label><input type="checkbox" id="repair-before" checked> Antes — azul tracejado</label><label><input type="checkbox" id="repair-after" checked> Depois — amarelo</label><p>Alvo vermelho: localização informada pelo validador. Quando disponíveis, os contornos mostram somente esta operação. Sem detalhe geométrico, permanece a prévia simplificada; ela não comprova a alteração.</p><button class="secondary" id="repair-close">Voltar à prévia</button></div>`);
  q('#repair-before').onchange=draw;q('#repair-after').onchange=draw;q('#repair-close').onclick=()=>{repairView=null;q('#repair-controls').hidden=true;draw()};
- q('#pv-detail').querySelectorAll('[data-repair-detail]').forEach(button=>button.onclick=()=>{repairView=reports[Number(button.dataset.repairDetail)];q('#repair-controls').hidden=false;if(repairView.location){center=merc(repairView.location);scale=Math.min(canvas.width,canvas.height)*6378137*Math.cos(repairView.location[1]*Math.PI/180)/100;}else fit([item]);draw()});
+ q('#pv-detail').querySelectorAll('[data-repair-detail]').forEach(button=>button.onclick=()=>{repairView=reports[Number(button.dataset.repairDetail)];q('#repair-controls').hidden=false;for(const kind of ['before','after']){q('#repair-'+kind).disabled=!repairView.map_shapes?.[kind];q('#repair-'+kind).checked=true;}if(!repairView.map_shapes)toast('Este diagnóstico contém apenas a localização. Gere nova prévia com a atualização para obter o detalhe local.',true);if(repairView.location){center=merc(repairView.location);scale=Math.min(canvas.width,canvas.height)*6378137*Math.cos(repairView.location[1]*Math.PI/180)/240;}else fit([item]);draw()});
  }
  draw()}
  function list(){const term=q('#pv-search').value.toLocaleLowerCase();const matches=items.filter(i=>active.has(i.layer)&&dataLayer(i.layer)&&JSON.stringify(i.feature.properties).toLocaleLowerCase().includes(term));q('#pv-feature').innerHTML='<option value="">Selecione uma feição</option>'+matches.slice(0,200).map(i=>`<option value="${i.key}">${esc(layers.find(l=>l.id===i.layer).label)} · ${esc(i.feature.properties.src_cd_pro||i.feature.properties.source_cod||'linha '+i.feature.properties.linha_original)}</option>`).join('');q('#pv-search-note').textContent=`${Math.min(200,matches.length)} de ${matches.length} feições da prévia na lista. Refine a busca para localizar outras.`}

@@ -11,3 +11,7 @@ Aplicação local para importar, validar e processar bases geoespaciais do ICV, 
 Para enviar resultados ao banco, tenha acesso a um PostgreSQL com PostGIS habilitado e informe a conexão na tela **Configurações**. O banco é instalado separadamente.
 
 Preserve a pasta do acervo: ela guarda os arquivos e o histórico local da aplicação.
+
+## Biblioteca de fluxos 0.2.6
+
+Os 51 fluxos estaduais e federais estão disponíveis em **Bases e cargas → Processamento padrão da base**. A biblioteca também pode ser executada por `python -m icv_geo.fluxos_v026`; as três consolidações nacionais permanecem disponíveis somente por essa linha de comando. Homologação por fonte pendente.

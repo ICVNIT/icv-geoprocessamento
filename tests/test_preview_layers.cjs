@@ -32,3 +32,11 @@ test('sem reparados na amostra, destaque fica vazio mesmo com reparos fora dela'
  assert.equal(layers[1].omitted,4);
  assert.equal(context.previewGeometryLayers(layers).length,1);
 });
+test('detalhe de reparo desenha linhas locais e coleções sem fechar segmentos',()=>{
+ const line={type:'LineString',coordinates:[[0,0],[1,1]]};
+ const g={type:'GeometryCollection',geometries:[line,{type:'MultiLineString',coordinates:[[[2,2],[3,3]]]}]};
+ assert.equal(context.previewRepairLines(g).length,2);
+ assert.equal(context.previewRepairLines(g)[0],line.coordinates);
+ assert.equal(context.previewRepairLines(null).length,0);
+ assert.equal(context.previewRepairLines(feature(1,true).geometry).length,1);
+});

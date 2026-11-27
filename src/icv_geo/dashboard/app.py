@@ -16,10 +16,10 @@ from werkzeug.exceptions import HTTPException
 from ..database import engine_from_url, healthcheck
 from .catalog import Catalog
 from .connection import ConnectionSettings
-from .recipes import public_recipes
+from .current_recipes import public_recipes
 from .boundary_library import SCOPES, references, archive
 from .defaults import apply, configure, resolve
-from .workflows import execute
+from .library_engine import execute
 from .publication import send
 from . import script_library, received_package
 from .progress import Jobs, report as report_progress
@@ -97,7 +97,7 @@ def create_app(data_dir=None):
     @app.get('/api/script-library')
     def scripts_library():
         package = received_package.current(catalog)
-        return jsonify(scripts=script_library.entries(),
+        return jsonify(scripts=script_library.entries(), engines=public_recipes(),
                        package={'name': package['name'], 'layers': package['layers']})
 
     @app.get('/api/script-library/<identifier>/download')

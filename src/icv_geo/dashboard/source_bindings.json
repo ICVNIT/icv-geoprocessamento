@@ -1,0 +1,367 @@
+[
+  {
+    "uf": "ES",
+    "filename": "Relatório de fiscalizações ambientais e florestais Idaf 01_01_2018 a 30_07_2026_polígono_rev.shp",
+    "workflow": "es_embargo"
+  },
+  {
+    "uf": "GO",
+    "filename": "Autorização de supressão de vegetação (ASV) - IPÊ_SGA público.zip",
+    "workflow": "go_ipe"
+  },
+  {
+    "uf": "GO",
+    "filename": "Licenças Ambientais Estaduais Emitidas – SGA polígono.zip",
+    "workflow": "go_sga"
+  },
+  {
+    "uf": "GO",
+    "filename": "Embargos Estaduais polígono - INÃ_SGA - público.zip",
+    "workflow": "go_embargo"
+  },
+  {
+    "uf": "MT",
+    "filename": "AUTORIZACAO_DESMATE_SEMA.zip",
+    "workflow": "mt_asv"
+  },
+  {
+    "uf": "MT",
+    "filename": "AREAS_EMBARGADAS_SEMA.zip",
+    "workflow": "mt_embargo"
+  },
+  {
+    "uf": "PI",
+    "filename": "asv_processo_siga.kml",
+    "workflow": "pi_asv"
+  },
+  {
+    "uf": "PI",
+    "filename": "Embargos.kml",
+    "workflow": "pi_embargo"
+  },
+  {
+    "uf": "MG",
+    "filename": "ide_2105_mg_area_autorizada_intervencao_ambiental_ief_pol.shp",
+    "workflow": "mg_ief"
+  },
+  {
+    "uf": "MG",
+    "filename": "ide_2105_mg_area_autoriz_interv_amb_feam_pol.shp",
+    "workflow": "mg_feam"
+  },
+  {
+    "uf": "BRA",
+    "filename": "sinaflor_proj_externo_merge_a.zip",
+    "workflow": "bra_asv"
+  },
+  {
+    "uf": "BRA",
+    "filename": "adm_embargos_ibama_a.zip",
+    "workflow": "bra_ibama_embargo"
+  },
+  {
+    "uf": "BRA",
+    "filename": "embargos_icmbio_shp.zip",
+    "workflow": "bra_icmbio_embargo"
+  },
+  {
+    "uf": "AC",
+    "filename": "Autorização de Supressão de vegetação _04_05_2026.shp",
+    "workflow": "v026_ac_asvs"
+  },
+  {
+    "uf": "AC",
+    "filename": "Uso_alternativo_do_solo_04_05_2026.shp",
+    "workflow": "v026_ac_asvs"
+  },
+  {
+    "uf": "BA",
+    "filename": "ato_autorizativo_asv_emitida_publico_inemaPolygon.shp",
+    "workflow": "v026_ba_asvs"
+  },
+  {
+    "uf": "MS",
+    "filename": "lice_asv.zip",
+    "workflow": "v026_ms_asvs"
+  },
+  {
+    "uf": "PA",
+    "filename": "SUPRESSÃO.shp",
+    "workflow": "v026_pa_asvs"
+  },
+  {
+    "uf": "PB",
+    "filename": "autorizacoes_supressao_vegetacao_2025.zip",
+    "workflow": "v026_pb_asvs"
+  },
+  {
+    "uf": "PR",
+    "filename": "Autorizacoes_Florestais_SINAFLOR_4674.shp",
+    "workflow": "v026_pr_asvs"
+  },
+  {
+    "uf": "RO",
+    "filename": "CODEF_Autorizacao_de_supressao_vegetal_ASV_publico.zip",
+    "workflow": "v026_ro_asvs"
+  },
+  {
+    "uf": "RR",
+    "filename": "autorizacao_florestal.zip",
+    "workflow": "v026_rr_asvs"
+  },
+  {
+    "uf": "SC",
+    "filename": "autorizacao_corte.zip",
+    "workflow": "v026_sc_asvs"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2019_POL.zip",
+    "workflow": "v026_sp_asvs"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2020_POL.zip",
+    "workflow": "v026_sp_asvs"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2021_POL.zip",
+    "workflow": "v026_sp_asvs"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2022_POL.zip",
+    "workflow": "v026_sp_asvs"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2023_POL.zip",
+    "workflow": "v026_sp_asvs"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2024_POL.zip",
+    "workflow": "v026_sp_asvs"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2025_POL.zip",
+    "workflow": "v026_sp_asvs"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_SUPRESSAO_CFA_2026_POL.zip",
+    "workflow": "v026_sp_asvs"
+  },
+  {
+    "uf": "AM",
+    "filename": "am_asv_2026_xlsx_NOVO_tratada.shp",
+    "workflow": "v026_am_asvs_ponto"
+  },
+  {
+    "uf": "AP",
+    "filename": "ap_asv_xlsx.shp",
+    "workflow": "v026_ap_asvs_ponto"
+  },
+  {
+    "uf": "BA",
+    "filename": "ato_autorizativo_asv_emitida_publico_inemaMPoint.shp",
+    "workflow": "v026_ba_asvs_ponto"
+  },
+  {
+    "uf": "CE",
+    "filename": "ce_asv_rev.shp",
+    "workflow": "v026_ce_asvs_ponto"
+  },
+  {
+    "uf": "CE",
+    "filename": "ce_uas_rev.shp",
+    "workflow": "v026_ce_asvs_ponto"
+  },
+  {
+    "uf": "RS",
+    "filename": "Autorizações de manejo de vegetação nativa - mapa shapefile.shp",
+    "workflow": "v026_rs_asvs_ponto"
+  },
+  {
+    "uf": "SC",
+    "filename": "autorizacao_cortePoint.shp",
+    "workflow": "v026_sc_asvs_ponto"
+  },
+  {
+    "uf": "AC",
+    "filename": "Embargos_ADM_IMAC_2023.shp",
+    "workflow": "v026_ac_embargos"
+  },
+  {
+    "uf": "AC",
+    "filename": "Embargos_adm_IMAC_2024.shp",
+    "workflow": "v026_ac_embargos"
+  },
+  {
+    "uf": "AC",
+    "filename": "embargos_adm_IMAC_2025.shp",
+    "workflow": "v026_ac_embargos"
+  },
+  {
+    "uf": "AC",
+    "filename": "Embargos_Adm_IMAC_2026_Publico.shp",
+    "workflow": "v026_ac_embargos"
+  },
+  {
+    "uf": "AM",
+    "filename": "AREAS_EMBARGADAS_IPAAM.shp",
+    "workflow": "v026_am_embargos"
+  },
+  {
+    "uf": "CE",
+    "filename": "0200_ce_termo_embargo_2012_2024_pol_REV.shp",
+    "workflow": "v026_ce_embargos"
+  },
+  {
+    "uf": "DF",
+    "filename": "survey.shp",
+    "workflow": "v026_df_embargos"
+  },
+  {
+    "uf": "MG",
+    "filename": "ide_2304_mg_areas_embargadas_sisema_pol.shp",
+    "workflow": "v026_mg_embargos"
+  },
+  {
+    "uf": "PA",
+    "filename": "LDI_publicacao_manual.shp",
+    "workflow": "v026_pa_embargos"
+  },
+  {
+    "uf": "RO",
+    "filename": "vw_embargo_estadual_publicoPolygon.shp",
+    "workflow": "v026_ro_embargos"
+  },
+  {
+    "uf": "RR",
+    "filename": "polygons_cipa_2026.shp",
+    "workflow": "v026_rr_embargos"
+  },
+  {
+    "uf": "RR",
+    "filename": "polygons_cipa_2025.shp",
+    "workflow": "v026_rr_embargos"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2024Polygon.shp",
+    "workflow": "v026_sp_embargos"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2025Polygon.shp",
+    "workflow": "v026_sp_embargos"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2026Polygon.shp",
+    "workflow": "v026_sp_embargos"
+  },
+  {
+    "uf": "AM",
+    "filename": "am_embargos_2026_csv_rev.shp",
+    "workflow": "v026_am_embargos_ponto_a"
+  },
+  {
+    "uf": "AM",
+    "filename": "am_embargos_emerg_shp_rev.shp",
+    "workflow": "v026_am_embargos_ponto_c"
+  },
+  {
+    "uf": "AM",
+    "filename": "TEI_GEFA_DESMATAMENTO_2024.shp",
+    "workflow": "v026_am_embargos_ponto_passiva"
+  },
+  {
+    "uf": "AP",
+    "filename": "ap_embargos_xlsx_rev.shp",
+    "workflow": "v026_ap_embargos_ponto"
+  },
+  {
+    "uf": "CE",
+    "filename": "0200_ce_termo_embargo_2012_2024_pto_rev.shp",
+    "workflow": "v026_ce_embargos_ponto"
+  },
+  {
+    "uf": "GO",
+    "filename": "Embargos Estaduais ponto - INÃ_SGA - público.zip",
+    "workflow": "v026_go_embargos_ponto"
+  },
+  {
+    "uf": "MT",
+    "filename": "AREA_EMBARGADA_SIGA_PONTO.shp",
+    "workflow": "v026_mt_embargos_ponto"
+  },
+  {
+    "uf": "RO",
+    "filename": "vw_coai_areas_embargadasPoint.shp",
+    "workflow": "v026_ro_embargos_ponto"
+  },
+  {
+    "uf": "RR",
+    "filename": "points_cipa_2024.shp",
+    "workflow": "v026_rr_cipa_embargos_ponto"
+  },
+  {
+    "uf": "RR",
+    "filename": "points_cipa_2025.shp",
+    "workflow": "v026_rr_cipa_embargos_ponto"
+  },
+  {
+    "uf": "RR",
+    "filename": "points_cipa_2026.shp",
+    "workflow": "v026_rr_cipa_embargos_ponto"
+  },
+  {
+    "uf": "RR",
+    "filename": "points_2022.shp",
+    "workflow": "v026_rr_femarh_embargos_ponto"
+  },
+  {
+    "uf": "RR",
+    "filename": "points_2023.shp",
+    "workflow": "v026_rr_femarh_embargos_ponto"
+  },
+  {
+    "uf": "RR",
+    "filename": "points_2024.shp",
+    "workflow": "v026_rr_femarh_embargos_ponto"
+  },
+  {
+    "uf": "RR",
+    "filename": "points_2025.shp",
+    "workflow": "v026_rr_femarh_embargos_ponto"
+  },
+  {
+    "uf": "RR",
+    "filename": "points_2026.shp",
+    "workflow": "v026_rr_femarh_embargos_ponto"
+  },
+  {
+    "uf": "RS",
+    "filename": "Áreas embargadas - mapa shapefile.shp",
+    "workflow": "v026_rs_embargos_ponto"
+  },
+  {
+    "uf": "TO",
+    "filename": "Embargos_2022_final.shp",
+    "workflow": "v026_to_embargos_ponto"
+  },
+  {
+    "uf": "TO",
+    "filename": "Embargos_2023_final.shp",
+    "workflow": "v026_to_embargos_ponto"
+  },
+  {
+    "uf": "GO",
+    "filename": "vw_asv_ipe_sga_publico.shp",
+    "workflow": "go_ipe"
+  }
+]

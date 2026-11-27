@@ -175,6 +175,7 @@ def test_date_rules(value, mode, expected):
 
 def test_workflow_api_and_artifact_access(tmp_path):
     c, r, body = setup_flow(tmp_path, 'mt_asv')
+    body.update(analysis_crs='', repair=True, polygon_parts=True)
     app = create_app(c.root)
     client = app.test_client()
     token = re.search(r'name="icv-token" content="([^"]+)"', client.get('/').text)[1]
@@ -248,6 +249,7 @@ def test_automatic_publication_failure_keeps_processed_result(tmp_path,monkeypat
     from icv_geo.dashboard.defaults import configure
     from icv_geo.dashboard import publication
     c,r,body=setup_flow(tmp_path,'mt_asv')
+    body.update(analysis_crs='', repair=True, polygon_parts=True)
     configure(c,r,dict(workflow='mt_asv',limite=body['inputs']['limite'],confirm_ibge2024=True))
     app=create_app(c.root)
     client=app.test_client()
@@ -267,6 +269,7 @@ def test_automatic_publication_failure_keeps_processed_result(tmp_path,monkeypat
 def test_visual_preview_is_readonly_and_has_real_exclusions(tmp_path):
     import json
     c,r,body=setup_flow(tmp_path,'mt_asv')
+    body.update(analysis_crs='', repair=True, polygon_parts=True)
     result=execute(c,r,dict(body,visual_preview=True,publish_result=True),dry_run=True)
     layers={layer['id']:layer for layer in result['map']['layers']}
     assert layers['original']['total']==2 and layers['result']['total']==1

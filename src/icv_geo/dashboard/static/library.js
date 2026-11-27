@@ -1,11 +1,13 @@
 /* Biblioteca: referências disponíveis não significam migração homologada. */
-let scriptEntries=[], packageLayers=[];
+let scriptEntries=[], packageLayers=[], currentEngines=[];
 const libraryStatuses={implemented:'Disponível para testes',pending:'Migração pendente',empty:'Script sem operações',unfinished:'Script não finalizado',out_of_scope:'Fora do escopo atual'};
 async function loadScriptLibrary(){
- const data=await api('/api/script-library');scriptEntries=data.scripts;setReceivedPackage(data.package);renderScriptLibrary();
+ const data=await api('/api/script-library');scriptEntries=data.scripts;currentEngines=data.engines||[];setReceivedPackage(data.package);renderScriptLibrary();
 }
 function renderScriptLibrary(){
  const uf=$('#scripts-uf').value,theme=$('#scripts-theme').value,status=$('#scripts-status').value;
+ const engines=currentEngines.filter(e=>e.engine&&(!uf||e.uf===uf)&&(!theme||(theme==='ASVs'?e.engine_flow.includes('asvs'):theme==='Embargos'?e.engine_flow.includes('embargos'):false)));
+ $('#current-engines').innerHTML=`<details class="detail-section" open><summary>Biblioteca Python 0.2.6 · ${engines.length} fluxos ativos neste recorte</summary><p>Disponíveis em Bases e cargas → Processamento padrão da base. Regras recebidas do ICV; homologação por fonte pendente. As três consolidações nacionais continuam disponíveis na biblioteca por linha de comando, ainda sem botão no painel.</p>${engines.map(e=>`<p><b>${esc(e.label)}</b><br><small>${esc(e.script)}</small></p>`).join('')}</details>`;
  const rows=scriptEntries.filter(r=>(!uf||r.uf===uf)&&(!theme||r.theme===theme)&&(!status||r.status===status));
  $('#scripts-summary').textContent=`${rows.length} de ${scriptEntries.length} scripts recebidos · nenhum fluxo homologado nesta biblioteca.`;
  const groups=[...new Set(rows.map(r=>r.uf))];

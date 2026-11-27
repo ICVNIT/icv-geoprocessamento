@@ -10,6 +10,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from waitress import create_server
 from .app import create_app
+from .. import __version__
 
 
 class LocalServer:
@@ -80,7 +81,7 @@ class Desktop:
         body = ttk.Frame(root, padding=24)
         body.pack(fill="both", expand=True)
         ttk.Label(body, text="ICV | Gestão de bases", font=("Segoe UI", 19, "bold")).pack(anchor="w")
-        ttk.Label(body, text="Aplicação local • v0.3.0", foreground="#176044").pack(anchor="w", pady=(3, 18))
+        ttk.Label(body, text=f"Aplicação local • v{__version__}", foreground="#176044").pack(anchor="w", pady=(3, 18))
         self.status = tk.StringVar(value="Selecione o acervo existente ou inicie um novo.")
         ttk.Label(body, textvariable=self.status, wraplength=580).pack(anchor="w", pady=(0, 12))
         ttk.Label(body, text="Pasta do acervo (contém catalog.sqlite):").pack(anchor="w")
@@ -217,13 +218,20 @@ def smoke_test(destination):
             frame = gpd.GeoDataFrame({"id": [1]}, geometry=[box(-55, -15, -54.99, -14.99)], crs=4674)
             path = Path(tmp) / "teste.gpkg"
             frame.to_file(path, driver="GPKG")
+            text_path = Path(tmp) / "acentos.shp"
+            frame.assign(descricao="Autorização São João").to_file(text_path, encoding="ISO-8859-1", index=False)
+            normalized_text = read_layer(text_path)
+            assert normalized_text.descricao.iloc[0] == "Autorização São João"
+            assert normalized_text.attrs['text_encoding']['output_encoding'] == 'UTF-8'
+            normalized_text.to_file(Path(tmp) / 'acentos.gpkg', driver='GPKG', index=False)
+            assert read_layer(Path(tmp) / 'acentos.gpkg').descricao.iloc[0] == "Autorização São João"
             summary = inspect_frame(read_layer(path))
             assert summary["area_ha"] > 0
             client = create_app(Path(tmp) / "catalog").test_client()
             assert client.get("/").status_code == 200
             assert client.get("/static/app.js").status_code == 200
             assert client.get("/static/workflows.js").status_code == 200
-            from .recipes import RECIPES
+            from .current_recipes import CURRENT_RECIPES as RECIPES
             workflows = client.get("/api/workflows").json["workflows"]
             assert {w["id"] for w in workflows} == set(RECIPES)
             assert {w["id"] for w in workflows if w["uf"] == "BRA"} == {
@@ -236,16 +244,22 @@ def smoke_test(destination):
             assert len(client.get("/api/loads").json["library"]) == 29
             assert client.get("/api/library/ES/download").status_code == 200
             assert client.get("/api/db-settings").status_code == 200
+            from .source_matching import identify
+            detected = identify(dict(uf='BRA', source='Embargos IBAMA/PAMGIA', stage='original',
+                filename='sinaflor_proj_externo_merge_a.shp', original=dict(
+                    schema={c:'object' for c in ['uf','nu_autoriz','dt_valid_i','dt_valid_f']},
+                    geometry_types={'Polygon':1})))
+            assert detected['workflow'] == 'bra_asv' and detected['automatic']
             from .catalog import Catalog
             from .service import register
-            from .workflows import execute
+            from .library_engine import execute
             catalog = Catalog(Path(tmp) / "flow")
             source = frame.assign(n_proc_lic="1/2024", modalidade="teste")
             source.to_file(catalog.root / "base.gpkg", index=False)
             frame.to_file(catalog.root / "limite.gpkg", index=False)
             load = register(catalog, catalog.root / "base.gpkg", "teste", "MG")
             limit = register(catalog, catalog.root / "limite.gpkg", "limite", "MG", stage="reference")
-            processed = execute(catalog, load, dict(workflow="mg_feam", inputs={"base": load["id"], "limite": limit["id"]}, dates={"base": "2026-09-01"}, acknowledge=True))
+            processed = execute(catalog, load, dict(workflow="mg_feam", inputs={"base": load["id"], "limite": limit["id"]}, dates={"base": "2026-09-01"}, acknowledge=True, repair=True, polygon_parts=True))
             assert processed["versions"][-1]["summary"]["records"] == 1
             engine_from_url("postgresql+psycopg://user:dummy@localhost/test").dispose()
             from .connection import ConnectionSettings

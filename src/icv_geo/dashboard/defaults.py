@@ -1,6 +1,7 @@
 """Explicit source bindings and reusable IBGE 2024 references."""
 import unicodedata
-from .recipes import RECIPES
+from .current_recipes import CURRENT_RECIPES as RECIPES
+from .source_matching import identify
 from .boundary_library import SCOPES, identifier, materialize
 
 
@@ -37,7 +38,8 @@ def resolve(catalog, record):
         return dict(workflow=None, limite=None)
     key = catalog.default(source_key(record))
     if not key:
-        for candidate, aliases in ALIASES.items():
+        for candidate in RECIPES:
+            aliases = ALIASES.get(candidate, [])
             spec = RECIPES[candidate]
             if spec["uf"] == record["uf"] and normalized(record["source"]) in {
                 normalized(v) for v in aliases + [spec["label"]]
@@ -47,11 +49,22 @@ def resolve(catalog, record):
     limit = catalog.default("ibge2024:" + record["uf"])
     if not limit and record["uf"] in SCOPES:
         limit = identifier(record["uf"])
+    detected = identify(record)
+    if detected is not None:
+        saved = catalog.default(source_key(record))
+        if not detected['workflow'] and saved in detected.get('choices', []):
+            detected.update(workflow=saved, message='Fluxo escolhido pelo operador entre as opções compatíveis com este arquivo.')
+        if detected['workflow'] and key and key != detected['workflow']:
+            detected['message'] += ' O nome/padrão anteriormente informado para a fonte era diferente; o processamento usará o fluxo compatível com este arquivo.'
+        return dict(detected, limite=limit)
     return dict(workflow=key, limite=limit)
 
 
 def configure(catalog, record, body):
     key = body.get("workflow")
+    detected = identify(record)
+    if detected is not None and key not in ([detected['workflow']] if detected['workflow'] else detected.get('choices', [])):
+        raise ValueError(detected['message'] + ' Não é possível associar um fluxo incompatível a este arquivo.')
     if record["stage"] == "reference" or key not in RECIPES or RECIPES[key]["uf"] != record["uf"]:
         raise ValueError("Escolha o fluxo correspondente à fonte e ao estado.")
     if not RECIPES[key].get("biomes") and body.get("confirm_ibge2024") is not True:
@@ -74,6 +87,8 @@ def configure(catalog, record, body):
 
 def apply(catalog, record, body):
     binding = resolve(catalog, record)
+    if binding.get('message') and not binding['workflow']:
+        raise ValueError(binding['message'])
     if binding["workflow"] and RECIPES[binding["workflow"]].get("biomes"):
         if body.get("workflow") and body["workflow"] != binding["workflow"]:
             raise ValueError("O fluxo enviado difere do padrão obrigatório desta fonte.")

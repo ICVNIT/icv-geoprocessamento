@@ -1,0 +1,359 @@
+# Configuração dos fluxos ICV (embargos e ASVs)
+#
+# A cada mês:
+#   1. copie as bases baixadas para a pasta "bases\<UF>" (o nome de cada arquivo está abaixo)
+#   2. atualize a data_base de cada fluxo cuja base foi baixada de novo (AAAA-MM-DD)
+#   3. ajuste pasta_saida para o mês e rode:  python executar.py --todos
+#
+# Observações
+# - Caminhos relativos valem a partir desta pasta. Se um arquivo não estiver no caminho indicado,
+#   ele é procurado pelo nome em qualquer lugar dentro de "bases" (inclusive dentro de .zip).
+# - Os .zip baixados podem ficar zipados. Shapefiles precisam de todos os arquivos que os
+#   acompanham (.shp, .shx, .dbf, .prj e, se houver, .cpg).
+# - Bases em várias camadas (uma por ano) vão em lista e são empilhadas, como no Merge.
+# - Fluxos marcados com PENDENTE dependem de bases que não estavam no material recebido.
+
+[geral]
+pasta_saida = 'saidas\2026-09'
+pasta_bases = 'bases'
+# gera também uma cópia sem detentor e CPF/CNPJ, na subpasta "mapbiomas"
+gerar_versao_mapbiomas = true
+# grava também cada base final em GeoPackage (.gpkg), ao lado do shapefile
+gerar_geopackage = true
+
+
+# ------------------------------------------------------------------ Federais (IBAMA, ICMBio, Sinaflor)
+[br_ibama_embargos]
+data_base = "2026-09-01"
+base = 'bases\BR\adm_embargos_ibama_a.zip'
+
+[br_icmbio_embargos]
+data_base = "2026-09-01"
+base = 'bases\BR\embargos_icmbio_shp.zip'
+
+[br_asvs]
+data_base = "2026-09-01"
+base = 'bases\BR\sinaflor_proj_externo_merge_a.zip'
+
+
+# ------------------------------------------------------------------ Acre
+# PENDENTE: base não encontrada no material recebido
+[ac_asvs]
+data_base = "2026-09-01"
+base = [
+  'bases\AC\Autorização de Supressão de vegetação _04_05_2026.shp',
+  'bases\AC\Uso_alternativo_do_solo_04_05_2026.shp',
+]
+
+[ac_embargos]
+data_base = "2026-09-01"
+base = [
+  'bases\AC\Embargos_ADM_IMAC_2023.shp',
+  'bases\AC\Embargos_adm_IMAC_2024.shp',
+  'bases\AC\embargos_adm_IMAC_2025.shp',
+  'bases\AC\Embargos_Adm_IMAC_2026_Publico.shp',
+]
+
+
+# ------------------------------------------------------------------ Amazonas
+[am_asvs_ponto]
+data_base = "2026-04-22"
+base = 'bases\AM\am_asv_2026_xlsx_NOVO_tratada.shp'
+
+[am_embargos]
+data_base = "2026-09-01"
+base = 'bases\AM\AREAS_EMBARGADAS_IPAAM.shp'
+
+# PENDENTE: base não encontrada no material recebido
+[am_embargos_ponto_passiva]
+data_base = "2025-03-31"
+base = 'bases\AM\TEI_GEFA_DESMATAMENTO_2024.shp'
+
+[am_embargos_ponto_a]
+data_base = "2026-03-17"
+base = 'bases\AM\am_embargos_2026_csv_rev.shp'
+
+# PENDENTE: base não encontrada no material recebido (o arquivo de mesmo nome que existe é a base do fluxo 'c')
+# [am_embargos_ponto_b]
+# data_base = "2026-03-17"
+# base = 'bases\AM\am_embargos_emerg_shp_rev.shp'
+
+[am_embargos_ponto_c]
+data_base = "2026-03-17"
+base = 'bases\AM\am_embargos_emerg_shp_rev.shp'
+
+
+# ------------------------------------------------------------------ Amapá
+[ap_asvs_ponto]
+data_base = "2026-03-17"
+asv = 'bases\AP\ap_asv_xlsx.shp'
+uas = 'bases\AP\ap_uas_xlsx.shp'
+
+[ap_embargos_ponto]
+data_base = "2026-03-17"
+base = 'bases\AP\ap_embargos_xlsx_rev.shp'
+
+
+# ------------------------------------------------------------------ Bahia
+[ba_asvs]
+data_base = "2026-08-04"
+base = 'bases\BA\ato_autorizativo_asv_emitida_publico_inemaPolygon.shp'
+
+[ba_asvs_ponto]
+data_base = "2026-03-17"
+base = 'bases\BA\ato_autorizativo_asv_emitida_publico_inemaMPoint.shp'
+
+
+# ------------------------------------------------------------------ Ceará
+[ce_asvs_ponto]
+data_base = "2026-03-17"
+base = [
+  'bases\CE\ce_asv_rev.shp',
+  'bases\CE\ce_uas_rev.shp',
+]
+
+# PENDENTE: base não encontrada no material recebido
+[ce_embargos]
+data_base = "2026-09-01"
+a = 'bases\CE\0200_ce_termo_embargo_2012_2024_pol_REV.shp'
+b = 'bases\CE\0200_ce_termo_embargo_ibama_2021_pol_REV.shp'
+
+[ce_embargos_ponto]
+data_base = "2026-03-17"
+base = 'bases\CE\0200_ce_termo_embargo_2012_2024_pto_rev.shp'
+
+
+# ------------------------------------------------------------------ Distrito Federal
+# PENDENTE: base não encontrada no material recebido
+[df_embargos]
+data_base = "2026-09-01"
+base = 'bases\DF\survey.shp'
+
+
+# ------------------------------------------------------------------ Espírito Santo
+[es_embargos]
+data_base = "2026-09-01"
+base = 'bases\ES\Relatório de fiscalizações ambientais e florestais Idaf 01_01_2018 a 30_07_2026_polígono_rev.shp'
+
+
+# ------------------------------------------------------------------ Goiás
+[go_asvs_ipe]
+data_base = "2026-09-01"
+base = 'bases\GO\Autorização de supressão de vegetação (ASV) - IPÊ_SGA público.zip'
+base_codificacao = "utf-8"
+
+[go_asvs_sga]
+data_base = "2026-09-01"
+base = 'bases\GO\Licenças Ambientais Estaduais Emitidas – SGA polígono.zip'
+base_codificacao = "utf-8"
+
+[go_embargos]
+data_base = "2026-09-01"
+base = 'bases\GO\Embargos Estaduais polígono - INÃ_SGA - público.zip'
+desembargos = 'bases\GO\Desembargos Estaduais polígono - INÃ_SGA - público.zip'
+base_codificacao = "utf-8"
+desembargos_codificacao = "utf-8"
+
+[go_embargos_ponto]
+data_base = "2026-09-01"
+base = 'bases\GO\Embargos Estaduais ponto - INÃ_SGA - público.zip'
+desembargos = 'bases\GO\vw_desembargos_ina_sga_ponto_publico.shp'
+base_codificacao = "utf-8"
+desembargos_codificacao = "utf-8"
+
+
+# ------------------------------------------------------------------ Minas Gerais
+[mg_asvs_ief]
+data_base = "2026-09-01"
+base = 'bases\MG\ide_2105_mg_area_autorizada_intervencao_ambiental_ief_pol.shp'
+
+[mg_asvs_feam]
+data_base = "2026-09-01"
+base = 'bases\MG\ide_2105_mg_area_autoriz_interv_amb_feam_pol.shp'
+
+[mg_embargos]
+data_base = "2026-09-01"
+base = 'bases\MG\ide_2304_mg_areas_embargadas_sisema_pol.shp'
+
+
+# ------------------------------------------------------------------ Mato Grosso do Sul
+[ms_asvs]
+data_base = "2026-09-01"
+base = 'bases\MS\lice_asv.zip'
+
+
+# ------------------------------------------------------------------ Mato Grosso
+[mt_asvs]
+data_base = "2026-09-01"
+base = 'bases\MT\AUTORIZACAO_DESMATE_SEMA.zip'
+
+[mt_embargos]
+data_base = "2026-09-01"
+sema = 'bases\MT\AREAS_EMBARGADAS_SEMA.zip'
+desembargos_sema = 'bases\MT\AREAS_DESEMBARGADAS_SEMA.zip'
+siga = 'bases\MT\AREA_EMBARGADA_SIGA_POLIGONO.zip'
+desembargos_siga = 'bases\MT\AREAS_DESEMBARGADAS_SIGA_POLIGONO.zip'
+
+[mt_embargos_ponto]
+data_base = "2026-03-17"
+base = 'bases\MT\AREA_EMBARGADA_SIGA_PONTO.shp'
+desembargos = 'bases\MT\AREAS_DESEMBARGADAS_SIGA_PONTO.shp'
+
+
+# ------------------------------------------------------------------ Pará
+[pa_asvs]
+data_base = "2026-06-23"
+base = 'bases\PA\SUPRESSÃO.shp'
+
+[pa_embargos]
+data_base = "2026-09-01"
+manual = 'bases\PA\LDI_publicacao_manual.shp'
+automatizado = 'bases\PA\LDI_publicacao_automatizado.shp'
+sem_sobreposicao = 'bases\PA\LDI_publicacao_sem_sobresicao.shp'
+
+
+# ------------------------------------------------------------------ Paraíba
+[pb_asvs]
+data_base = "2026-09-02"
+base = 'bases\PB\autorizacoes_supressao_vegetacao_2025.zip'
+
+
+# ------------------------------------------------------------------ Piauí
+[pi_asvs]
+data_base = "2026-09-01"
+siga = 'bases\PI\asv_processo_siga.kml'
+antes = 'bases\PI\asv_antes_processo_siga.kml'
+
+[pi_embargos]
+data_base = "2026-09-01"
+base = 'bases\PI\Embargos.kml'
+
+
+# ------------------------------------------------------------------ Paraná
+[pr_asvs]
+data_base = "2026-09-02"
+base = 'bases\PR\Autorizacoes_Florestais_SINAFLOR_4674.shp'
+
+
+# ------------------------------------------------------------------ Rondônia
+[ro_asvs]
+data_base = "2026-07-07"
+base = 'bases\RO\CODEF_Autorizacao_de_supressao_vegetal_ASV_publico.zip'
+
+# PENDENTE: base não encontrada no material recebido
+[ro_embargos]
+data_base = "2026-07-07"
+base = 'bases\RO\vw_embargo_estadual_publicoPolygon.shp'
+desembargos = 'bases\RO\vw_desembargos_sedam.shp'
+
+[ro_embargos_ponto]
+data_base = "2025-03-17"
+base = 'bases\RO\vw_coai_areas_embargadasPoint.shp'
+
+
+# ------------------------------------------------------------------ Roraima
+[rr_asvs]
+data_base = "2026-09-02"
+base = 'bases\RR\autorizacao_florestal.zip'
+
+# PENDENTE: base não encontrada no material recebido
+[rr_embargos]
+data_base = "2026-09-02"
+cipa = [
+  'bases\RR\polygons_cipa_2026.shp',
+  'bases\RR\polygons_cipa_2025.shp',
+]
+femarh = [
+  'bases\RR\polygons_2023.shp',
+  'bases\RR\polygons_2024.shp',
+  'bases\RR\polygons_2025.shp',
+  'bases\RR\polygons_2026.shp',
+]
+ibama = 'bases\RR\embargos_IBAMA.shp'
+
+[rr_cipa_embargos_ponto]
+data_base = "2026-03-17"
+base = [
+  'bases\RR\points_cipa_2024.shp',
+  'bases\RR\points_cipa_2025.shp',
+  'bases\RR\points_cipa_2026.shp',
+]
+
+[rr_femarh_embargos_ponto]
+data_base = "2026-03-17"
+base = [
+  'bases\RR\points_2022.shp',
+  'bases\RR\points_2023.shp',
+  'bases\RR\points_2024.shp',
+  'bases\RR\points_2025.shp',
+  'bases\RR\points_2026.shp',
+]
+
+
+# ------------------------------------------------------------------ Rio Grande do Sul
+[rs_asvs_ponto]
+data_base = "2026-03-17"
+base = 'bases\RS\Autorizações de manejo de vegetação nativa - mapa shapefile.shp'
+
+[rs_embargos_ponto]
+data_base = "2026-03-17"
+base = 'bases\RS\Áreas embargadas - mapa shapefile.shp'
+
+
+# ------------------------------------------------------------------ Santa Catarina
+[sc_asvs]
+data_base = "2026-09-02"
+base = 'bases\SC\autorizacao_corte.zip'
+base_camada = "autorizacao_cortePolygon"
+
+[sc_asvs_ponto]
+data_base = "2026-03-30"
+base = 'bases\SC\autorizacao_cortePoint.shp'
+
+
+# ------------------------------------------------------------------ São Paulo
+[sp_asvs]
+data_base = "2026-09-02"
+base = [
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2019_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2020_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2021_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2022_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2023_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2024_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2025_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2026_POL.zip',
+]
+
+# PENDENTE: base não encontrada no material recebido
+[sp_embargos]
+data_base = "2026-09-02"
+base = [
+  'bases\SP\VWM_INTERVENCAO_FLORA_CFB_POL_2024Polygon.shp',
+  'bases\SP\VWM_INTERVENCAO_FLORA_CFB_POL_2025Polygon.shp',
+  'bases\SP\VWM_INTERVENCAO_FLORA_CFB_POL_2026Polygon.shp',
+]
+
+
+# ------------------------------------------------------------------ Tocantins
+[to_embargos_ponto]
+data_base = "2026-03-17"
+base = [
+  'bases\TO\Embargos_2022_final.shp',
+  'bases\TO\Embargos_2023_final.shp',
+]
+
+# ================================================================== consolidações nacionais (scripts 00)
+# Rodam por último no --todos e usam as saídas dos fluxos acima (não é preciso indicar caminho).
+# Em "extras" entram as bases finais históricas e passivas guardadas pelo ICV, que nenhum fluxo
+# gera (no script 00 de polígonos: al, to, pb, rj e pa passiva). Coloque-as em bases\historicas
+# e liste aqui, por exemplo: 'bases\historicas\al_embargos_20250306_poligono.shp'
+
+[br_embargos_poligono]
+extras = []
+
+[br_embargos_ponto]
+extras = []
+
+[br_asvs_ponto]
+extras = []

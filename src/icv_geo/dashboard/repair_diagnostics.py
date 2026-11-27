@@ -5,7 +5,7 @@ import re
 import geopandas as gpd
 from pyproj import Transformer
 from shapely import get_coordinates, is_valid_reason
-from shapely.geometry import mapping
+from shapely.geometry import mapping, box, GeometryCollection
 
 from .service import AREA_CRS
 
@@ -57,6 +57,29 @@ def describe_repair(before, after, crs, role, row, stage, include_shapes=True):
         coords = get_coordinates(shapes)
         if all(math.isfinite(float(v)) for v in coords.flat):
             result['map_shapes'] = dict(before=mapping(shapes.iloc[0]), after=mapping(shapes.iloc[1]))
-    result['map_note'] = ('Cópias imediatamente antes/depois desta operação, sem simplificação; apenas reprojetadas para o mapa.'
+    # Recortar linhas evita executar operações sobre o polígono ainda inválido.
+    # Preserva os segmentos do defeito, em vez de simplificar e ocultar a alteração.
+    if include_shapes and result['map_shapes'] is None and result['location']:
+        lon, lat = result['location']
+        dy = 100 / 111320
+        dx = dy / max(math.cos(math.radians(lat)), 0.01)
+        window = box(lon-dx, lat-dy, lon+dx, lat+dy)
+        shapes = gpd.GeoSeries([before, after], crs=crs).to_crs(4326)
+
+        def outlines(g):
+            if g.geom_type == 'Polygon':
+                return g.boundary
+            if hasattr(g, 'geoms'):
+                return GeometryCollection([outlines(part) for part in g.geoms])
+            return g
+
+        local = [outlines(g).intersection(window) for g in shapes]
+        coords = get_coordinates(local)
+        if len(coords) <= 12000 and all(math.isfinite(float(v)) for v in coords.flat):
+            result['map_shapes'] = dict(before=mapping(local[0]), after=mapping(local[1]))
+            result['map_detail'] = 'local_outlines'
+    result['map_note'] = ('Contornos antes/depois em até 100 m ao redor do defeito, sem simplificação. O restante do polígono não aparece neste detalhe.'
+                          if result.get('map_detail') == 'local_outlines' else
+                          'Cópias imediatamente antes/depois desta operação, sem simplificação; apenas reprojetadas para o mapa.'
                           if result['map_shapes'] else 'Detalhe geométrico excede o limite visual; localização do defeito quando disponível. A prévia geral é simplificada.')
     return result

@@ -93,9 +93,9 @@ for key, label, script in [
     RECIPES[key]["biomes"] = True
 
 
-def public_recipes():
+def public_recipes(registry=None):
     result = []
-    for key, spec in RECIPES.items():
+    for key, spec in (RECIPES if registry is None else registry).items():
         roles = []
         for b in spec["branches"]:
             roles.append(dict(key=b["key"], label=b["label"], fields=b["fields"], dated=not spec.get("biomes", False)))

@@ -9,3 +9,5 @@ recursive-include .github *.yml
 recursive-include scripts *.spec
 
 recursive-include src/icv_geo/dashboard/boundaries *.zip *.json
+
+recursive-include examples *.toml

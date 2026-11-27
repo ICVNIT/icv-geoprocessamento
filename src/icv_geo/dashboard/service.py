@@ -93,13 +93,17 @@ def read_layer(path, encoding="auto"):
         found = {p.suffix.lower() for p in path.parent.iterdir() if p.stem == path.stem}
         if not {".shp", ".shx", ".dbf"} <= found:
             raise ValueError("Shapefile incompleto: exige SHP, SHX e DBF; PRJ para identificar CRS.")
-    if encoding not in {"auto", "UTF-8", "ISO-8859-1"}:
+    if encoding not in {"auto", "UTF-8", "ISO-8859-1", "Windows-1252"}:
         raise ValueError("Codificação inválida.")
     if len(gpd.list_layers(path)) != 1:
         raise ValueError("Arquivo deve conter uma única camada.")
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        frame = gpd.read_file(path, **({"encoding": encoding} if encoding != "auto" and path.suffix.lower() == ".shp" else {}))
+        if path.suffix.lower() == '.shp':
+            from .text_encoding import read_shapefile_utf8
+            frame = read_shapefile_utf8(path, encoding)
+        else:
+            frame = gpd.read_file(path)
     frame.attrs["reader_warning_count"] = len(caught)
     frame.attrs["reader_adjusted_rings"] = any("winding order" in str(w.message) for w in caught)
     return frame
@@ -146,6 +150,9 @@ def inspect_frame(frame):
         warnings.append("Coordenadas fora dos limites geográficos do CRS declarado. Confira a fonte; não trocar o CRS por suposição.")
     if frame.attrs.get("reader_adjusted_rings"):
         warnings.append("O leitor GDAL ajustou orientação de anéis em memória; arquivo original preservado.")
+    encoding_audit = frame.attrs.get('text_encoding')
+    if encoding_audit and encoding_audit['damaged_cells']:
+        warnings.append(f"Conversão para UTF-8: {encoding_audit['damaged_cells']} textos/campos contêm trechos ilegíveis na codificação escolhida, marcados com �. Consulte text_encoding no relatório; original preservado.")
     if suspicious:
         warnings.append("Possível problema de acentuação. Confira a codificação antes de processar.")
     if error:
@@ -157,7 +164,8 @@ def inspect_frame(frame):
             "area_complete": area is not None and int(area_mask.sum()) == n_poly,
             "geometry_types": {str(k): int(v) for k, v in geom.geom_type.value_counts().items()},
             "crs": str(frame.crs) if frame.crs else None, "schema": schema,
-            "warnings": warnings, "suspect_text_cells": suspicious, "area_method": AREA_LABEL}
+            "warnings": warnings, "suspect_text_cells": suspicious, "area_method": AREA_LABEL,
+            "text_encoding": encoding_audit}
 
 
 def schema_diff(current, reference):
