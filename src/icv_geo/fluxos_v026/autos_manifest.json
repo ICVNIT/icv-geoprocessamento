@@ -1,0 +1,178 @@
+[
+  {
+    "index": 0,
+    "name": "Scripts/Poligonos/01 - br_autos de infracao-filtros - poligonos.py",
+    "sha256": "7e966bb2c5c7e217b220ac0ebfa5b74a0be97ed7bcab23ce1dd901286863054c",
+    "reference": "7e966bb2c5c7e217b220ac0e.txt",
+    "flow": "br_autos_filtro_poligonos"
+  },
+  {
+    "index": 1,
+    "name": "Scripts/Pontos/09 - Piauí (pontos).py",
+    "sha256": "9f9a816dc66845b435f72d6b2d5ae60c8a971e3c8180d1533ebfac22df4a976f",
+    "reference": "9f9a816dc66845b435f72d6b.txt",
+    "flow": "pi_autos_pontos"
+  },
+  {
+    "index": 2,
+    "name": "Scripts/Poligonos/19 - Paraná (transp. ativa - poligonos).py",
+    "sha256": "db2fcf548ef90639eebed25cfff3297c660200c1d54077b76904ada15a38507b",
+    "reference": "db2fcf548ef90639eebed25c.txt",
+    "flow": "pr_autos_poligonos"
+  },
+  {
+    "index": 3,
+    "name": "Scripts/Pontos/10 - Rio Grande do Sul (pontos).py",
+    "sha256": "b7546bd610b6b3ff92fb7cf1ba8910c61c548f86c20fd1e1c8dab4a074f31f87",
+    "reference": "b7546bd610b6b3ff92fb7cf1.txt",
+    "flow": "rs_autos_pontos"
+  },
+  {
+    "index": 4,
+    "name": "Scripts/Pontos/08 - Goiás (pontos - transp. ativa) - com filtro.py",
+    "sha256": "0acbeed3dc73b6bc1594a3bb6ea9f6639e1e7bf79da657d082d50f93e7d3d3ae",
+    "reference": "0acbeed3dc73b6bc1594a3bb.txt",
+    "flow": "go_autos_pontos"
+  },
+  {
+    "index": 6,
+    "name": "Scripts/Pontos/13 - IBAMA Pamgia (pontos) - com filtro.py",
+    "sha256": "d59fc4aa6d557a33b059efcd35c65cabb483bab330b38293351978c3bc1c2c3b",
+    "reference": "d59fc4aa6d557a33b059efcd.txt",
+    "flow": "br_ibama_autos_pontos"
+  },
+  {
+    "index": 7,
+    "name": "Scripts/Pontos/17 - Mato Grosso do Sul (Transp. ativa - pontos) - com filtro.py",
+    "sha256": "49e0540a516f7551910f2cf438f7f0d5b556c954cb089aa1c4f5b3adec24ca6b",
+    "reference": "49e0540a516f7551910f2cf4.txt",
+    "flow": "ms_autos_pontos"
+  },
+  {
+    "index": 8,
+    "name": "Scripts/Pontos/14 - ICMBio (pontos) - com filtro.py",
+    "sha256": "5f6ab499af0f1e04ed0727941dcd469ad20439a61c141de165c4b899907c8b88",
+    "reference": "5f6ab499af0f1e04ed072794.txt",
+    "flow": "br_icmbio_autos_pontos"
+  },
+  {
+    "index": 9,
+    "name": "Scripts/Poligonos/02 - Mato Grosso (poligono).py",
+    "sha256": "6f0d6a6c569309a6c19091d95511f6b585685f035c026ea367608fa1bac4e3ad",
+    "reference": "6f0d6a6c569309a6c19091d9.txt",
+    "flow": "mt_autos_poligonos"
+  },
+  {
+    "index": 10,
+    "name": "Scripts/Pontos/06 - Ceará (Transp. Ativa - pontos) 2.py",
+    "sha256": "0afb4daf8ca6c0c5fe247d65fd6484d75cdaa536ec952fc9fbcdbedd36a7db98",
+    "reference": "0afb4daf8ca6c0c5fe247d65.txt",
+    "flow": "ce_autos_pontos_2"
+  },
+  {
+    "index": 11,
+    "name": "Scripts/Pontos/06 - Ceará (Transp. Ativa - pontos) 1.py",
+    "sha256": "da2a622f1a81a5207879f64d29710592a01c62ccaa8139c593412934ca602a16",
+    "reference": "da2a622f1a81a5207879f64d.txt",
+    "flow": "ce_autos_pontos_1"
+  },
+  {
+    "index": 12,
+    "name": "Scripts/Pontos/12 - Tocantins (pontos).py",
+    "sha256": "544cdbe04f8088599e8e57a80b0560555c2e7f126d055d904a6f14d114625f40",
+    "reference": "544cdbe04f8088599e8e57a8.txt",
+    "flow": "to_autos_pontos"
+  },
+  {
+    "index": 13,
+    "name": "Scripts/Poligonos/00 - BRASIL AUTOS DE INFRAÇÃO poligonos.py",
+    "sha256": "72452e161966467a65bcc16327637c4f0f677062df52a615d7cb4330bf7a8f21",
+    "reference": "72452e161966467a65bcc163.txt",
+    "flow": "br_autos_merge_poligonos"
+  },
+  {
+    "index": 14,
+    "name": "Scripts/Pontos/20 - Pará (transp. ativa - pontos).py",
+    "sha256": "fe6d8461f1ac7847a0b2dfad83f4d9fa82079fef1e1a9ccf0474ad36a8696b7b",
+    "reference": "fe6d8461f1ac7847a0b2dfad.txt",
+    "flow": "pa_autos_pontos"
+  },
+  {
+    "index": 15,
+    "name": "Scripts/Pontos/02 - Mato Grosso (pontos - SIGA).py",
+    "sha256": "3509e16d529de90a1f99c391c6531f7b8bd8969f472bb83090f67d0720cf19cd",
+    "reference": "3509e16d529de90a1f99c391.txt",
+    "flow": "mt_autos_pontos_siga"
+  },
+  {
+    "index": 16,
+    "name": "Scripts/Pontos/11 - São Paulo (transp. ativa pontos) - com filtro.py",
+    "sha256": "7777ec88914b3449bfe21b70e9928b08ddf8b6e1ad96f5d74d4046deee52b1aa",
+    "reference": "7777ec88914b3449bfe21b70.txt",
+    "flow": "sp_autos_pontos"
+  },
+  {
+    "index": 17,
+    "name": "Scripts/Pontos/02  - Mato Grosso (pontos - fora SIGA).py",
+    "sha256": "93c7043fcbab0f9c93a35459f0f5cd1874441ddbc07ec190dbcda0c88f182217",
+    "reference": "93c7043fcbab0f9c93a35459.txt",
+    "flow": "mt_autos_pontos_fora_siga"
+  },
+  {
+    "index": 18,
+    "name": "Scripts/Pontos/05 - Amazonas (pontos - Transp. ativa 1) - com filtro.py",
+    "sha256": "119b8c04aa818fdfc5461886acc683aec2936fd9348791f08796e745162f04ec",
+    "reference": "119b8c04aa818fdfc5461886.txt",
+    "flow": "am_autos_pontos"
+  },
+  {
+    "index": 19,
+    "name": "Scripts/Poligonos/08 - Goiás (polígonos - transp. ativa) - com filtro.py",
+    "sha256": "2738de779645d9ce69999031cd592c46a2c43a4b15da92f870773a4980a68096",
+    "reference": "2738de779645d9ce69999031.txt",
+    "flow": "go_autos_poligonos"
+  },
+  {
+    "index": 20,
+    "name": "Scripts/Pontos/15 - Roraima (pontos - transp. ativa) FEMARH.py",
+    "sha256": "5780710fbe3d4a71b11e0d4f280412070581186098810ca09b0a943aa62749c6",
+    "reference": "5780710fbe3d4a71b11e0d4f.txt",
+    "flow": "rr_autos_pontos"
+  },
+  {
+    "index": 21,
+    "name": "Scripts/Poligonos/05 - Amazonas (transp. ativa - poligonos) - com filtro.py",
+    "sha256": "ede515f035aa282ba2d6af78b5718aa4d0351fd75b4318d48e1b4ea260525243",
+    "reference": "ede515f035aa282ba2d6af78.txt",
+    "flow": "am_autos_poligonos"
+  },
+  {
+    "index": 22,
+    "name": "Scripts/Pontos/16 - Amapá - (pontos - Transp. ativa) - com filtro.py",
+    "sha256": "6592d26c584519dafd4f3ee0b81c06e3e904579ce60668db713dc18c40d9d6ab",
+    "reference": "6592d26c584519dafd4f3ee0.txt",
+    "flow": "ap_autos_pontos"
+  },
+  {
+    "index": 23,
+    "name": "Scripts/Pontos/00 - BRASIL AUTOS DE INFRAÇÃO pontos.py",
+    "sha256": "2a0de898db07ee36f8379e999ab1949200244e17f3be76b1d8ecf1f0603f1722",
+    "reference": "2a0de898db07ee36f8379e99.txt",
+    "flow": "br_autos_consolidar_pontos"
+  },
+  {
+    "index": 24,
+    "name": "Scripts/Pontos/18 - Santa Catarina (Transp. ativa - pontos) - sem filtro.py",
+    "sha256": "0d8031e75a4f85461d29e9e90993769c5ae42cbf0cf53f82803cbd487504908d",
+    "reference": "0d8031e75a4f85461d29e9e9.txt",
+    "flow": "sc_autos_pontos"
+  },
+  {
+    "index": 5,
+    "name": "Scripts/Pontos/01 - br_ autos de infracao- filtros - pontos.py",
+    "sha256": "052604dc1b76f16be24dbf5af88a3ed914649530603583136cf878e49dc4cf20",
+    "reference": "052604dc1b76f16be24dbf5a.txt",
+    "flow": "br_autos_consolidar_pontos",
+    "received": "2026-12-08"
+  }
+]

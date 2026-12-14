@@ -76,12 +76,12 @@ def setup(catalog, key):
     return catalog.get(inputs["base"]), body
 
 
-KEYS = [key for key, spec in CURRENT_RECIPES.items() if spec.get("engine")]
+KEYS = [key for key, spec in CURRENT_RECIPES.items() if spec.get("engine") and not spec.get("stage_kind") and FLUXOS[spec["engine_flow"]]["tema"] != "autos"]
 
 
 def test_every_received_state_and_federal_flow_is_bound():
-    assert len(KEYS) == 51
-    assert {CURRENT_RECIPES[k]["engine_flow"] for k in KEYS} == set(FLUXOS)
+    assert len(KEYS) == 52
+    assert {CURRENT_RECIPES[k]["engine_flow"] for k in KEYS} == {k for k,v in FLUXOS.items() if v["tema"] != "autos"}
     for key in KEYS:
         spec = CURRENT_RECIPES[key]
         assert set(spec["role_map"]) == set(nomes_entradas(FLUXOS[spec["engine_flow"]]))

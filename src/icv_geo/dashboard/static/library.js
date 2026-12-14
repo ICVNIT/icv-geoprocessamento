@@ -6,8 +6,8 @@ async function loadScriptLibrary(){
 }
 function renderScriptLibrary(){
  const uf=$('#scripts-uf').value,theme=$('#scripts-theme').value,status=$('#scripts-status').value;
- const engines=currentEngines.filter(e=>e.engine&&(!uf||e.uf===uf)&&(!theme||(theme==='ASVs'?e.engine_flow.includes('asvs'):theme==='Embargos'?e.engine_flow.includes('embargos'):false)));
- $('#current-engines').innerHTML=`<details class="detail-section" open><summary>Biblioteca Python 0.2.6 · ${engines.length} fluxos ativos neste recorte</summary><p>Disponíveis em Bases e cargas → Processamento padrão da base. Regras recebidas do ICV; homologação por fonte pendente. As três consolidações nacionais continuam disponíveis na biblioteca por linha de comando, ainda sem botão no painel.</p>${engines.map(e=>`<p><b>${esc(e.label)}</b><br><small>${esc(e.script)}</small></p>`).join('')}</details>`;
+ const engines=currentEngines.filter(e=>e.engine&&(!uf||e.uf===uf)&&(!theme||(theme==='ASVs'?e.engine_flow.includes('asvs'):theme==='Embargos'?e.engine_flow.includes('embargos'):theme==='Autos de infração'?e.engine_flow.includes('autos'):false)));
+ $('#current-engines').innerHTML=`<details class="detail-section" open><summary>Biblioteca Python 0.3.1 · ${engines.length} fluxos catalogados neste recorte</summary><p>Disponíveis em Bases e cargas → Processamento padrão da base. Regras recebidas do ICV; homologação por fonte pendente. As quatro consolidações e quatro integrações históricas de ASVs/embargos estão disponíveis nos fluxos BRA. Use resultados preparados, não bases brutas.</p>${engines.map(e=>`<p><b>${esc(e.label)}</b>${e.blocked?`<p class="warning">${esc(e.blocked)}</p>`:""}<br><small>${esc(e.script)}</small></p>`).join('')}</details>`;
  const rows=scriptEntries.filter(r=>(!uf||r.uf===uf)&&(!theme||r.theme===theme)&&(!status||r.status===status));
  $('#scripts-summary').textContent=`${rows.length} de ${scriptEntries.length} scripts recebidos · nenhum fluxo homologado nesta biblioteca.`;
  const groups=[...new Set(rows.map(r=>r.uf))];

@@ -1,0 +1,15 @@
+{
+  "version": "0.3.1",
+  "received": "2026-12-11",
+  "zip_sha256": "1a6f22008eba6381cd6763d6b9c5060bb5dd26dd0603f2c70807b8f43e7de856",
+  "files": {
+    "comum.py": "262a8197d55dbd6377206bb2f4f2902efeba024d66df8580c12e760d24033bba",
+    "consolidacao.py": "e4230c892a15a2f523c90b8b675935b319336dde79feedcb74a020dc13ce1626",
+    "datas.py": "0c3333955700414cb113ab848f81ef230ff8300a9b0c81c1dbe65fd595f2f494",
+    "fluxos.py": "903dadaad08883ff1b25333df9f6e239506f385e37d5aa04618f75de7fda344a",
+    "integracao.py": "d7893cbcc48081a044a7da35a41e46e5f24140229b71054212fb9e0970fe21c0",
+    "relatorio.py": "a385be1505c8708a2b73eb62328a7a0adfd318f5af4dca38732abfea210f764c",
+    "tabelas.py": "947e3e55ad827d687a770f9a3da19b2107c58f4bcd60500eb0b19242caf3efcc",
+    "__init__.py": "d82a5c22f1d8b6be5371096e0161163f801f651628d83c35196fa4a068aa2094"
+  }
+}

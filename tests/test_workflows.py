@@ -413,7 +413,9 @@ def test_bra_import_and_library_ui(tmp_path):
     assert 'value="BRA">BRA — Federal' in page
     assert 'lm_bioma_250 — IBGE 2019' in page
     specs = client.get('/api/workflows').json['workflows']
-    assert len([w for w in specs if w['uf'] == 'BRA']) == 5
+    assert len([w for w in specs if w['uf'] == 'BRA']) == 18
+    assert not next(w for w in specs if w['id']=='v026_br_autos_merge_poligonos')['blocked']
+    assert not next(w for w in specs if w['id']=='v026_br_ibama_autos_pontos')['blocked']
 
 
 def test_polygon_extraction_records_original_row_and_component_types():

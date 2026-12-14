@@ -1,0 +1,9 @@
+[
+  {
+    "name": "Scripts/Pontos/01 - br_ autos de infracao- filtros - pontos.py",
+    "sha256": "052604dc1b76f16be24dbf5af88a3ed914649530603583136cf878e49dc4cf20",
+    "reference": "052604dc1b76f16be24dbf5a.txt",
+    "flow": "br_autos_consolidar_pontos",
+    "received": "2026-12-08"
+  }
+]

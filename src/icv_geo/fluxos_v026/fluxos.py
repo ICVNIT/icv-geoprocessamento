@@ -32,6 +32,7 @@ import pandas as pd
 import shapely
 
 from . import comum
+from .autos import build_flows, CAMPOS_AUTOS, filtro as filtro_autos
 from .datas import converter, texto
 from .kml_pi import extrair_kml_pi
 
@@ -42,7 +43,11 @@ CAMPOS_EMBARGOS = ["detentor", "cpf_cnpj_d", "source", "uf", "source_cod", "src_
 CAMPOS_ASVS = ["detentor", "cpf_cnpj_d", "source", "uf", "source_cod", "src_cd_pro", "descriptio",
                "author_dat", "expira_dat", "dat_d_base", "transparen", "asv_area", "jurisdicti"]
 CAMPOS_PESSOAIS = ["detentor", "cpf_cnpj_d"]
+INCLUIR_SOURCE_ACTION = False
 TAMANHO_TEXTO = 250    # tamanho dos campos de texto longos no ModelBuilder (detentor, descriptio)
+TAMANHOS = {"detentor": 250, "cpf_cnpj_d": 150, "source": 50, "uf": 50, "source_cod": 150, "src_cd_pro": 100,
+            "descriptio": 250, "embargo_dt": 100, "charged_at": 100, "author_dat": 100, "expira_dat": 100,
+            "dat_d_base": 50, "transparen": 50, "buff_raio": 50, "jurisdicti": 50}
 RAIO_PONTOS = 60       # buffer das bases de pontos, em metros ("60 Meters" nos scripts)
 
 REGRAS_FEDERAIS = json.loads((Path(__file__).with_name("regras_federais.json")).read_text(encoding="utf-8"))
@@ -59,18 +64,20 @@ class Alt(tuple):
 
 def ramo(entrada, processo, descricao=(), detentor=None, cpf=None, datas=None, prefixo="",
          separador="", apagar=None, kml=None, source=None, cod=None, sep_desc=" - ", id_objectid=False,
-         pontos=False, uf=None, transparencia="Ativa"):
+         pontos=False, uf=None, transparencia="Ativa", acao=None, opcional=False):
     """Uma base de entrada dentro de um fluxo (ex.: SEMA e SIGA em Mato Grosso).
 
     processo / cod / descricao / detentor / cpf: nome do campo, Alt(...) ou função(gdf).
     cod: o que vem depois do número do registro no source_cod (padrão: o processo).
     id_objectid: o script usa OBJECTID (começa em 1) em vez de FID (começa em 0).
     datas: {campo_destino: (campo_origem ou [campos], regra de datas.py)}.
+    acao: órgão de origem gravado no source_action, quando é diferente da sigla do source.
+    opcional: a base só é processada se o seu caminho estiver no config.
     """
     return dict(entrada=entrada, processo=processo, descricao=list(descricao), detentor=detentor, cpf=cpf,
                 datas=datas or {}, prefixo=prefixo, separador=separador, apagar=apagar, kml=kml, source=source,
                 cod=cod, sep_desc=sep_desc, id_objectid=id_objectid, pontos=pontos, uf=uf,
-                transparencia=transparencia)
+                transparencia=transparencia, acao=acao, opcional=opcional)
 
 
 # ---------------------------------------------------------------- funções de campos especiais
@@ -286,15 +293,27 @@ FLUXOS = {
                     datas={"embargo_dt": (Alt("DATA_DO_EM", "DATA DO EM"), "flex_1980")})]),
     "am_embargos": dict(
         script="Embargos/Poligonos/05 - Amazonas.py", tema="embargos", uf="AM", limite="AM", saida="am_embargos",
-        ramos=[ramo("base", source="IPAAM/AM", processo="n_termo", descricao=["des_termo"], detentor="nom_pessoa",
-                    cpf="cpf_cnpj_s", prefixo="am-emb-", datas={"embargo_dt": ("data_termo", "flex_1980")})]),
+        # Além da camada do próprio IPAAM, o ICV processa as camadas "Áreas Embargadas (IBAMA)" e
+        # "Áreas Embargadas (ICMBio)" publicadas pelo IPAAM, tratadas como estaduais (aba
+        # "Padronização dados - Polígonos" da planilha de controle e reunião de 08/12/2026).
+        ramos=[
+            ramo("base", source="IPAAM/AM", processo="n_termo", descricao=["des_termo"], detentor="nom_pessoa",
+                 cpf="cpf_cnpj_s", prefixo="am-emb-", datas={"embargo_dt": ("data_termo", "flex_1980")}),
+            ramo("ibama", source="IPAAM/AM", processo="num_proces", descricao=["des_tad"], detentor="nome_embar",
+                 cpf="cpf_cnpj_e", prefixo="am-emb-", opcional=True, acao="IBAMA",
+                 # na camada do IPAAM a data vem como DD/MM/AAAA HH:MM:SS (no IBAMA, AAAA-MM-DD)
+                 datas={"embargo_dt": ("dat_embarg", "flex_1980")}),
+            ramo("icmbio", source="IPAAM/AM", processo=lambda g: pd.Series(" ", index=g.index), cod=lambda g: "",
+                 descricao=["desc_infra"], detentor="autuado", prefixo="am-emb-", opcional=True,
+                 acao="ICMBio")]),
     "ce_embargos": dict(
         script="Embargos/Poligonos/06 - Ceará (poligonos) a.py + b.py", tema="embargos", uf="CE", limite="CE",
         saida="ce_embargos", ramos=[
             ramo("a", source="SEMACE/CE", processo="termo", prefixo="ce-emb-", id_objectid=True,
                  datas={"embargo_dt": ("termo", "ce_termo"), "charged_at": ("auto", "ce_termo")}),
+            # base b: termos de embargo do IBAMA (2021) republicados pela SEMACE
             ramo("b", source="SEMACE/CE", processo="numprocess", descricao=["infracao"], prefixo="ce-emb-",
-                 id_objectid=True)]),
+                 id_objectid=True, acao="IBAMA")]),
     "df_embargos": dict(
         script="Embargos/Poligonos/07 - Distrito Federal.py", tema="embargos", uf="DF", limite="DF",
         saida="df_embargos", ramos=[ramo(
@@ -355,12 +374,19 @@ FLUXOS = {
                  datas={"embargo_dt": ("data_auto", "flex_1980"), "charged_at": ("data_auto", "flex_1980")}),
             # O script original grava source = "FEMARH/RR" também para a base do IBAMA (mantido).
             ramo("ibama", source="FEMARH/RR", processo=rr_ibama_processo, descricao=["des_tad"],
-                 detentor="nome_embar", cpf="cpf_cnpj_e", prefixo="rr-emb-", separador="-",
+                 detentor="nome_embar", cpf="cpf_cnpj_e", prefixo="rr-emb-", separador="-", acao="IBAMA",
                  datas={"embargo_dt": ("dat_embarg", "federal_embargo")})]),
     "sp_embargos": dict(
         script="Embargos/Poligonos/18 - São Paulo.py", tema="embargos", uf="SP", limite="SP", saida="sp_embargos",
         ramos=[ramo("base", source="SEMIL/SP", processo="NumeroBole", descricao=["NomGrupoIn"], prefixo="sp-emb-",
                     separador="-", datas={"embargo_dt": ("DataInfrac", "flex_1980")})]),
+    # Segundo script de embargos de SP (recebido em dez/2026): intervenções do Painel Verde (CETESB/CFA),
+    # uma camada por ano. Sai em arquivo próprio (sufixo _painel_verde) e entra na consolidação nacional.
+    "sp_embargos_painel_verde": dict(
+        script="Embargos/Poligonos/18 - São Paulo - Painel Verde.py", tema="embargos", uf="SP", limite="SP",
+        saida="sp_embargos", sufixo="_painel_verde",
+        ramos=[ramo("base", source="SEMIL/SP", processo="Num_Refere", descricao=["TipoInterv"], prefixo="sp-emb-",
+                    separador="-", datas={"embargo_dt": (["Ano_Refere", "Data_Refer"], "sp_painel_verde")})]),
 
     # ============================ embargos – pontos (buffer de 60 m) ============================
     "am_embargos_ponto_a": dict(
@@ -370,6 +396,9 @@ FLUXOS = {
             prefixo="am-emb-", id_objectid=True, pontos=True, datas={"embargo_dt": ("Nº_DO_TER", "am_termo")})]),
     "am_embargos_ponto_b": dict(
         script="Embargos/Pontos/05 - Amazonas (transp ativa - pontos) b.py", tema="embargos", uf="AM", limite="AM",
+        # No ICV, lê am_embargos_shp_export_rev: a planilha am_embargos_emerg_shp_export.csv (alertas,
+        # 92.165 linhas) convertida em pontos pelas colunas lat_centro e long_centr. Aqui a planilha é
+        # lida direto. (O am_embargos_emerg_shp_rev, padrão no script, é a base do script c.)
         saida="am_embargos", sufixo="_b", ramos=[ramo(
             "base", source="IPAAM/AM", processo="codigo_emb", descricao=["tipo"], prefixo="am-emb-", pontos=True,
             datas={"embargo_dt": ("dat_antes", "flex_1900"), "charged_at": ("dat_depois", "flex_1900")})]),
@@ -380,6 +409,8 @@ FLUXOS = {
             cpf="cpf_cnpj_p", prefixo="am-emb-", pontos=True, datas={"embargo_dt": ("data_lavra", "flex_1900")})]),
     "am_embargos_ponto_passiva": dict(
         script="Embargos/Pontos/05 - Amazonas (transp passiva - pontos).py", tema="embargos", uf="AM",
+        fora_da_rotina="base passiva (TEI_GEFA_DESMATAMENTO_2024) que já está no histórico; segundo o ICV, não "
+                       "entra no processamento mensal",
         limite="AM", saida="am_embargos", sufixo="_passiva", ramos=[ramo(
             "base", source="IPAAM/AM", processo="CÓDIGO_DO", descricao=["JUSTIFICAT"], prefixo="am-emb-",
             pontos=True, transparencia="Passiva", datas={"embargo_dt": ("DATA_DA_LA", "flex_1900")})]),
@@ -432,9 +463,8 @@ FLUXOS = {
 }
 
 
-# --------------------------------------------------------------------------------------
-# Padronização dos campos (AddField + CalculateField + DeleteField)
-# --------------------------------------------------------------------------------------
+FLUXOS.update(build_flows(ramo, Alt))
+
 
 def _valores(gdf, spec):
     """Valores de um campo de origem como texto (nome, Alt(...) ou função)."""
@@ -479,6 +509,7 @@ def padronizar(gdf, nome_fluxo, fluxo, r, data_base, relatorio):
     """Monta a tabela no esquema padrão do ICV a partir dos campos da base de origem."""
     federal = fluxo["uf"] == "BR"
     embargo = fluxo["tema"] == "embargos"
+    autos = fluxo["tema"] == "autos"
 
     out = gpd.GeoDataFrame(geometry=gdf.geometry.copy(), crs=gdf.crs)
     out["detentor"] = _opcional(gdf, r["detentor"], "detentor", r["entrada"]).str.slice(0, TAMANHO_TEXTO)
@@ -486,17 +517,18 @@ def padronizar(gdf, nome_fluxo, fluxo, r, data_base, relatorio):
     out["source"] = r["source"]
     out["uf"] = _valores(gdf, "uf") if federal else (r["uf"] or fluxo["uf"])
 
+    out["source_action"] = r.get("acao") or r["source"].split("/")[0].strip()
     processo = _valores(gdf, r["processo"])
     out["src_cd_pro"] = processo
 
     # source_cod = [uf] + prefixo + nº do registro na base original + [separador] + processo
     numero = gdf["_linha"] + (1 if r["id_objectid"] else 0)
     numero = numero.map(lambda n: str(int(n)))
-    inicio = out["uf"].str.lower() if federal else ""
+    inicio = out["uf"].str.lower() if federal and not autos else ""
     final = processo if r["cod"] is None else _valores(gdf, r["cod"])
     out["source_cod"] = inicio + r["prefixo"] + numero + r["separador"] + final
 
-    partes = [_opcional(gdf, d, "descriptio", r["entrada"]) for d in r["descricao"]]
+    partes = [(_valores(gdf, d) if autos else _opcional(gdf, d, "descriptio", r["entrada"])) for d in r["descricao"]]
     if partes:
         desc = partes[0]
         for p in partes[1:]:
@@ -506,7 +538,7 @@ def padronizar(gdf, nome_fluxo, fluxo, r, data_base, relatorio):
         out["descriptio"] = " "
 
     # Datas
-    campos_data = ["embargo_dt", "charged_at"] if embargo else ["author_dat", "expira_dat"]
+    campos_data = ["infrac_dat"] if autos else (["embargo_dt", "charged_at"] if embargo else ["author_dat", "expira_dat"])
     for destino in campos_data:
         out[destino] = None
     limite_futuro = date.fromisoformat(data_base)
@@ -527,12 +559,24 @@ def padronizar(gdf, nome_fluxo, fluxo, r, data_base, relatorio):
     out["transparen"] = r["transparencia"]
     if r["pontos"]:
         out["buff_raio"] = f"{RAIO_PONTOS} m"
-    out["embarg_are" if embargo else "asv_area"] = comum.area_ha(out)
+    out["aif_area" if autos else "embarg_are" if embargo else "asv_area"] = comum.area_ha(out)
     out["jurisdicti"] = "Federal" if federal else "Estadual"
 
-    colunas = list(CAMPOS_EMBARGOS if embargo else CAMPOS_ASVS)
+    colunas = list(CAMPOS_AUTOS if autos else CAMPOS_EMBARGOS if embargo else CAMPOS_ASVS)
     if r["pontos"]:
         colunas.insert(colunas.index("transparen") + 1, "buff_raio")
+    if INCLUIR_SOURCE_ACTION:
+        colunas.insert(colunas.index("src_cd_pro") + 1, "source_action")
+    cortados = {}
+    for col, tam in TAMANHOS.items():
+        if col in out.columns:
+            longos = out[col].map(lambda v: isinstance(v, str) and len(v) > tam)
+            if longos.any():
+                cortados[col] = int(longos.sum())
+                out.loc[longos, col] = out.loc[longos, col].str.slice(0, tam)
+    if cortados:
+        relatorio.append(dict(etapa=f"{r['entrada']}: textos cortados no tamanho da planilha de controle",
+                              **cortados))
     result = out[colunas + ["geometry"]]
     if comum.DESKTOP.get() is not None:
         result = comum.DESKTOP.get().annotate(result, gdf, r, data_base)
@@ -619,11 +663,15 @@ def separar_federal(out, relatorio):
 # Execução
 # --------------------------------------------------------------------------------------
 
-def _preparar_entrada(cfg, papel, relatorio, kml=None, pontos=False):
+def _preparar_entrada(cfg, papel, relatorio, kml=None, pontos=False, limite=None):
     caminho = cfg.get(papel)
     if not caminho:
         raise ValueError(f"Configure o caminho de '{papel}' no arquivo de configuração.")
-    gdf = comum.ler_camadas(caminho, cfg.get(f"{papel}_codificacao"), cfg.get(f"{papel}_camada"))
+    # Planilhas (Excel/CSV): colunas de coordenadas podem ser indicadas no config com
+    # <entrada>_lat / <entrada>_lon, <entrada>_coordenadas ou a aba com <entrada>_aba.
+    opcoes_tabela = {k: cfg.get(f"{papel}_{k}") for k in ("lat", "lon", "coordenadas", "aba")}
+    gdf = comum.ler_camadas(caminho, cfg.get(f"{papel}_codificacao"), cfg.get(f"{papel}_camada"),
+                            opcoes_tabela, limite)
     gdf["_linha"] = np.arange(len(gdf))  # posição original (usada no source_cod)
     relatorio.append(dict(etapa=f"{papel}: leitura", registros=len(gdf)))
     if kml:
@@ -647,31 +695,65 @@ def nomes_entradas(fluxo):
 def executar_fluxo(nome, cfg, pasta_saida, versao_mapbiomas=True):
     """Executa um fluxo e grava os shapefiles. Devolve o relatório de etapas."""
     fluxo = FLUXOS[nome]
+    if fluxo.get("blocked"):
+        raise ValueError(fluxo["blocked"])
     relatorio = []
+    for note in fluxo.get("notes", []):
+        log.warning(note)
     comum.iniciar_resumo()
     log.info("Fluxo %s (%s)", nome, fluxo["script"])
     limite = comum.ler_limite(fluxo["limite"])
     pontos = any(r["pontos"] for r in fluxo["ramos"])
 
     partes = []
+    offset = 0
     for r in fluxo["ramos"]:
         papel = r["entrada"]
+        if r.get("opcional") and not cfg.get(papel):
+            continue
         data_base = str(cfg.get(f"data_base_{papel}") or cfg.get("data_base") or "")
         if not data_base:
             raise ValueError(f"{nome}: informe data_base (AAAA-MM-DD) no arquivo de configuração.")
         date.fromisoformat(data_base)
 
-        gdf = _preparar_entrada(cfg, papel, relatorio, kml=r["kml"], pontos=r["pontos"])
+        gdf = _preparar_entrada(cfg, papel, relatorio, kml=r["kml"], pontos=r["pontos"], limite=limite)
+        if fluxo.get("autos_prepared") == "merge":
+            uf = "GO" if papel == "base" else papel.upper()
+            if gdf.empty or "uf" not in gdf or not gdf["uf"].fillna("").astype(str).str.strip().str.upper().eq(uf).all():
+                raise ValueError(f"{uf}: informe polígonos de autos preparados com campo uf igual a {uf} em todos os registros.")
+            if "buff_raio" in gdf and gdf["buff_raio"].fillna("").astype(str).str.strip().ne("").any():
+                raise ValueError(f"{uf}: buffers de pontos não substituem polígonos de autos.")
         if fluxo.get("filtro_entrada") == "es_embargos":
             gdf = filtro_es(gdf, relatorio)
         if r["apagar"]:
             # Desembargos de pontos também recebem o buffer de 60 m antes do Erase (GO e MT)
-            desemb = _preparar_entrada(cfg, r["apagar"], relatorio, pontos=r["pontos"])
+            desemb = _preparar_entrada(cfg, r["apagar"], relatorio, pontos=r["pontos"], limite=limite)
             gdf = comum.subtrair(gdf, desemb, relatorio, papel)
         gdf = comum.dentro_do_limite(gdf, limite, relatorio, papel)
-        partes.append(padronizar(gdf, nome, fluxo, r, data_base, relatorio))
+        if fluxo.get('autos_prepared'):
+            if fluxo["autos_prepared"] == "merge" and gdf.empty:
+                raise ValueError(f"{uf}: nenhum polígono utilizável no limite nacional.")
+            required = CAMPOS_AUTOS
+            missing = [c for c in required if c not in gdf.columns]
+            if missing:
+                raise ValueError('Consolidação/filtro exige autos já preparados: '+', '.join(missing))
+            expected_source = {'icmbio':'ICMBio/BR','ibama':'IBAMA/BR'}.get(papel)
+            if fluxo['autos_prepared']=='erase' and expected_source and not gdf['source'].eq(expected_source).all():
+                raise ValueError(f'{papel}: esperado source {expected_source} na base preparada.')
+            gdf['aif_area'] = comum.area_ha(gdf)
+            partes.append(gdf)
+        else:
+            if fluxo['tema']=='autos' and len(fluxo['ramos'])>1:
+                gdf['_linha'] += offset
+                offset = int(gdf['_linha'].max())+1 if len(gdf) else offset
+            partes.append(padronizar(gdf, nome, fluxo, r, data_base, relatorio))
 
     comum.gravar_descartes(Path(pasta_saida) / "logs", nome)
+    if fluxo.get('autos_prepared') == 'erase':
+        federais = comum.juntar(partes[1:])
+        partes = [comum.subtrair(partes[0], federais, relatorio, 'autos estaduais versus federais', motivo='auto estadual totalmente coberto por autos federais'), federais]
+        for part in partes:
+            part['aif_area'] = comum.area_ha(part)
     out = comum.juntar(partes)  # Merge (MT: SEMA + SIGA; PI: SIGA + antes do SIGA; PA: 3 bases LDI)
     if out is None:
         log.warning("  %s: nenhum registro após o processamento.", nome)
@@ -686,7 +768,7 @@ def executar_fluxo(nome, cfg, pasta_saida, versao_mapbiomas=True):
         principal, extra = separar_federal(out, relatorio)
         saidas = {base_nome + "_filtrada": principal, base_nome + "_nao_aproveitadas": extra}
     elif filtro:
-        manter = filtro_manter(out, filtro)
+        manter = filtro_autos(out, filtro.removeprefix('autos_')) if filtro.startswith('autos_') else filtro_manter(out, filtro)
         relatorio.append(dict(etapa=f"filtro {filtro}", filtrada=int(manter.sum()),
                               nao_utilizadas=int((~manter).sum())))
         saidas = {base_nome + "_filtrada": out[manter].copy(), base_nome + "_nao_utilizadas": out[~manter].copy()}

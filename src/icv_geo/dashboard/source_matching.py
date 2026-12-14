@@ -24,6 +24,11 @@ def compatible(record, workflow):
             for item in value:
                 require(item)
     require(branch['processo'])
+    if workflow == 'v026_am_embargos_ponto_b' and 'codigo_embargo' in fields:
+        groups = [['codigo_emb', 'codigo_embargo']]
+    if FLUXOS[spec['engine_flow']]['tema']=='autos':
+        require(branch['cod'])
+        require(branch['descricao'])
     for source, _ in branch['datas'].values():
         require(source)
     if branch['kml'] and fields & {'popupinfo','description'}:

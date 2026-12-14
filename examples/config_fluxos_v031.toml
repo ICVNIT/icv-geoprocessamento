@@ -1,0 +1,128 @@
+# Trecho para o config.toml: bases e scripts recebidos do ICV em 12/2026.
+# Substitua as seções de mesmo nome. Se o caminho não existir, o programa procura o arquivo pelo
+# nome dentro de pasta_bases, inclusive dentro dos .zip (o pacote pode ficar sem descompactar).
+# data_base: dia em que a base foi baixada, como na planilha de controle de setembro
+# (AC, AM, CE, DF: 2026-09-01; RR e SP: 2026-09-02).
+
+[ac_asvs]
+data_base = "2026-09-01"
+base = [
+  'bases\AC\Autorização de Supressão de vegetação _04_05_2026.shp',
+  'bases\AC\USO ALTERNATIVO DO SOLO.shp',
+]
+
+[ce_embargos]
+data_base = "2026-09-01"
+a = 'bases\CE\0200_ce_termo_embargo_2012_2024_pol.zip'
+b = 'bases\CE\0200_ce_termo_embargo_ibama_2021_pol.zip'
+
+[ce_embargos_ponto]
+data_base = "2026-09-01"
+base = 'bases\CE\0200_ce_termo_embargo_2012_2024_pto.zip'
+
+[df_embargos]
+data_base = "2026-09-01"
+base = 'bases\DF\Área_Embargo_Desembargo.zip'
+
+[ro_embargos]
+data_base = "2026-09-01"   # RO não está na planilha de setembro; mesmo padrão das demais
+base = 'bases\RO\COPAM_Embargos_Estaduais_Publico.zip'
+desembargos = 'bases\RO\COPAM_Desembargos_Publico.zip'
+
+[rr_embargos]
+data_base = "2026-09-02"
+cipa = [
+  'bases\RR\embargos_autuacoes_CIPA_pol_2025.zip',
+  'bases\RR\embargos_autuacoes_CIPA_pol_2026.zip',
+]
+femarh = [
+  'bases\RR\embargos_autuacoes_FEMARH_pol_2023.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_pol_2024.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_pol_2025.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_pol_2026.zip',
+]
+ibama = 'bases\RR\embargos_IBAMA.zip'
+
+[rr_cipa_embargos_ponto]
+data_base = "2026-09-02"
+base = [
+  'bases\RR\embargos_autuacoes_CIPA_2024.zip',
+  'bases\RR\embargos_autuacoes_CIPA_2025.zip',
+  'bases\RR\embargos_autuacoes_CIPA_2026.zip',
+]
+
+[rr_femarh_embargos_ponto]
+data_base = "2026-09-02"
+base = [
+  'bases\RR\embargos_autuacoes_FEMARH_2018.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_2022.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_2023.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_2024.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_2025.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_2026.zip',
+]
+
+[sp_embargos]
+data_base = "2026-09-02"
+base = [
+  'bases\SP\VWM_INTERVENCAO_FLORA_CFB_POL_2024.zip',
+  'bases\SP\VWM_INTERVENCAO_FLORA_CFB_POL_2025.zip',
+  'bases\SP\VWM_INTERVENCAO_FLORA_CFB_POL_2026.zip',
+]
+
+# A nova versão do script 18 - São Paulo (09/12/2026) junta também as camadas CFB de 2018 a 2023.
+# Em setembro o ICV baixou só 2024 a 2026; os demais anos podem ser baixados e acrescentados à
+# lista acima (mesma estrutura), ex.: 'bases\SP\VWM_INTERVENCAO_FLORA_CFB_POL_2023.zip'.
+
+# Consolidação nacional de ASVs em polígonos (script 00 - BRASIL ASV - Polígonos): usa as saídas
+# dos fluxos na pasta de saída, como as demais consolidações.
+[br_asvs_poligono]
+
+# Embargos de SP do Painel Verde (intervenções CFA), script 18 - São Paulo - Painel Verde.
+# O script lista 2020 a 2026; a planilha de controle de setembro também usa 2019.
+[sp_embargos_painel_verde]
+data_base = "2026-09-02"
+base = [
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2019_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2020_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2021_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2022_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2023_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2024_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2025_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2026_POL.zip',
+]
+
+# Amazonas: as três camadas do IPAAM (enviadas em 10/12/2026).
+[am_embargos]
+data_base = "2026-09-01"
+base = 'bases\AM\AREAS_EMBARGADAS_IPAAM.shp'
+ibama = 'bases\AM\Áreas Embargadas (IBAMA).shp'
+icmbio = 'bases\AM\Áreas Embargadas (ICMBio).shp'
+
+[am_embargos_ponto_c]
+data_base = "2026-09-01"
+base = 'bases\AM\am_embargos_emerg_shp_rev.shp'
+
+# Script b: a planilha de alertas é lida direto (coordenadas em lat_centro e long_centr).
+[am_embargos_ponto_b]
+data_base = "2026-09-01"
+base = 'bases\AM\am_embargos_emerg_shp_export.csv'
+
+# am_embargos_ponto_passiva: fora da rotina mensal (pode apagar a seção).
+
+# Integração com o histórico. Tire o # das linhas quando tiver as bases com histórico do mês
+# anterior (os nomes abaixo são os padrões dos scripts do ICV; confira). Sem `atual`, entra a
+# consolidação do mês gravada na pasta de saída.
+#
+# [br_embargos_poligono_historico]
+# historico = 'historico\br_embargos_setembro2026_poligonos_transp_ativa_com_historico_EPSG_4674.shp'
+#
+# [br_embargos_ponto_historico]
+# historico = 'historico\antigo_historico_out_2026_pontos.shp'
+#
+# [br_asvs_ponto_historico]
+# historico = 'historico\NOME_DA_BASE_DE_ASVS_PONTOS_COM_HISTORICO.shp'
+#
+# [br_asvs_poligono_historico]
+# historico = 'historico\br_asvs_setembro2026_poligonos_transp_ativa_com_historico_EPSG_4674.shp'

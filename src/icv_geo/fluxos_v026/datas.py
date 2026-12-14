@@ -37,6 +37,18 @@ def converter(valor, modo):
     if not s:
         return ""
     try:
+        if modo.startswith('autos_'):
+            if modo == 'autos_ano_processo':
+                year = s.split('/')[1].split('-')[0]
+                return _iso(year, 1, 1) if re.fullmatch(r'\d{4}', year) else ''
+            if modo == 'autos_ano_final':
+                return _iso(s[-4:], 1, 1) if re.fullmatch(r'\d{4}', s[-4:]) else ''
+            if isinstance(valor, date):
+                return valor.strftime('%Y-%m-%d')
+            value = s.split(' ')[0]
+            if modo == 'autos_data' and re.fullmatch(r'\d{4}-\d{1,2}-\d{1,2}', value):
+                return date.fromisoformat(value).isoformat()
+            return datetime.strptime(value, '%d/%m/%Y').date().isoformat()
         # --- Bases federais (01 - IBAMA ASV, 01 - BR IBAMA/ICMBio embargo) ---
         if modo in ("federal_asv", "federal_embargo"):
             if isinstance(valor, date):
@@ -154,6 +166,8 @@ def converter(valor, modo):
             return datetime.strptime(s, "%d/%m/%Y").date().isoformat()
 
         # --- São Paulo (ASV): ano de referência + data de referência (montar_data) ---
+        if modo == "sp_painel_verde":
+            return _sp_painel_verde(*valor)
         if modo == "sp_asv":
             return _sp_asv(*valor)
 
@@ -279,3 +293,21 @@ def data_r(valor, embargo=False):
             except ValueError:
                 return None
     return None
+
+_MESES_EN = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
+
+
+def _sp_painel_verde(ano, data_ref):
+    """formatar_data() do script 18 - São Paulo - Painel Verde."""
+    ano = texto(ano).strip().split(".")[0]
+    ref = texto(data_ref)
+    if not ano or not ref.strip():
+        return ""
+    # O texto de referência vem truncado (ex.: "0115 -Feb 9 12:2" para 15/02/2019): o script lê como
+    # "dia" o último dígito do ano, e assim fica aqui, para bater com o ICV. Dia 0 (camada de 2020)
+    # vira 01, como na regra de datas do ICV e no script de ASV de SP.
+    tokens = ref.split("-")[1].strip().split()
+    mes = _MESES_EN.get(tokens[0][:3], 1)
+    return _iso(ano, mes, int(tokens[1]) or 1)
+
+

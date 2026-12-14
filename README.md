@@ -12,6 +12,12 @@ Para enviar resultados ao banco, tenha acesso a um PostgreSQL com PostGIS habili
 
 Preserve a pasta do acervo: ela guarda os arquivos e o histórico local da aplicação.
 
-## Biblioteca de fluxos 0.2.6
+## Biblioteca de fluxos 0.3.1
 
-Os 51 fluxos estaduais e federais estão disponíveis em **Bases e cargas → Processamento padrão da base**. A biblioteca também pode ser executada por `python -m icv_geo.fluxos_v026`; as três consolidações nacionais permanecem disponíveis somente por essa linha de comando. Homologação por fonte pendente.
+Os 52 fluxos de ASVs/embargos estão disponíveis em **Bases e cargas → Processamento padrão da base** (51 na rotina mensal; AM passiva fora dela). As quatro consolidações nacionais e quatro integrações históricas ficam nos fluxos **BRA**, usando resultados preparados. Aceita também Excel/CSV com coordenadas e vários arquivos da mesma fonte. Homologação por fonte pendente.
+
+A biblioteca pode ser executada por `python -m icv_geo.fluxos_v026`; o nome interno do módulo foi preservado por compatibilidade.
+
+Autos de infração: 20 fluxos/etapas disponíveis para testes e quatro bloqueados até confirmação do ICV. Consulte `docs/pendencias_autos_icv.md`.
+
+Novos envios ao PostgreSQL usam tabelas fixas por tema, com histórico por competência e consultas atuais por UF (por exemplo, `icv.mt_asvs_atual`). Informe o mês da carga. O nome sugerido é usado quando o campo fica vazio. Tabelas de versões anteriores são preservadas e não são migradas automaticamente.

@@ -363,5 +363,265 @@
     "uf": "GO",
     "filename": "vw_asv_ipe_sga_publico.shp",
     "workflow": "go_ipe"
+  },
+  {
+    "uf": "BRA",
+    "filename": "br_autos_infracao_março2026_poligonos_transp_ativa_ufs",
+    "workflow": "v026_br_autos_filtro_poligonos"
+  },
+  {
+    "uf": "PI",
+    "filename": "pi_autos_tratado",
+    "workflow": "v026_pi_autos_pontos"
+  },
+  {
+    "uf": "PR",
+    "filename": "PR_autos_CORRIGIDO_FINAL",
+    "workflow": "v026_pr_autos_poligonos"
+  },
+  {
+    "uf": "RS",
+    "filename": "Autos de Infração - mapa shapefile",
+    "workflow": "v026_rs_autos_pontos"
+  },
+  {
+    "uf": "GO",
+    "filename": "vw_autos_ina_sga_ponto_publico",
+    "workflow": "v026_go_autos_pontos"
+  },
+  {
+    "uf": "BRA",
+    "filename": "main.adm_auto_infracao_rev",
+    "workflow": "v026_br_ibama_autos_pontos"
+  },
+  {
+    "uf": "BRA",
+    "filename": "main.adm_auto_infracao",
+    "workflow": "v026_br_ibama_autos_pontos"
+  },
+  {
+    "uf": "MS",
+    "filename": "ms_autos_xlsx_csv_filter.shp",
+    "workflow": "v026_ms_autos_pontos"
+  },
+  {
+    "uf": "BRA",
+    "filename": "autos_infracao_icmbio",
+    "workflow": "v026_br_icmbio_autos_pontos"
+  },
+  {
+    "uf": "MT",
+    "filename": "AUTOS_DE_INFRACAO_SIGA_POLIGONO",
+    "workflow": "v026_mt_autos_poligonos"
+  },
+  {
+    "uf": "CE",
+    "filename": "auto_infracao_2012-2018",
+    "workflow": "v026_ce_autos_pontos_2"
+  },
+  {
+    "uf": "CE",
+    "filename": "0200_ce_auto_infracao_2012_2018_pto_rev",
+    "workflow": "v026_ce_autos_pontos_1"
+  },
+  {
+    "uf": "CE",
+    "filename": "0200_ce_auto_infracao_2012_2018_pto",
+    "workflow": "v026_ce_autos_pontos_1"
+  },
+  {
+    "uf": "TO",
+    "filename": "Autos_2022a2023_final_merge",
+    "workflow": "v026_to_autos_pontos"
+  },
+  {
+    "uf": "BRA",
+    "filename": "go_autos_de_infracao_20250929_poligonos",
+    "workflow": "v026_br_autos_merge_poligonos"
+  },
+  {
+    "uf": "PA",
+    "filename": "pa_autos_rev.shp",
+    "workflow": "v026_pa_autos_pontos"
+  },
+  {
+    "uf": "MT",
+    "filename": "AUTOS_DE_INFRACAO_SIGA_PONTO",
+    "workflow": "v026_mt_autos_pontos_siga"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_AIA_GEOVALID_SIGAM_2024_a_2026_merge",
+    "workflow": "v026_sp_autos_pontos"
+  },
+  {
+    "uf": "MT",
+    "filename": "MVW_TIT_AUTUACAO",
+    "workflow": "v026_mt_autos_pontos_fora_siga"
+  },
+  {
+    "uf": "AM",
+    "filename": "am_autos_2026_rev_csv.shp",
+    "workflow": "v026_am_autos_pontos"
+  },
+  {
+    "uf": "GO",
+    "filename": "vw_autos_ina_sga_poligono_publico_rev",
+    "workflow": "v026_go_autos_poligonos"
+  },
+  {
+    "uf": "GO",
+    "filename": "vw_autos_ina_sga_poligono_publico",
+    "workflow": "v026_go_autos_poligonos"
+  },
+  {
+    "uf": "RR",
+    "filename": "tabela_autos_infracao_exportada_Layer_rev.shp",
+    "workflow": "v026_rr_autos_pontos"
+  },
+  {
+    "uf": "AM",
+    "filename": "Autos de Infração - Sistema de Fiscalização do IPAAM",
+    "workflow": "v026_am_autos_poligonos"
+  },
+  {
+    "uf": "AP",
+    "filename": "ap_autos_xlsx_rev",
+    "workflow": "v026_ap_autos_pontos"
+  },
+  {
+    "uf": "AP",
+    "filename": "ap_autos_xlsx",
+    "workflow": "v026_ap_autos_pontos"
+  },
+  {
+    "uf": "BRA",
+    "filename": "br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento",
+    "workflow": "v026_br_autos_consolidar_pontos"
+  },
+  {
+    "uf": "SC",
+    "filename": "auto_infracacao_ambiental_atual",
+    "workflow": "v026_sc_autos_pontos"
+  },
+  {
+    "uf": "BRA",
+    "filename": "adm_auto_infracao_p.gpkg",
+    "workflow": "v026_br_ibama_autos_pontos"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2019_POL.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2019_POLPolygon.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2020_POL.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2020_POLPolygon.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2021_POL.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2021_POLPolygon.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2022_POL.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2022_POLPolygon.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2023_POL.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2023_POLPolygon.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2024_POL.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2024_POLPolygon.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2025_POL.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2025_POLPolygon.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2026_POL.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2026_POLPolygon.shp",
+    "workflow": "v026_sp_embargos_painel_verde"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2018Polygon.shp",
+    "workflow": "v026_sp_embargos"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2019Polygon.shp",
+    "workflow": "v026_sp_embargos"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2020Polygon.shp",
+    "workflow": "v026_sp_embargos"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2021Polygon.shp",
+    "workflow": "v026_sp_embargos"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2022Polygon.shp",
+    "workflow": "v026_sp_embargos"
+  },
+  {
+    "uf": "SP",
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2023Polygon.shp",
+    "workflow": "v026_sp_embargos"
+  },
+  {
+    "uf": "AM",
+    "filename": "am_embargos_emerg_shp_export.csv",
+    "workflow": "v026_am_embargos_ponto_b"
   }
 ]

@@ -98,7 +98,7 @@ def public_recipes(registry=None):
     for key, spec in (RECIPES if registry is None else registry).items():
         roles = []
         for b in spec["branches"]:
-            roles.append(dict(key=b["key"], label=b["label"], fields=b["fields"], dated=not spec.get("biomes", False)))
+            roles.append(dict(key=b["key"], label=b["label"], fields=b["fields"], dated=not spec.get("biomes", False) and not spec.get("stage_kind"), optional=b.get("optional",False), multiple=b.get("multiple",False)))
             if b["erase"]:
                 roles.append(dict(key=b["erase"], label=b["erase"].replace("_", " ").title(), fields=[], dated=False))
         if spec.get("biomes"):

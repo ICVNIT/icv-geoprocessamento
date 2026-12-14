@@ -9,6 +9,7 @@ hiddenimports = ['sqlalchemy.dialects.postgresql.psycopg']
 datas += collect_data_files('icv_geo.dashboard')
 datas += collect_data_files('icv_geo.fluxos_v026', include_py_files=True)
 hiddenimports += collect_submodules('icv_geo.fluxos_v026')
+hiddenimports += ['openpyxl', 'xlrd']
 tmp_ret = collect_all('pyogrio')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 tmp_ret = collect_all('pyproj')

@@ -7,8 +7,9 @@ Exemplos (no Anaconda Prompt, com o ambiente ativado):
     python executar.py --config config.toml --fluxo mt_embargos --fluxo mt_asvs
     python executar.py --config config.toml --todos
 
-O --todos roda primeiro os fluxos dos estados e federais e, por último, as consolidações
-nacionais (scripts 00), que usam as saídas gravadas pelos fluxos.
+O --todos roda primeiro os fluxos dos estados e federais, depois as consolidações nacionais
+(scripts 00), que usam as saídas gravadas pelos fluxos, e por último a integração com o histórico
+(scripts 01/02 - Integração), para as seções que estiverem no config.
 """
 
 import argparse
@@ -21,6 +22,8 @@ from pathlib import Path
 
 from . import comum, relatorio as relatorio_controle
 from .consolidacao import CONSOLIDACOES, executar_consolidacao
+from .integracao import INTEGRACOES, executar_integracao
+from . import fluxos as fluxos_mod
 from .fluxos import FLUXOS, executar_fluxo, nomes_entradas
 
 
@@ -61,9 +64,17 @@ def resolver_caminhos(config, base):
                 secao[chave] = r(secao[chave])
         elif nome in CONSOLIDACOES and "extras" in secao:
             secao["extras"] = r(secao["extras"])
+        elif nome in INTEGRACOES:
+            for chave in ("historico", "atual"):
+                if chave in secao:
+                    secao[chave] = r(secao[chave])
 
 
 def _info(nome, cfg):
+    if nome in INTEGRACOES:
+        i = INTEGRACOES[nome]
+        return dict(uf="BR", tema="embargos" if "embargos" in nome else "asvs", geometria=i["geo"],
+                    script=i["script"], fonte="integração com o histórico", data_base="")
     if nome in CONSOLIDACOES:
         c = CONSOLIDACOES[nome]
         return dict(uf="BR", tema=c["tema"], geometria=c["geo"], script=c["script"],
@@ -85,10 +96,15 @@ def main(argv=None):
 
     if a.listar:
         for nome, f in FLUXOS.items():
+            if f.get('blocked'):
+                print('PENDENTE ICV: '+f['blocked'])
             entradas = ", ".join(dict.fromkeys(nomes_entradas(f)))
-            print(f"{nome:27} {f['uf']:3} entradas: {entradas:42} {f['script']}")
+            fora = "  [fora da rotina mensal]" if f.get("fora_da_rotina") else ""
+            print(f"{nome:27} {f['uf']:3} entradas: {entradas:42} {f['script']}{fora}")
         for nome, c in CONSOLIDACOES.items():
             print(f"{nome:27} BR  consolidação nacional (usa as saídas dos fluxos)  {c['script']}")
+        for nome, i in INTEGRACOES.items():
+            print(f"{nome:31} BR  integração com o histórico (entradas: historico, atual)  {i['script']}")
         return 0
 
     with open(a.config, "rb") as arq:
@@ -100,16 +116,19 @@ def main(argv=None):
         sys.exit("Informe [geral] pasta_saida no arquivo de configuração.")
     versao_mapbiomas = geral.get("gerar_versao_mapbiomas", True)
     comum.GERAR_GEOPACKAGE = geral.get("gerar_geopackage", True)
+    fluxos_mod.INCLUIR_SOURCE_ACTION = geral.get("incluir_source_action", False)
     comum.PASTA_BASES = geral.get("pasta_bases")
     comum._INDICE = None
 
     if a.todos:
-        nomes = [n for n in FLUXOS if n in config] + [n for n in CONSOLIDACOES if n in config]
+        # fluxos marcados como fora da rotina mensal só rodam se pedidos por --fluxo
+        nomes = ([n for n in FLUXOS if n in config and not FLUXOS[n].get("fora_da_rotina")]
+                 + [n for n in CONSOLIDACOES if n in config] + [n for n in INTEGRACOES if n in config])
     elif a.fluxo:
         nomes = a.fluxo
     else:
         sys.exit("Use --fluxo NOME, --todos ou --listar.")
-    desconhecidos = [n for n in nomes if n not in FLUXOS and n not in CONSOLIDACOES]
+    desconhecidos = [n for n in nomes if n not in FLUXOS and n not in CONSOLIDACOES and n not in INTEGRACOES]
     if desconhecidos:
         sys.exit(f"Fluxos desconhecidos: {desconhecidos}. Use --listar.")
 
@@ -125,12 +144,13 @@ def main(argv=None):
         if nome not in config:
             log.error("%s: seção [%s] ausente no arquivo de configuração.", nome, nome)
             erros.append(nome)
-            item.update(status="erro", erro=f"Seção [{nome}] ausente no arquivo de configuração.")
-            item["resumo"] = {}
+            item.update(status='erro',erro=f'Seção [{nome}] ausente no arquivo de configuração.',resumo={})
             resultados.append(item)
             continue
         try:
-            if nome in CONSOLIDACOES:
+            if nome in INTEGRACOES:
+                relatorio = executar_integracao(nome, config[nome], pasta_saida, versao_mapbiomas)
+            elif nome in CONSOLIDACOES:
                 relatorio = executar_consolidacao(nome, config[nome], pasta_saida, versao_mapbiomas)
             else:
                 relatorio = executar_fluxo(nome, config[nome], pasta_saida, versao_mapbiomas)

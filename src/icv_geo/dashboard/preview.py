@@ -85,7 +85,7 @@ def build_preview(frames, output, boundary, spec, exclusions, repairs, crs):
         index = int(row["_icv_row"])
         info = dict(entrada=role, linha_original=index, motivo=reasons.get((role,index), ""),
                     reparada=(role,index) in repaired)
-        for name in ("source_cod", "src_cd_pro", "descriptio", "author_dat", "expira_dat", "embargo_dt", "charged_at", "asv_area", "embarg_are"):
+        for name in ("source_cod", "src_cd_pro", "descriptio", "author_dat", "expira_dat", "embargo_dt", "charged_at", "infrac_dat", "asv_area", "embarg_are", "aif_area"):
             if name in row:
                 info[name] = safe(row[name])
         return info
@@ -94,6 +94,8 @@ def build_preview(frames, output, boundary, spec, exclusions, repairs, crs):
     removed = []
     for branch in spec["branches"]:
         role = branch["key"]
+        if role not in frames:
+            continue
         f = frames[role].copy()
         f["_icv_role"] = role
         # Only technical source fields; no holder names or tax identifiers are sent.

@@ -40,6 +40,8 @@ def create_app(data_dir=None):
     token = secrets.token_urlsafe(32)
     mutation_lock = threading.Lock()
     jobs = Jobs()
+    from . import crossings
+    crossings.attach(app, catalog, jobs, mutation_lock)
 
     @app.before_request
     def protect():
@@ -128,8 +130,8 @@ def create_app(data_dir=None):
             if not f or not f.filename:
                 raise ValueError("Selecione um arquivo.")
             filename = Path(f.filename.replace("\\", "/")).name
-            if Path(filename).suffix.lower() not in {".zip", ".gpkg", ".geojson", ".kml"}:
-                raise ValueError("Use ZIP de shapefile, GeoPackage, GeoJSON ou KML.")
+            if Path(filename).suffix.lower() not in {".zip", ".gpkg", ".geojson", ".kml", ".xlsx", ".xls", ".csv"}:
+                raise ValueError("Use ZIP de shapefile, GeoPackage, GeoJSON, KML, Excel ou CSV com coordenadas.")
             month = check_month(request.form.get("month"))
             directory = catalog.root / "inputs" / uuid4().hex
             directory.mkdir(parents=True)

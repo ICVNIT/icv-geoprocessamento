@@ -1,0 +1,34 @@
+<section id="crossings-view" hidden>
+<div class="cx-tools">
+<label>Execução salva<select id="cx-history"><option>Nenhum cruzamento salvo</option></select></label>
+<button class="secondary" id="cx-import">Importar camada</button>
+<button class="primary" id="cx-new">＋ Novo cruzamento</button>
+</div>
+<div id="cx-config" class="cx-box" hidden>
+<div class="cx-title"><h2>Escolha as bases do acervo</h2><button id="cx-close" class="icon" aria-label="Fechar seleção">×</button></div>
+<div class="cx-pair"><label>Alertas de desmatamento · MapBiomas Alerta<select id="cx-alert"></select></label><label>Identificador único do alerta<select id="cx-field"></select></label></div>
+<div id="cx-actions"></div>
+<div class="cx-title"><button class="secondary" id="cx-add">＋ Adicionar camada</button><button class="primary" id="cx-run">Executar cruzamento</button></div>
+<small>Selecione camadas poligonais. Para ações em pontos, use resultados com buffer. Escolha uma versão por fonte e confira as competências. Os resultados ficam no acervo local.</small>
+</div>
+<div class="cx-tools cx-controls">
+<label id="cx-zone-label"><span>Estado</span><select id="cx-zone"></select></label>
+<label>Tipo de dado<select id="cx-type"><option value="15">Todas as ações</option><option value="1">Autorização</option><option value="2">Embargo</option><option value="4">Auto de infração</option><option value="8">Outras fiscalizações</option></select></label>
+<div class="cx-switch" aria-label="Agrupamento"><button data-kind="uf" aria-pressed="true">Estado</button><button data-kind="bioma" aria-pressed="false">Bioma</button></div>
+<div class="cx-switch" aria-label="Medida"><button data-unit="area" aria-pressed="true">Área</button><button data-unit="count" aria-pressed="false">Quantidade</button></div>
+</div>
+<div class="cx-grid">
+<article class="cx-box cx-map"><div class="cx-title"><h2 id="cx-map-title">Cobertura por estado</h2><button id="cx-reset" class="cx-link">Ver Brasil</button></div>
+<svg id="cx-svg" viewBox="0 0 462 464" aria-label="Mapa interativo do Brasil"></svg>
+<div id="cx-hint" role="status"></div><div class="cx-scale"><span>0%</span><i></i><span>100%</span><b></b> Sem dados</div></article>
+<div class="cx-right"><div class="cx-kpis" id="cx-kpis"></div>
+<article class="cx-box cx-graph"><h2 id="cx-chart-title">Percentual com sobreposição</h2><div id="cx-bars"></div><small>Autorização e fiscalização podem se sobrepor. O percentual considera a união das ações selecionadas.</small></article>
+</div></div>
+<details class="cx-box cx-method"><summary>Critérios de cálculo e bases utilizadas</summary><p>Interseção espacial com área positiva em Albers/SIRGAS 2000. Contato apenas na borda não conta. Não há filtro temporal de vigência. Uma sobreposição não comprova regularidade, e sua ausência não comprova ilegalidade.</p><p>Área soma os hectares de cada alerta, inclusive quando alertas distintos se sobrepõem. Quantidade conta cada alerta uma vez no recorte. Um alerta que atravessa um limite aparece em cada território atingido, com a área recortada. O total geral usa os alertas completos. Limites do IBGE de 2024 e biomas de 2019. O mapa é simplificado apenas para exibição.</p><div id="cx-inputs"></div></details>
+<article class="cx-box" id="cx-inspection" hidden><div class="cx-title"><h2>Conferência por alerta</h2><a class="secondary" id="cx-csv">↓ CSV do recorte</a></div>
+<div class="table-wrap"><table><thead><tr><th>Alerta</th><th>Área (ha)</th><th>Autorização (ha)</th><th>Fiscalização (ha)</th><th>Sem sobreposição (ha)</th><th>Cobertura</th></tr></thead><tbody id="cx-rows"></tbody></table></div>
+<div class="cx-title"><button class="secondary" id="cx-prev">Anterior</button><span id="cx-page"></span><button class="secondary" id="cx-next">Próxima</button></div>
+<hr><div class="cx-title"><h2>Validação da execução completa</h2><span class="tag" id="cx-status"></span></div>
+<label>Observação<textarea id="cx-note" maxlength="1000" placeholder="Registre divergências ou o que foi conferido."></textarea></label>
+<div class="cx-title"><small>O registro de conferência é local e não substitui a homologação pelo ICV.</small><button class="secondary" data-review="Revisar">Solicitar revisão</button><button class="primary" data-review="Conferido">Marcar como conferido</button></div></article>
+</section>

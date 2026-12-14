@@ -227,6 +227,13 @@ def smoke_test(destination):
             assert read_layer(Path(tmp) / 'acentos.gpkg').descricao.iloc[0] == "Autorização São João"
             summary = inspect_frame(read_layer(path))
             assert summary["area_ha"] > 0
+            import pandas as pd
+            import xlrd
+            assert xlrd.__version__
+            table_path=Path(tmp)/'coordenadas.xlsx'
+            pd.DataFrame({'latitude':[-15.0],'longitude':[-55.0],'nome':['ação']}).to_excel(table_path,index=False)
+            table_frame=read_layer(table_path)
+            assert table_frame.geometry.iloc[0].geom_type=='Point' and table_frame.nome.iloc[0]=='ação'
             client = create_app(Path(tmp) / "catalog").test_client()
             assert client.get("/").status_code == 200
             assert client.get("/static/app.js").status_code == 200
@@ -234,7 +241,8 @@ def smoke_test(destination):
             from .current_recipes import CURRENT_RECIPES as RECIPES
             workflows = client.get("/api/workflows").json["workflows"]
             assert {w["id"] for w in workflows} == set(RECIPES)
-            assert {w["id"] for w in workflows if w["uf"] == "BRA"} == {
+            assert len([w for w in workflows if w.get('stage_kind')])==8
+            assert {w["id"] for w in workflows if w["uf"] == "BRA"} >= {
                 "bra_asv", "bra_ibama_embargo", "bra_icmbio_embargo",
                 "bra_asv_filtered", "bra_asv_unused"}
             assert 'BRA — Federal' in client.get("/").get_data(as_text=True)
@@ -261,6 +269,16 @@ def smoke_test(destination):
             limit = register(catalog, catalog.root / "limite.gpkg", "limite", "MG", stage="reference")
             processed = execute(catalog, load, dict(workflow="mg_feam", inputs={"base": load["id"], "limite": limit["id"]}, dates={"base": "2026-09-01"}, acknowledge=True, repair=True, polygon_parts=True))
             assert processed["versions"][-1]["summary"]["records"] == 1
+            auto_source = frame.assign(NUMERO_AUT="AI-123", TIPO="SUPRESSAO DE VEGETACAO", DATA_DO_AU="2024-01-02")
+            auto_source.to_file(catalog.root / "auto.gpkg", index=False)
+            auto = register(catalog, catalog.root / "auto.gpkg", "Autos SIGA", "MT")
+            frame.to_file(catalog.root / "limite_mt.gpkg", index=False)
+            auto_limit = register(catalog, catalog.root / "limite_mt.gpkg", "limite", "MT", stage="reference")
+            processed_auto = execute(catalog, auto, dict(workflow="v026_mt_autos_poligonos", inputs={"base":auto["id"],"limite":auto_limit["id"]}, dates={"base":"2026-09-01"}, acknowledge=True, repair=True, polygon_parts=True))
+            auto_output = gpd.read_file(catalog.resolve(processed_auto["versions"][-1]["path"]))
+            assert "infrac_dat" in auto_output and "aif_area" in auto_output and len(auto_output)==1
+            from .publication_target import target
+            assert target(auto, processed_auto['versions'][-1])['view'] == 'mt_autos_infracao_atual'
             engine_from_url("postgresql+psycopg://user:dummy@localhost/test").dispose()
             from .connection import ConnectionSettings
             settings = ConnectionSettings(Path(tmp))

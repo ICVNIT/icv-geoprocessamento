@@ -145,40 +145,34 @@ def requested(catalog, primary, body, *, recipes=None):
         raise ValueError("Confirme a referência lm_bioma_250 — IBGE 2019.")
     roles = next(r["roles"] for r in public_recipes(registry) if r["id"] == key)
     selection = body.get("inputs", {})
-    if not isinstance(selection, dict) or selection.get("base") != primary["id"]:
+    if not isinstance(selection, dict) or (not spec.get('stage_kind') and primary['id'] not in
+            (selection.get('base') if isinstance(selection.get('base'), list) else [selection.get('base')])):
         raise ValueError("A carga aberta deve ser a entrada principal do fluxo.")
-    if len(set(selection.values())) != len(selection):
+    selected = [v for value in selection.values() for v in (value if isinstance(value,list) else [value]) if v]
+    if len(set(selected)) != len(selected):
         raise ValueError("Uma mesma carga não pode ocupar dois papéis no fluxo.")
     frames, records, dates = {}, {}, {}
     for role in roles:
         name = role["key"]
         report_progress(f"Lendo e verificando entrada: {role['label']}")
         if not selection.get(name):
+            if role.get('optional'):
+                continue
             raise ValueError(f"Selecione a entrada: {role['label']}.")
-        record = catalog.get(selection[name])
-        if record["uf"] != spec["uf"]:
-            raise ValueError(f"{role['label']}: estado incompatível.")
-        if name in {"limite", "biomas"} and record["stage"] != "reference":
-            raise ValueError("Importe o limite com finalidade Referência — limite estadual.")
-        if name not in {"limite", "biomas"} and record["stage"] == "reference":
-            raise ValueError("Uma referência de limite não pode ocupar o papel de base a processar.")
-        path = catalog.resolve(record["input"])
-        if fingerprint(path) != record["sha256"]:
-            raise ValueError(f"{role['label']}: arquivo alterado; importe novamente.")
-        frame = map_fields(read_layer(path, record["encoding"]), record["mapping"])
-        baseline = catalog.baseline(record["uf"] + ":" + record["source"])
-        diff = schema_diff(inspect_frame(frame)["schema"], baseline["schema"] if baseline else None)
-        if diff["removed"] or diff["changed"]:
-            raise ValueError(f"{role['label']}: esquema incompatível com a referência aprovada; revise campos/tipos.")
-        if name == "limite" and spec["uf"] != "BRA":
-            for col in frame.columns:
-                if col.casefold() == "sigla_uf" and set(frame[col].map(text)) != {spec["uf"]}:
-                    raise ValueError("O atributo SIGLA_UF do limite não corresponde ao estado do fluxo.")
-        if any(c.startswith("_icv_") for c in frame.columns):
-            raise ValueError("A entrada usa nomes reservados _icv_.")
-        frame["_icv_row"] = np.arange(len(frame))
-        if not len(frame):
-            raise ValueError(f"{role['label']}: entrada vazia.")
+        values = selection[name] if isinstance(selection[name],list) else [selection[name]]
+        if len(values)>1 and not role.get('multiple'):
+            raise ValueError(f"{role['label']}: selecione somente uma entrada.")
+        parts, members = [], []
+        for value in values:
+            record, frame = requested_member(catalog, value, role, spec)
+            members.append(dict(load_id=record['id'], version_id=record.get('selected_version'),
+                sha256=record['sha256'], filename=record['filename'], first_row=sum(len(p) for p in parts), rows=len(frame)))
+            if parts:
+                frame=frame.to_crs(parts[0].crs)
+            parts.append(frame)
+        frame=gpd.GeoDataFrame(pd.concat(parts,ignore_index=True),crs=parts[0].crs)
+        record=dict(record, members=members)
+        frame['_icv_row']=np.arange(len(frame))
         records[name], frames[name] = record, frame
         if role["dated"]:
             raw = body.get("dates", {}).get(name, "")
@@ -190,6 +184,44 @@ def requested(catalog, primary, body, *, recipes=None):
     if not crs.is_projected or any(abs(a.unit_conversion_factor - 1) > 1e-9 for a in crs.axis_info[:2]):
         raise ValueError("A projeção de processamento precisa usar metros. Não calcular hectares em graus.")
     return key, spec, records, frames, dates, crs
+
+
+def requested_member(catalog, value, role, spec):
+        name=role['key']
+        load_id, _, version_id = value.partition('@')
+        record = dict(catalog.get(load_id))
+        if version_id:
+            if not spec.get('stage_kind'):
+                raise ValueError('Resultados preparados só podem entrar nas etapas nacionais.')
+            version=next((v for v in record['versions'] if v['id']==version_id),None)
+            if not version:
+                raise ValueError('Versão de entrada não encontrada.')
+            record.update(input=version['path'], sha256=version['sha256'], mapping={}, encoding='UTF-8',
+                          selected_version=version_id, filename=Path(version['path']).name)
+        if record["uf"] != spec["uf"] and not (spec.get("prepared") and name not in {"limite", "biomas"}):
+            raise ValueError(f"{role['label']}: estado incompatível.")
+        if name in {"limite", "biomas"} and record["stage"] != "reference":
+            raise ValueError("Importe o limite com finalidade Referência — limite estadual.")
+        if name not in {"limite", "biomas"} and record["stage"] == "reference":
+            raise ValueError("Uma referência de limite não pode ocupar o papel de base a processar.")
+        path = catalog.resolve(record["input"])
+        if fingerprint(path) != record["sha256"]:
+            raise ValueError(f"{role['label']}: arquivo alterado; importe novamente.")
+        frame = map_fields(read_layer(path, record["encoding"], uf=record['uf']), record["mapping"])
+        baseline = catalog.baseline(record["uf"] + ":" + record["source"])
+        diff = schema_diff(inspect_frame(frame)["schema"], baseline["schema"] if baseline else None)
+        if not version_id and (diff["removed"] or diff["changed"]):
+            raise ValueError(f"{role['label']}: esquema incompatível com a referência aprovada; revise campos/tipos.")
+        if name == "limite" and spec["uf"] != "BRA":
+            for col in frame.columns:
+                if col.casefold() == "sigla_uf" and set(frame[col].map(text)) != {spec["uf"]}:
+                    raise ValueError("O atributo SIGLA_UF do limite não corresponde ao estado do fluxo.")
+        if any(c.startswith("_icv_") for c in frame.columns):
+            raise ValueError("A entrada usa nomes reservados _icv_.")
+        frame["_icv_row"] = np.arange(len(frame))
+        if not len(frame):
+            raise ValueError(f"{role['label']}: entrada vazia.")
+        return record,frame
 
 
 def normalize(frame, branch, key, base_date, audit):
@@ -272,7 +304,7 @@ def combined_before(summaries):
     return result
 
 
-def finalize_geometry(frame, options, audit, exclusions):
+def finalize_geometry(frame, options, audit, exclusions, *, recalculate_area=True):
     """Valida também a reprojeção final, mantendo linhagem e consentimentos."""
     projected = frame.to_crs(epsg=4674)
     parts = []
@@ -291,8 +323,8 @@ def finalize_geometry(frame, options, audit, exclusions):
                                     records=len(cleaned), removed=len(group)-len(cleaned)))
         parts.append(cleaned)
     result = gpd.GeoDataFrame(pd.concat(parts).sort_index(), crs=projected.crs) if parts else projected
-    for field in ("asv_area", "embarg_are"):
-        if field in result:
+    for field in ("asv_area", "embarg_are", "aif_area"):
+        if field in result and recalculate_area:
             result[field] = result.to_crs(AREA_CRS).area / 10000
     return result.reset_index(drop=True)
 
@@ -434,15 +466,15 @@ def execute(catalog, primary, body, *, dry_run=False):
 
 def finish(catalog, primary, body, dry_run, key, spec, records, frames, dates,
            crs, options, audit, exclusions, output, discarded, boundary):
-    output = finalize_geometry(output, options, audit, exclusions)
-    discarded = finalize_geometry(discarded, options, audit, exclusions)
+    output = finalize_geometry(output, options, audit, exclusions, recalculate_area=not spec.get('preserve_area'))
+    discarded = finalize_geometry(discarded, options, audit, exclusions, recalculate_area=not spec.get('preserve_area'))
     def public_frame(f):
         return f.drop(columns=["_icv_row", "_icv_role"])
     result_frame = public_frame(output)
     summary = inspect_frame(result_frame)
     if len(output) and (summary["invalid"] or summary["null_empty"] or summary["nonfinite"]):
         raise ValueError("A saída não passou na validação geométrica.")
-    before = combined_before([audit["inputs"][b["key"]]["summary"] for b in spec["branches"]])
+    before = combined_before([audit["inputs"][b["key"]]["summary"] for b in spec["branches"] if b["key"] in audit["inputs"]])
     details = dict(workflow=key, workflow_revision=spec["revision"], script=spec["script"],
                    reference_scripts_sha256=SCRIPT_HASHES,
                    homologated=False, analysis_crs=crs.to_string(), area_crs=AREA_CRS, output_crs="EPSG:4674",
@@ -450,6 +482,7 @@ def finish(catalog, primary, body, dry_run, key, spec, records, frames, dates,
                    future_dates_count=len(audit["future_dates"]), dates=dates, options=options,
                    audit=audit, before=before, summary=summary, exclusions_count=len(exclusions),
                    unused_count=len(discarded), repaired=audit["repaired"],
+                   stored_area_policy='preservada conforme biblioteca recebida' if spec.get('preserve_area') else 'recalculada em Albers/SIRGAS 2000',
                    changed_geometry_types=audit["changed_geometry_types"])
     if dry_run:
         if body.get("visual_preview") is True:
@@ -477,6 +510,12 @@ def finish(catalog, primary, body, dry_run, key, spec, records, frames, dates,
         artifacts = {"resultado.gpkg": "Saída do fluxo", "linhagem.csv": "Relação com registros de origem",
                      "exclusoes.csv": "Registros separados e motivos", "datas_inconsistentes.csv": "Datas futuras substituídas por NULL", "relatorio.json": "Relatório desta execução"}
         artifacts['reparos.csv'] = 'Motivos e comparação dos reparos'
+        if spec.get('theme') in {'ASVs','Embargos'}:
+            personal = [c for c in ('detentor','cpf_cnpj_d') if c in result_frame]
+            if personal:
+                result_frame.drop(columns=personal).to_file(directory / 'mapbiomas.gpkg',
+                    layer='resultado', driver='GPKG', index=False)
+                artifacts['mapbiomas.gpkg'] = 'Cópia MapBiomas sem os campos de detentor e CPF/CNPJ'
         if len(discarded):
             public_frame(discarded).to_file(directory / "nao_utilizadas.gpkg", layer="nao_utilizadas", driver="GPKG", index=False)
             artifacts["nao_utilizadas.gpkg"] = "Não utilizadas pelo filtro"
@@ -495,9 +534,8 @@ def finish(catalog, primary, body, dry_run, key, spec, records, frames, dates,
               'diferenca_ha','longitude','latitude']),
             ("datas_inconsistentes.csv", audit["future_dates"], ["role", "input_row", "field", "action_date", "collection_date", "treatment"]),
             ("exclusoes.csv", exclusions, ["role", "input_row", "reason"]),
-            ("linhagem.csv", [dict(role=row["_icv_role"], input_row=int(row["_icv_row"]), output_row=i,
-                                  load_id=records[row["_icv_role"]]["id"]) for i, row in output.iterrows()],
-             ["role", "load_id", "input_row", "output_row"]),
+            ("linhagem.csv", [lineage_entry(records, row, i) for i, row in output.iterrows()],
+             ["role", "load_id", "version_id", "input_row", "group_row", "output_row"]),
         ]:
             with (directory / filename).open("w", encoding="utf-8-sig", newline="") as stream:
                 writer = csv.DictWriter(stream, fields, delimiter=";")
@@ -517,3 +555,11 @@ def finish(catalog, primary, body, dry_run, key, spec, records, frames, dates,
         shutil.rmtree(directory)
         raise
     return primary
+
+
+def lineage_entry(records, row, output_row):
+    role, position=str(row['_icv_role']), int(row['_icv_row'])
+    record=records[role]
+    member=next((m for m in record.get('members',[]) if m['first_row']<=position<m['first_row']+m['rows']),{})
+    return dict(role=role,load_id=member.get('load_id',record['id']), version_id=member.get('version_id'),
+        input_row=position-member.get('first_row',0),group_row=position,output_row=output_row)

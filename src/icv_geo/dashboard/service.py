@@ -28,7 +28,7 @@ AREA_CRS = ProjectedCRS(
 AREA_LABEL = "Albers / SIRGAS 2000 · reprojeção explícita; parâmetros em homologação"
 BIOME_REFERENCE = {"name": "lm_bioma_250", "provider": "IBGE", "year": 2019, "applied": False}
 MAX_EXTRACTED_BYTES = 4 * 1024**3
-ALLOWED = {".shp", ".shx", ".dbf", ".prj", ".cpg", ".gpkg", ".geojson", ".kml"}
+ALLOWED = {".shp", ".shx", ".dbf", ".prj", ".cpg", ".gpkg", ".geojson", ".kml", ".xlsx", ".xls", ".csv"}
 
 
 def now():
@@ -70,7 +70,7 @@ def extract_archive(stream, destination):
                     with archive.open(member) as src, dest.open("wb") as out:
                         shutil.copyfileobj(src, out)
     unpack(stream, Path(destination), 0)
-    candidates = [p for p in Path(destination).rglob("*") if p.suffix.lower() in {".shp", ".gpkg", ".geojson", ".kml"}]
+    candidates = [p for p in Path(destination).rglob("*") if p.suffix.lower() in {".shp", ".gpkg", ".geojson", ".kml", ".xlsx", ".xls", ".csv"}]
     if len(candidates) != 1:
         raise ValueError("Envie exatamente uma camada por ZIP.")
     return candidates[0]
@@ -87,8 +87,15 @@ def fingerprint(path):
     return digest.hexdigest()
 
 
-def read_layer(path, encoding="auto"):
+def read_layer(path, encoding="auto", *, uf=None):
     path = Path(path)
+    if path.suffix.lower() in {'.xlsx','.xls','.csv'}:
+        from ..fluxos_v026 import comum
+        boundary = comum.ler_limite(uf) if uf else None
+        frame = comum.ler_tabela_pontos(path, path.stem,
+            None if encoding == 'auto' else encoding, limite=boundary)
+        frame.attrs['table_conversion'] = True
+        return frame
     if path.suffix.lower() == ".shp":
         found = {p.suffix.lower() for p in path.parent.iterdir() if p.stem == path.stem}
         if not {".shp", ".shx", ".dbf"} <= found:
@@ -136,6 +143,8 @@ def inspect_frame(frame):
             suspicious += int(frame[col].astype("string").str.contains(r"Ã[\u0080-\u00bf]|Â[\u0080-\u00bf]|\ufffd", regex=True, na=False).sum())
     n_poly = int(polygon.sum())
     warnings = []
+    if frame.attrs.get('table_conversion'):
+        warnings.append('Planilha convertida em pontos SIRGAS 2000 pela biblioteca 0.3.1. Confira coordenadas, sinais e hemisférios na prévia; colunas e arquivo originais preservados.')
     if frame.empty:
         warnings.append("Camada vazia.")
     if frame.crs is None:
@@ -203,7 +212,7 @@ def register(catalog, path, source, uf, month=None, stage="original", encoding="
               "mapping": {}, "status": "Aguardando validação", "events": []}
     try:
         record["sha256"] = fingerprint(path)
-        record["original"] = inspect_frame(read_layer(path, encoding))
+        record["original"] = inspect_frame(read_layer(path, encoding, uf=uf))
         record["status"] = "Revisar" if record["original"]["warnings"] else "Validada"
         record["events"].append({"time": now(), "action": "Inspeção inicial; original preservado"})
     except Exception as exc:
@@ -215,7 +224,7 @@ def register(catalog, path, source, uf, month=None, stage="original", encoding="
 
 
 def revalidate(catalog, record, encoding, mapping):
-    frame = read_layer(catalog.resolve(record["input"]), encoding)
+    frame = read_layer(catalog.resolve(record["input"]), encoding, uf=record["uf"])
     mapped = map_fields(frame, mapping)
     record["original"] = inspect_frame(frame)
     record["mapping"] = mapping
@@ -232,7 +241,7 @@ def prepare(catalog, record, *, repair=False, rewrite=False):
     path = catalog.resolve(record["input"])
     if fingerprint(path) != record["sha256"]:
         raise ValueError("Entrada alterada desde o cadastro. Importe novamente como outra carga.")
-    original = read_layer(path, record["encoding"])
+    original = read_layer(path, record["encoding"], uf=record["uf"])
     frame = map_fields(original.copy(), record["mapping"])
     before = inspect_frame(original)
     if not len(frame) or frame.crs is None or before["null_empty"] or before["nonfinite"] or before["outside_crs_bounds"]:
@@ -280,8 +289,11 @@ def prepare(catalog, record, *, repair=False, rewrite=False):
 
 def public_record(catalog, record):
     from .defaults import resolve
+    from .publication_target import target
     result = {k: v for k, v in record.items() if k not in {"input"}}
     result["versions"] = [{k: v for k, v in p.items() if k != "path"} for p in record["versions"]]
+    for version in result['versions']:
+        version['publication_target'] = target(record, version)
     baseline = catalog.baseline(record["uf"] + ":" + record["source"])
     current = record.get("mapped_schema") or (record.get("original") or {}).get("schema", {})
     result["diff"] = schema_diff(current, baseline["schema"] if baseline else None)

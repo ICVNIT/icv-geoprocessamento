@@ -50,6 +50,8 @@ def resolve(catalog, record):
     if not limit and record["uf"] in SCOPES:
         limit = identifier(record["uf"])
     detected = identify(record)
+    if key and RECIPES.get(key,{}).get('stage_kind'):
+        return dict(workflow=key,limite=limit)
     if detected is not None:
         saved = catalog.default(source_key(record))
         if not detected['workflow'] and saved in detected.get('choices', []):
@@ -63,7 +65,7 @@ def resolve(catalog, record):
 def configure(catalog, record, body):
     key = body.get("workflow")
     detected = identify(record)
-    if detected is not None and key not in ([detected['workflow']] if detected['workflow'] else detected.get('choices', [])):
+    if not RECIPES.get(key,{}).get('stage_kind') and detected is not None and key not in ([detected['workflow']] if detected['workflow'] else detected.get('choices', [])):
         raise ValueError(detected['message'] + ' Não é possível associar um fluxo incompatível a este arquivo.')
     if record["stage"] == "reference" or key not in RECIPES or RECIPES[key]["uf"] != record["uf"]:
         raise ValueError("Escolha o fluxo correspondente à fonte e ao estado.")
@@ -108,5 +110,7 @@ def apply(catalog, record, body):
         raise ValueError("O limite enviado difere do padrão IBGE 2024 do estado.")
     if binding["limite"] == identifier(record["uf"]):
         materialize(catalog, record["uf"])
-    inputs.update(base=record["id"], limite=binding["limite"])
+    if not RECIPES[binding['workflow']].get('stage_kind'):
+        inputs.setdefault('base',record['id'])
+    inputs['limite']=binding['limite']
     return dict(body, workflow=binding["workflow"], inputs=inputs)

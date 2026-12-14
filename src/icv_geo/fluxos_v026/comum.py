@@ -31,6 +31,8 @@ from pyproj.crs.coordinate_operation import AlbersEqualAreaConversion
 from shapely import is_valid_reason, make_valid, prepare, union_all
 from shapely.errors import GEOSException
 
+from . import tabelas
+
 log = logging.getLogger("icv")
 
 PASTA_LIMITES = Path(__file__).resolve().parent.parent / "dashboard" / "boundaries"
@@ -128,7 +130,7 @@ def gravar_descartes(pasta, nome_fluxo):
 # config não existe, o arquivo é procurado pelo nome dentro dela, inclusive dentro dos .zip.
 PASTA_BASES = None
 _INDICE = None
-EXTENSOES = (".shp", ".kml", ".kmz", ".gpkg", ".geojson", ".json", ".gml")
+EXTENSOES = (".xlsx", ".xls", ".csv", ".shp", ".kml", ".kmz", ".gpkg", ".geojson", ".json", ".gml")
 
 
 def _indice_bases():
@@ -141,10 +143,12 @@ def _indice_bases():
                 if arq.suffix.lower() in EXTENSOES:
                     _INDICE.append((arq.name.casefold(), str(arq), None))
                 elif arq.suffix.lower() == ".zip":
+                    # o próprio .zip também é achado pelo nome (ex.: um .zip por ano, em RR)
+                    _INDICE.append((arq.name.casefold(), str(arq), None))
                     try:
                         with zipfile.ZipFile(arq) as z:
                             for n in z.namelist():
-                                if Path(n).suffix.lower() in EXTENSOES:
+                                if Path(n).suffix.lower() in EXTENSOES + (".zip",):
                                     _INDICE.append((Path(n).name.casefold(), str(arq), n))
                     except (zipfile.BadZipFile, OSError):
                         pass
@@ -162,7 +166,7 @@ def localizar(caminho):
         pasta_uf = caminho.parent.name.casefold()
         vizinhos = sorted({Path(a[2] or a[1]).name for a in _indice_bases()
                            if pasta_uf in {p.casefold() for p in Path(a[1], a[2] or "").parent.parts}
-                           and a[0].endswith((".shp", ".kml"))})
+                           and a[0].endswith((".shp", ".kml", ".zip"))})
         dica = f" Arquivos encontrados em pastas '{caminho.parent.name}': {vizinhos[:20]}" if vizinhos else ""
         raise FileNotFoundError(f"Arquivo não encontrado: {caminho} (nem com esse nome em {PASTA_BASES}).{dica}")
     if len(achados) > 1:
@@ -250,7 +254,9 @@ def _ler_arquivo(arquivo, opcoes, nome):
         return _ler_tolerante(arquivo, opcoes, nome)
 
 
-def ler_camada(caminho, codificacao=None, camada=None):
+def ler_camada(caminho, codificacao=None, camada=None, opcoes_tabela=None, limite=None):
+    if DESKTOP.get() is not None:
+        return DESKTOP.get().read(str(caminho))
     """Lê shapefile, KML, GeoPackage ou .zip (inclusive .zip dentro de .zip).
 
     `codificacao` permite forçar a leitura do texto (ex.: "latin1" ou "utf-8")
@@ -259,6 +265,19 @@ def ler_camada(caminho, codificacao=None, camada=None):
     na pasta de bases (PASTA_BASES).
     """
     arquivo, interno = localizar(caminho)
+    if interno and (interno.lower().endswith(".zip") or Path(interno).suffix.lower() in tabelas.EXTENSOES_TABELA):
+        # .zip guardado dentro de outro .zip (ex.: o pacote de bases enviado pelo ICV, com um
+        # .zip por camada) ou planilha dentro de um .zip: copia para uma pasta temporária e lê de lá
+        with tempfile.TemporaryDirectory(prefix="icv_") as tmp:
+            destino = Path(tmp) / Path(interno).name
+            with zipfile.ZipFile(arquivo) as z:
+                destino.write_bytes(z.read(interno))
+            log.info("  %s está dentro de %s", Path(interno).name, arquivo.name)
+            return ler_camada(destino, codificacao, camada, opcoes_tabela, limite)
+    if not interno and arquivo.suffix.lower() in tabelas.EXTENSOES_TABELA:
+        gdf = ler_tabela_pontos(arquivo, arquivo.name, codificacao, opcoes_tabela, limite)
+        RESUMO.setdefault("entradas", []).append(dict(arquivo=arquivo.name, registros=len(gdf)))
+        return gdf
     opcoes = {}
     if codificacao:
         opcoes["encoding"] = codificacao
@@ -294,7 +313,7 @@ def ler_camada(caminho, codificacao=None, camada=None):
     return gdf
 
 
-def ler_camadas(caminhos, codificacao=None, camada=None):
+def ler_camadas(caminhos, codificacao=None, camada=None, opcoes_tabela=None, limite=None):
     """Lê uma ou várias camadas; várias são empilhadas como no Merge do ArcGIS.
 
     Usado nos estados que publicam uma base por ano (SP, AC, RR, TO). Os campos que só
@@ -303,8 +322,8 @@ def ler_camadas(caminhos, codificacao=None, camada=None):
     if DESKTOP.get() is not None:
         return DESKTOP.get().read(caminhos)
     if isinstance(caminhos, (str, Path)):
-        return ler_camada(caminhos, codificacao, camada)
-    partes = [ler_camada(c, codificacao, camada) for c in caminhos]
+        return ler_camada(caminhos, codificacao, camada, opcoes_tabela, limite)
+    partes = [ler_camada(c, codificacao, camada, opcoes_tabela, limite) for c in caminhos]
     crs = partes[0].crs
     partes = [p.to_crs(crs) for p in partes]
     gdf = gpd.GeoDataFrame(pd.concat(partes, ignore_index=True), crs=crs)
@@ -351,6 +370,12 @@ def campo(gdf, nome, obrigatorio=True):
     achados = [c for c in colunas if c.casefold() == nome.casefold()]
     if not achados:
         achados = [c for c in colunas if _normal(c) == _normal(nome)]
+    if not achados and len(_normal(nome)) >= 5:
+        # o nome do script foi cortado pelo shapefile (10 caracteres), mas a base é uma planilha
+        # com o nome completo: "INTERESSAD" -> "INTERESSADO", "DATA_EMISS" -> "DATA EMISSÃO".
+        # Como no shapefile, o primeiro campo com esse início é o que recebe o nome cortado.
+        prefixo = [c for c in colunas if _normal(c).startswith(_normal(nome))]
+        achados = prefixo[:1]
     if len(achados) == 1:
         return achados[0]
     if not obrigatorio and not achados:
@@ -504,7 +529,7 @@ def salvar_shapefile(gdf, pasta, nome, relatorio):
     saida.to_file(caminho, driver="ESRI Shapefile", encoding="utf-8", index=False)
     relatorio.append(dict(etapa=f"gravação {nome}.shp", registros=len(saida)))
     if pasta.name != "mapbiomas":
-        col_area = next((c for c in ("embarg_are", "asv_area") if c in saida.columns), None)
+        col_area = next((c for c in ("embarg_are", "asv_area", "aif_area") if c in saida.columns), None)
         RESUMO.setdefault("saidas", []).append(dict(
             arquivo=f"{nome}.shp", registros=len(saida),
             area_ha=float(saida[col_area].sum()) if col_area else None))
@@ -535,3 +560,26 @@ def juntar(partes):
     if not partes:
         return None
     return gpd.GeoDataFrame(pd.concat(partes, ignore_index=True), crs=partes[0].crs)
+
+
+def ler_tabela_pontos(arquivo, nome, codificacao=None, opcoes=None, limite=None):
+    """Planilha (Excel/CSV) com coordenadas -> pontos em SIRGAS 2000 (ver icv/tabelas.py)."""
+    opcoes = opcoes or {}
+    tabela = tabelas.ler_planilha(arquivo, codificacao, opcoes.get("aba"))
+    coords, cols = tabelas.coordenadas_da_tabela(tabela, opcoes.get("lat"), opcoes.get("lon"),
+                                                 opcoes.get("coordenadas"))
+    ambiguas = coords["ambigua"] & coords["lat"].notna()
+    if ambiguas.any() and limite is not None:
+        # hemisfério da latitude não informado: fica o lado que cai dentro do limite da UF
+        area = union_all(limite.to_crs(SAIDA_CRS).geometry.values)
+        for i in coords.index[ambiguas]:
+            lat, lon = coords.at[i, "lat"], coords.at[i, "lon"]
+            if not area.contains(shapely.Point(lon, lat)) and area.contains(shapely.Point(lon, -lat)):
+                coords.at[i, "lat"] = -lat
+    geoms = [shapely.Point(lo, la) if pd.notna(la) else None for la, lo in zip(coords["lat"], coords["lon"])]
+    gdf = gpd.GeoDataFrame(tabela, geometry=geoms, crs=SAIDA_CRS)
+    usadas = " / ".join(c for c in cols if c)
+    log.info("  %s: planilha com %d linhas; coordenadas em '%s'; %d sem coordenada legível",
+             nome, len(gdf), usadas, int(coords["lat"].isna().sum()))
+    return gdf
+

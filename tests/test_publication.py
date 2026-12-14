@@ -15,6 +15,7 @@ def prepared(tmp_path):
     p=tmp_path/'source.gpkg'
     frame.to_file(p)
     r=register(c,p,'Teste','ES')
+    r['month']='2026-09'
     return c,prepare(c,r)
 
 
@@ -55,10 +56,11 @@ def test_pending_retry_does_not_reprocess_or_expose_credentials(tmp_path,monkeyp
     assert len(r['versions'])==1 and fingerprint(c.resolve(version['path']))==original_hash
     monkeypatch.setattr(publication,'engine_from_url',lambda url:MagicMock())
     seen=[]
-    def send(frame,engine,table,schema,version_id,file_hash):
+    def send(frame,engine,**kw):
+        table,schema,version_id,file_hash=(kw[k] for k in ('theme','schema','version_id','file_hash'))
         seen.append((version_id,file_hash,table))
         return dict(table=table,schema=schema,srid=4674,records=len(frame))
-    monkeypatch.setattr(publication,'publish_version',send)
+    monkeypatch.setattr(publication,'publish_history',send)
     result=publication.send(c,r,settings,version_id=version['id'])
     assert result['status']=='published'
     assert seen[0][0]==version['id'] and seen[0][1]==original_hash

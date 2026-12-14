@@ -121,13 +121,10 @@ def test_consolidacao_nacional_de_embargos(tmp_path):
     saida("br_icmbio_embargos_20260901_poligono", [box(-60.0, -10.0, -59.99, -9.99)])
     executar_consolidacao("br_embargos_poligono", {}, tmp_path, versao_mapbiomas=False)
     out = gpd.read_file(tmp_path / "br_embargos_consolidado_20260901_poligono.shp")
-    assert len(out) == 1 + 2 + 2 + 1          # MT (1 restou) + GO (2) + IBAMA (2) + ICMBio (1)
-    recortado = out[(out.bounds.minx + 56.10).abs() < 1e-6].iloc[0]
-    assert recortado.embarg_are == pytest.approx(
-        gpd.GeoSeries([box(-56.10, -15.60, -56.09, -15.58)], crs=4674).to_crs(
-            "+proj=aea +lat_1=-2 +lat_2=-22 +lat_0=-12 +lon_0=-54 +ellps=GRS80").area.iloc[0] / 10000, rel=1e-3)
-    desc = gpd.read_file(tmp_path / "logs" / "descartados_br_embargos_poligono.gpkg")
-    assert desc.motivo.tolist() == ["coberto por embargo federal"]
+    assert len(out) == 2 + 2 + 2 + 1  # ICV 08/12: estaduais e federais inteiros, sem Erase.
+    inteiro = out[(out.bounds.minx + 56.10).abs() < 1e-6].iloc[0]
+    assert inteiro.geometry.area == pytest.approx(box(-56.10,-15.60,-56.08,-15.58).area,rel=1e-6)
+    assert not (tmp_path / 'logs' / 'descartados_br_embargos_poligono.gpkg').exists()
 
 
 def test_zip_dentro_de_zip_e_coordenada_invalida(tmp_path):

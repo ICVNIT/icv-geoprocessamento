@@ -29,8 +29,8 @@ def test_catalog_download_integrity_and_blocked_statuses():
     assert len(rows) >= 53
     assert len({r['id'] for r in rows}) == len(rows)
     assert {r['theme'] for r in rows} == {'ASVs', 'Embargos', 'Autos de infração', 'Ações de fiscalização'}
-    # Três no pacote novo e uma versão antiga de MT, preservada como referência.
-    assert sum(r['status'] == 'empty' for r in rows) == 4
+    # A versão completa da consolidação de pontos foi recebida em 08/12.
+    assert sum(r['status'] == 'empty' for r in rows) == 3
     assert any(r['uf'] == 'GO' and r['geometry'] == 'Pontos' and r['status'] == 'pending' for r in rows)
     assert any(r['uf'] == 'RO' and r['status'] == 'unfinished' for r in rows)
     for row in rows:

@@ -13,7 +13,7 @@ from .boundary_library import SCOPES
 
 MAX_EXPANSION = 8 * 1024**3
 MAX_MEMBERS = 5000
-LAYER_EXTENSIONS = {'.shp', '.gpkg', '.geojson', '.kml'}
+LAYER_EXTENSIONS = {'.shp', '.gpkg', '.geojson', '.kml', '.xlsx', '.xls', '.csv'}
 
 
 def checked_members(archive, budget):

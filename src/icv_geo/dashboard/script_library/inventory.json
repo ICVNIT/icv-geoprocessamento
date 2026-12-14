@@ -155,22 +155,6 @@
     ]
   },
   {
-    "id": "e8b4676ce65d1528a2d13d20",
-    "name": "01 - br_ autos de infracao- filtros - pontos.py",
-    "sha256": "e8b4676ce65d1528a2d13d2090a8cf8b86aa4d24c0ebf1e7b38a733b062175bd",
-    "uf": "BRA",
-    "theme": "Autos de infração",
-    "geometry": "Pontos",
-    "operations": [],
-    "parameters": [],
-    "workflow": null,
-    "status": "empty",
-    "note": "Arquivo sem operações de processamento; solicitar a versão completa.",
-    "origins": [
-      "Autos_Infracao/Scripts/Pontos/01 - br_ autos de infracao- filtros - pontos.py"
-    ]
-  },
-  {
     "id": "41c3fd94d2608e8293adf079",
     "name": "01 - BR IBAMA_embargo_Pamgia.py",
     "sha256": "41c3fd94d2608e8293adf07938f9d090e75ee2c5f480d4f38134531c9f3dd948",
@@ -387,130 +371,6 @@
     "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
     "origins": [
       "ASVs/Scripts/Pontos/02 - Amazonas (transp. ativa pontos - 2026).py"
-    ]
-  },
-  {
-    "id": "119b8c04aa818fdfc5461886",
-    "name": "05 - Amazonas (pontos - Transp. ativa 1) - com filtro.py",
-    "sha256": "119b8c04aa818fdfc5461886acc683aec2936fd9348791f08796e745162f04ec",
-    "uf": "AM",
-    "theme": "Autos de infração",
-    "geometry": "Pontos",
-    "operations": [
-      "AddField",
-      "Buffer",
-      "CalculateField",
-      "CopyFeatures",
-      "DeleteField",
-      "EnvManager",
-      "MakeFeatureLayer",
-      "RepairGeometry",
-      "SelectLayerByAttribute",
-      "SelectLayerByLocation",
-      "SpatialJoin"
-    ],
-    "parameters": [
-      {
-        "name": "am_autos_2026_rev_csv_shp",
-        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\AM\\autos\\am_autos_2026_rev_csv.shp"
-      },
-      {
-        "name": "Raio_Buffer_",
-        "reference": "60 Meters"
-      },
-      {
-        "name": "Limites_estado_AM",
-        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\am_limites_do_estado_ibge_2024.shp"
-      },
-      {
-        "name": "Data_Base_IPAAM_AM_",
-        "reference": "\"2026-03-17\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Buffer_Raio_",
-        "reference": "\"60 m\""
-      },
-      {
-        "name": "Jurisdição",
-        "reference": "\"Estadual\""
-      },
-      {
-        "name": "poligonos_filtrados",
-        "reference": "memory\\outputs"
-      },
-      {
-        "name": "poligonos_nao_filtrados",
-        "reference": "memory\\outputs"
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Pontos/05 - Amazonas (pontos - Transp. ativa 1) - com filtro.py"
-    ]
-  },
-  {
-    "id": "ede515f035aa282ba2d6af78",
-    "name": "05 - Amazonas (transp. ativa - poligonos) - com filtro.py",
-    "sha256": "ede515f035aa282ba2d6af78b5718aa4d0351fd75b4318d48e1b4ea260525243",
-    "uf": "AM",
-    "theme": "Autos de infração",
-    "geometry": "Polígonos",
-    "operations": [
-      "AddField",
-      "CalculateField",
-      "CopyFeatures",
-      "DeleteField",
-      "EnvManager",
-      "MakeFeatureLayer",
-      "RepairGeometry",
-      "SelectLayerByAttribute",
-      "SelectLayerByLocation"
-    ],
-    "parameters": [
-      {
-        "name": "Autos_de_Infração",
-        "reference": "BASES POLÍGONOS - ATIVAS\\AM\\Autos de Infração - Sistema de Fiscalização do IPAAM"
-      },
-      {
-        "name": "Limites_estado",
-        "reference": "Limites estaduais\\am_limites_do_estado_ibge_2024"
-      },
-      {
-        "name": "Data_Base_IPAAM_AM_",
-        "reference": "\"2026-03-17\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Jurisdição_Estadual_Federal_",
-        "reference": "\"Estadual\""
-      },
-      {
-        "name": "autos_de_infracao_31_",
-        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\vw_autos_ina_sga_poligono_publico_CopyFeatures"
-      },
-      {
-        "name": "poligonos_filtrados",
-        "reference": "memory\\layer_filtrados"
-      },
-      {
-        "name": "poligonos_nao_filtrados",
-        "reference": "memory\\layer_nao_filtrados"
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Poligonos/05 - Amazonas (transp. ativa - poligonos) - com filtro.py"
     ]
   },
   {
@@ -893,80 +753,6 @@
     "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
     "origins": [
       "ASVs/Scripts/Pontos/05 - Ceará (transp. ativa pontos - 2026).py"
-    ]
-  },
-  {
-    "id": "0afb4daf8ca6c0c5fe247d65",
-    "name": "06 - Ceará (Transp. Ativa - pontos) 2.py",
-    "sha256": "0afb4daf8ca6c0c5fe247d65fd6484d75cdaa536ec952fc9fbcdbedd36a7db98",
-    "uf": "CE",
-    "theme": "Autos de infração",
-    "geometry": "Pontos",
-    "operations": [
-      "AddField",
-      "Buffer",
-      "CalculateField",
-      "CopyFeatures",
-      "DeleteField",
-      "EnvManager",
-      "MakeFeatureLayer",
-      "Merge",
-      "RepairGeometry",
-      "SelectLayerByAttribute",
-      "SelectLayerByLocation",
-      "SpatialJoin"
-    ],
-    "parameters": [
-      {
-        "name": "auto_infracao_2012_2018",
-        "reference": "BASES PONTOS - ATIVAS\\CE\\auto_infracao_2012-2018"
-      },
-      {
-        "name": "autos_infração_2019_2024_rev",
-        "reference": "BASES PONTOS - ATIVAS\\CE\\autos_infração_2019_2024_rev"
-      },
-      {
-        "name": "Raio_Buffer_",
-        "reference": "60 Meters"
-      },
-      {
-        "name": "Limites_estado_CE",
-        "reference": "Limites estaduais\\ce_limites_do_estado_ibge_2024"
-      },
-      {
-        "name": "Data_Base_SEMACE_CE_",
-        "reference": "\"2026-03-17\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Buffer_Raio_",
-        "reference": "\"60 m\""
-      },
-      {
-        "name": "Jurisdição",
-        "reference": "\"Estadual\""
-      },
-      {
-        "name": "autos_de_infracao_ce_semace_pontos_shp_30_",
-        "reference": "memory\\ce_autos_de_infracao_buff_60m_copy"
-      },
-      {
-        "name": "poligonos_filtrados",
-        "reference": "memory\\outputs"
-      },
-      {
-        "name": "poligonos_nao_filtrados",
-        "reference": "memory\\outputs"
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Pontos/06 - Ceará (Transp. Ativa - pontos) 2.py"
     ]
   },
   {
@@ -1457,65 +1243,6 @@
     ]
   },
   {
-    "id": "2738de779645d9ce69999031",
-    "name": "08 - Goiás (polígonos - transp. ativa) - com filtro.py",
-    "sha256": "2738de779645d9ce69999031cd592c46a2c43a4b15da92f870773a4980a68096",
-    "uf": "GO",
-    "theme": "Autos de infração",
-    "geometry": "Polígonos",
-    "operations": [
-      "AddField",
-      "CalculateField",
-      "CopyFeatures",
-      "DeleteField",
-      "EnvManager",
-      "MakeFeatureLayer",
-      "RepairGeometry",
-      "SelectLayerByAttribute",
-      "SelectLayerByLocation"
-    ],
-    "parameters": [
-      {
-        "name": "Autos_de_Infração",
-        "reference": "BASES POLÍGONOS - ATIVAS\\GO\\vw_autos_ina_sga_poligono_publico_rev"
-      },
-      {
-        "name": "Limites_estado",
-        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\go_limites_do_estado_ibge_2024.shp"
-      },
-      {
-        "name": "Data_Base_SEMAD_GO_",
-        "reference": "\"2026-05-06\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Jurisdição_Estadual_Federal_",
-        "reference": "\"Estadual\""
-      },
-      {
-        "name": "autos_de_infracao_31_",
-        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\vw_autos_ina_sga_poligono_publico_CopyFeatures"
-      },
-      {
-        "name": "poligonos_filtrados",
-        "reference": "memory\\layer_filtrados"
-      },
-      {
-        "name": "poligonos_nao_filtrados",
-        "reference": "memory\\layer_nao_filtrados"
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Poligonos/08 - Goiás (polígonos - transp. ativa) - com filtro.py"
-    ]
-  },
-  {
     "id": "4daae58e4d23705ff3a15a97",
     "name": "09 - Goiás (pontos).py",
     "sha256": "4daae58e4d23705ff3a15a9797ea78f8bd8433d9fce48f6234d173b59b734744",
@@ -1892,75 +1619,6 @@
     ]
   },
   {
-    "id": "49e0540a516f7551910f2cf4",
-    "name": "17 - Mato Grosso do Sul (Transp. ativa - pontos) - com filtro.py",
-    "sha256": "49e0540a516f7551910f2cf438f7f0d5b556c954cb089aa1c4f5b3adec24ca6b",
-    "uf": "MS",
-    "theme": "Autos de infração",
-    "geometry": "Pontos",
-    "operations": [
-      "AddField",
-      "Buffer",
-      "CalculateField",
-      "CopyFeatures",
-      "DeleteField",
-      "EnvManager",
-      "MakeFeatureLayer",
-      "RepairGeometry",
-      "SelectLayerByAttribute",
-      "SelectLayerByLocation",
-      "SpatialJoin"
-    ],
-    "parameters": [
-      {
-        "name": "Autos_de_Infração_MS_Pontos_",
-        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\MS\\autos\\ms_autos_xlsx_csv_filter.shp"
-      },
-      {
-        "name": "Raio_Buffer_",
-        "reference": "60 Meters"
-      },
-      {
-        "name": "Limites_estado_MS",
-        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\ms_limites_do_estado_ibge_2024.shp"
-      },
-      {
-        "name": "Data_Base_IMASUL_MS_",
-        "reference": "\"2026-03-17\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Buffer_Raio_",
-        "reference": "\"60 m\""
-      },
-      {
-        "name": "Jurisdição",
-        "reference": "\"Estadual\""
-      },
-      {
-        "name": "autos_de_infracao_ms_semad_pontos_shp_29_",
-        "reference": "memory\\go_autos_de_infracao_buff_60m_copy"
-      },
-      {
-        "name": "poligonos_filtrados",
-        "reference": "memory\\outputs"
-      },
-      {
-        "name": "poligonos_nao_filtrados",
-        "reference": "memory\\outputs"
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Pontos/17 - Mato Grosso do Sul (Transp. ativa - pontos) - com filtro.py"
-    ]
-  },
-  {
     "id": "dc0629828b0ac681dc00637e",
     "name": "08 - Mato Grosso (transp. ativa pol) - filtradas.py",
     "sha256": "dc0629828b0ac681dc00637eff7fa44263e93e04984b9d71f83eb142b5d40821",
@@ -2150,134 +1808,6 @@
     ]
   },
   {
-    "id": "93c7043fcbab0f9c93a35459",
-    "name": "02  - Mato Grosso (pontos - fora SIGA).py",
-    "sha256": "93c7043fcbab0f9c93a35459f0f5cd1874441ddbc07ec190dbcda0c88f182217",
-    "uf": "MT",
-    "theme": "Autos de infração",
-    "geometry": "Pontos",
-    "operations": [
-      "AddField",
-      "Buffer",
-      "CalculateField",
-      "CopyFeatures",
-      "DeleteField",
-      "EnvManager",
-      "MakeFeatureLayer",
-      "RepairGeometry",
-      "SelectLayerByAttribute",
-      "SelectLayerByLocation",
-      "SpatialJoin"
-    ],
-    "parameters": [
-      {
-        "name": "Autos_de_Infração_MT_Pontos_",
-        "reference": "Ativa - ponto\\MVW_TIT_AUTUACAO"
-      },
-      {
-        "name": "Raio_Buffer_",
-        "reference": "60 Meters"
-      },
-      {
-        "name": "Limites_estado_MT",
-        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
-      },
-      {
-        "name": "Data_Base_SEMA_MT_",
-        "reference": "\"2026-05-05\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Buffer_Raio_",
-        "reference": "\"60 m\""
-      },
-      {
-        "name": "Jurisdição",
-        "reference": "\"Estadual\""
-      },
-      {
-        "name": "autos_de_infracao_mt_sema_pontos_shp_28_",
-        "reference": "memory\\mt_autos_de_infracao_buff_60m_copy"
-      },
-      {
-        "name": "poligonos_filtrados",
-        "reference": "memory\\outputs"
-      },
-      {
-        "name": "poligonos_nao_filtrados",
-        "reference": "memory\\outputs"
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Pontos/02  - Mato Grosso (pontos - fora SIGA).py"
-    ]
-  },
-  {
-    "id": "6f0d6a6c569309a6c19091d9",
-    "name": "02 - Mato Grosso (poligono).py",
-    "sha256": "6f0d6a6c569309a6c19091d95511f6b585685f035c026ea367608fa1bac4e3ad",
-    "uf": "MT",
-    "theme": "Autos de infração",
-    "geometry": "Polígonos",
-    "operations": [
-      "AddField",
-      "CalculateField",
-      "CopyFeatures",
-      "DeleteField",
-      "EnvManager",
-      "MakeFeatureLayer",
-      "RepairGeometry",
-      "SelectLayerByAttribute",
-      "SelectLayerByLocation"
-    ],
-    "parameters": [
-      {
-        "name": "Autos_de_Infração_MT",
-        "reference": "BASES POLÍGONOS - ATIVAS\\MT\\AUTOS_DE_INFRACAO_SIGA_POLIGONO"
-      },
-      {
-        "name": "Limites_estado_MT",
-        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
-      },
-      {
-        "name": "Data_Base_SEMA_MT_",
-        "reference": "\"2026-03-17\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Jurisdição_Estadual_Federal_",
-        "reference": "\"Estadual\""
-      },
-      {
-        "name": "autos_de_infracao_sema_mt_shp_31_",
-        "reference": "D:\\00 - PROJETOS\\2025\\Atualizações plataforma MapBiomas Alerta\\02 - Shapefiles\\02 - Processamento\\03 - Autos de Infração\\MT\\mt_sema_autos_de_infracao_copy.shp"
-      },
-      {
-        "name": "poligonos_filtrados",
-        "reference": "memory\\layer_filtrados"
-      },
-      {
-        "name": "poligonos_nao_filtrados",
-        "reference": "memory\\layer_nao_filtrados"
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Poligonos/02 - Mato Grosso (poligono).py"
-    ]
-  },
-  {
     "id": "4f1c0b14fdfbea3d94f0d95d",
     "name": "10 - Mato Grosso (pontos).py",
     "sha256": "4f1c0b14fdfbea3d94f0d95db5ba2096105eda0ddd0a4e787e1d7d515a2bcd34",
@@ -2464,67 +1994,6 @@
     "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
     "origins": [
       "ASVs/Scripts/Poligonos/09 - Pará.py"
-    ]
-  },
-  {
-    "id": "fe6d8461f1ac7847a0b2dfad",
-    "name": "20 - Pará (transp. ativa - pontos).py",
-    "sha256": "fe6d8461f1ac7847a0b2dfad83f4d9fa82079fef1e1a9ccf0474ad36a8696b7b",
-    "uf": "PA",
-    "theme": "Autos de infração",
-    "geometry": "Pontos",
-    "operations": [
-      "AddField",
-      "Buffer",
-      "CalculateField",
-      "CopyFeatures",
-      "DeleteField",
-      "EnvManager",
-      "MakeFeatureLayer",
-      "RepairGeometry",
-      "SelectLayerByAttribute",
-      "SelectLayerByLocation",
-      "SpatialJoin"
-    ],
-    "parameters": [
-      {
-        "name": "pa_autos_rev_shp",
-        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\PA\\autos\\pa_autos_rev.shp"
-      },
-      {
-        "name": "Limites_estado",
-        "reference": "Limites estaduais\\pa_limites_do_estado_ibge_2024"
-      },
-      {
-        "name": "Data_Base_",
-        "reference": "\"2026-05-07\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Buffer_Raio_",
-        "reference": "\"60 m\""
-      },
-      {
-        "name": "Jurisdição",
-        "reference": "\"Estadual\""
-      },
-      {
-        "name": "poligonos_filtrados",
-        "reference": "memory\\outputs"
-      },
-      {
-        "name": "poligonos_nao_filtrados",
-        "reference": "memory\\outputs"
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Pontos/20 - Pará (transp. ativa - pontos).py"
     ]
   },
   {
@@ -2837,67 +2306,6 @@
     ]
   },
   {
-    "id": "5780710fbe3d4a71b11e0d4f",
-    "name": "15 - Roraima (pontos - transp. ativa) FEMARH.py",
-    "sha256": "5780710fbe3d4a71b11e0d4f280412070581186098810ca09b0a943aa62749c6",
-    "uf": "RR",
-    "theme": "Autos de infração",
-    "geometry": "Pontos",
-    "operations": [
-      "AddField",
-      "Buffer",
-      "CalculateField",
-      "CopyFeatures",
-      "DeleteField",
-      "EnvManager",
-      "MakeFeatureLayer",
-      "RepairGeometry",
-      "SelectLayerByAttribute",
-      "SelectLayerByLocation",
-      "SpatialJoin"
-    ],
-    "parameters": [
-      {
-        "name": "tabela_autos_infracao_exportada_Layer_rev_shp",
-        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\RR\\autos\\tabela_autos_infracao_exportada_Layer_rev.shp"
-      },
-      {
-        "name": "rr_limites_do_estado_ibge_2024",
-        "reference": "Limites estaduais\\rr_limites_do_estado_ibge_2024"
-      },
-      {
-        "name": "Data_Base_CIPA_RR_",
-        "reference": "\"2026-05-06\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Buffer_Raio_",
-        "reference": "\"60 m\""
-      },
-      {
-        "name": "Jurisdição",
-        "reference": "\"Estadual\""
-      },
-      {
-        "name": "poligonos_filtrados",
-        "reference": "memory\\outputs"
-      },
-      {
-        "name": "poligonos_nao_filtrados",
-        "reference": "memory\\outputs"
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Pontos/15 - Roraima (pontos - transp. ativa) FEMARH.py"
-    ]
-  },
-  {
     "id": "11e0ace3514b05c341466bd3",
     "name": "17 - Roraima (poligonos - transp. ativa) CIPA - ok.py",
     "sha256": "11e0ace3514b05c341466bd3fa19c10abd55294f8c76b6c60051fb6e04d81ee6",
@@ -3071,75 +2479,6 @@
     ]
   },
   {
-    "id": "b7546bd610b6b3ff92fb7cf1",
-    "name": "10 - Rio Grande do Sul (pontos).py",
-    "sha256": "b7546bd610b6b3ff92fb7cf1ba8910c61c548f86c20fd1e1c8dab4a074f31f87",
-    "uf": "RS",
-    "theme": "Autos de infração",
-    "geometry": "Pontos",
-    "operations": [
-      "AddField",
-      "Buffer",
-      "CalculateField",
-      "CopyFeatures",
-      "DeleteField",
-      "EnvManager",
-      "MakeFeatureLayer",
-      "RepairGeometry",
-      "SelectLayerByAttribute",
-      "SelectLayerByLocation",
-      "SpatialJoin"
-    ],
-    "parameters": [
-      {
-        "name": "Autos_de_Infração_RS_Pontos_",
-        "reference": "Ativa - ponto\\Autos de Infração - mapa shapefile"
-      },
-      {
-        "name": "Limites_estado_RS",
-        "reference": "Limites estaduais\\rs_limites_do_estado_ibge_2024"
-      },
-      {
-        "name": "Raio_Buffer_",
-        "reference": "60 Meters"
-      },
-      {
-        "name": "Data_Base_FEPAM_RS_",
-        "reference": "\"2026-03-17\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Buffer_Raio_",
-        "reference": "\"60 m\""
-      },
-      {
-        "name": "Jurisdição",
-        "reference": "\"Estadual\""
-      },
-      {
-        "name": "autos_de_infracao_rs_fepam_pontos_shp_28_",
-        "reference": "memory\\rs_autos_de_infracao_buff_60m_copy"
-      },
-      {
-        "name": "poligonos_filtrados",
-        "reference": "memory\\layer_filtrados"
-      },
-      {
-        "name": "poligonos_nao_filtrados",
-        "reference": "memory\\layer_nao_filtrados"
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Pontos/10 - Rio Grande do Sul (pontos).py"
-    ]
-  },
-  {
     "id": "f36f2d6c7e2e5b3e2606a4fc",
     "name": "20 - Santa Catarina (Tranps. ativa polígono).py",
     "sha256": "f36f2d6c7e2e5b3e2606a4fc902a85357a57fff39a835864d0f3623227af13ce",
@@ -3249,60 +2588,6 @@
     ]
   },
   {
-    "id": "0d8031e75a4f85461d29e9e9",
-    "name": "18 - Santa Catarina (Transp. ativa - pontos) - sem filtro.py",
-    "sha256": "0d8031e75a4f85461d29e9e90993769c5ae42cbf0cf53f82803cbd487504908d",
-    "uf": "SC",
-    "theme": "Autos de infração",
-    "geometry": "Pontos",
-    "operations": [
-      "AddField",
-      "Buffer",
-      "CalculateField",
-      "DeleteField",
-      "EnvManager",
-      "RepairGeometry",
-      "SelectLayerByLocation",
-      "SpatialJoin"
-    ],
-    "parameters": [
-      {
-        "name": "auto_infracacao_ambiental_atual",
-        "reference": "BASES PONTOS - ATIVAS\\SC\\auto_infracacao_ambiental_atual"
-      },
-      {
-        "name": "Raio_Buffer_",
-        "reference": "60 Meters"
-      },
-      {
-        "name": "Limites_estado",
-        "reference": "Limites estaduais\\sc_limites_do_estado_ibge_2024"
-      },
-      {
-        "name": "Data_Base_IMA_SC_",
-        "reference": "\"2026-06-01\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Buffer_Raio_",
-        "reference": "\"60 m\""
-      },
-      {
-        "name": "Jurisdição",
-        "reference": "\"Estadual\""
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Pontos/18 - Santa Catarina (Transp. ativa - pontos) - sem filtro.py"
-    ]
-  },
-  {
     "id": "ef338846127678fdc4946e33",
     "name": "14 - São Paulo.py",
     "sha256": "ef338846127678fdc4946e33f71328b87346a0286f3820a823477b43c28430e6",
@@ -3381,75 +2666,6 @@
     ]
   },
   {
-    "id": "7777ec88914b3449bfe21b70",
-    "name": "11 - São Paulo (transp. ativa pontos) - com filtro.py",
-    "sha256": "7777ec88914b3449bfe21b70e9928b08ddf8b6e1ad96f5d74d4046deee52b1aa",
-    "uf": "SP",
-    "theme": "Autos de infração",
-    "geometry": "Pontos",
-    "operations": [
-      "AddField",
-      "Buffer",
-      "CalculateField",
-      "CopyFeatures",
-      "DeleteField",
-      "EnvManager",
-      "MakeFeatureLayer",
-      "RepairGeometry",
-      "SelectLayerByAttribute",
-      "SelectLayerByLocation",
-      "SpatialJoin"
-    ],
-    "parameters": [
-      {
-        "name": "Autos_de_Infração_SP_Pontos_",
-        "reference": "BASES PONTOS - ATIVAS\\SP\\VWM_AIA_GEOVALID_SIGAM_2024_a_2026_merge"
-      },
-      {
-        "name": "Raio_Buffer_2_",
-        "reference": "60 Meters"
-      },
-      {
-        "name": "Limites_estado_SP",
-        "reference": "Limites estaduais\\sp_limites_do_estado_ibge_2024"
-      },
-      {
-        "name": "Data_Base_SEMIL_SP_",
-        "reference": "\"2026-03-17\""
-      },
-      {
-        "name": "Transparência_Ativa_Passiva_",
-        "reference": "\"Ativa\""
-      },
-      {
-        "name": "Buffer_Raio_",
-        "reference": "\"60 m\""
-      },
-      {
-        "name": "Jurisdição",
-        "reference": "\"Estadual\""
-      },
-      {
-        "name": "autos_de_infracao_sp_semil_pontos_shp_28_",
-        "reference": "memory\\sp_autos_de_infracao_buff_60m_cop"
-      },
-      {
-        "name": "poligonos_filtrados",
-        "reference": "memory\\layer_filtrados"
-      },
-      {
-        "name": "poligonos_nao_filtrados",
-        "reference": "memory\\layer_nao_filtrados"
-      }
-    ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
-    "origins": [
-      "Autos_Infracao/Scripts/Pontos/11 - São Paulo (transp. ativa pontos) - com filtro.py"
-    ]
-  },
-  {
     "id": "567cea42c9fe7bdfe02f1e6f",
     "name": "18 - São Paulo.py",
     "sha256": "567cea42c9fe7bdfe02f1e6fde9e837b8a3b0ed7cd59940b8acb08bed10fe635",
@@ -3505,6 +2721,754 @@
     "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
     "origins": [
       "Embargos/Scripts/Poligonos/18 - São Paulo.py"
+    ]
+  },
+  {
+    "id": "7e966bb2c5c7e217b220ac0e",
+    "name": "01 - br_autos de infracao-filtros - poligonos.py",
+    "sha256": "7e966bb2c5c7e217b220ac0ebfa5b74a0be97ed7bcab23ce1dd901286863054c",
+    "uf": "BRA",
+    "theme": "Autos de infração",
+    "geometry": "Polígonos",
+    "operations": [
+      "CopyFeatures",
+      "EnvManager",
+      "SelectLayerByAttribute"
+    ],
+    "parameters": [
+      {
+        "name": "autos_infracao",
+        "reference": "br_autos_infracao_março2026_poligonos_transp_ativa_ufs"
+      },
+      {
+        "name": "desmatamento",
+        "reference": "memory\\br_autos_infracao_com_historico_poligono_outubro_2025_desmatamento"
+      },
+      {
+        "name": "nao_desmatamento",
+        "reference": "memory\\br_autos_infracao_com_historico_poligono_outubro_2025_desmatamento_naodesmatamento"
+      }
+    ],
+    "workflow": "v026_br_autos_filtro_poligonos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Poligonos/01 - br_autos de infracao-filtros - poligonos.py"
+    ]
+  },
+  {
+    "id": "9f9a816dc66845b435f72d6b",
+    "name": "09 - Piauí (pontos).py",
+    "sha256": "9f9a816dc66845b435f72d6b2d5ae60c8a971e3c8180d1533ebfac22df4a976f",
+    "uf": "PI",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_PI_Pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\PI\\pi_autos_tratado"
+      },
+      {
+        "name": "Limites_estado_PI",
+        "reference": "Limites estaduais\\pi_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Data_Base_SEMAR_PI_",
+        "reference": "\"2026-05-06\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_pi_semar_pontos_shp_28_",
+        "reference": "memory\\pi_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": "v026_pi_autos_pontos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/09 - Piauí (pontos).py"
+    ]
+  },
+  {
+    "id": "db2fcf548ef90639eebed25c",
+    "name": "19 - Paraná (transp. ativa - poligonos).py",
+    "sha256": "db2fcf548ef90639eebed25cfff3297c660200c1d54077b76904ada15a38507b",
+    "uf": "PR",
+    "theme": "Autos de infração",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração",
+        "reference": "BASES POLÍGONOS - ATIVAS\\PR\\PR_autos_CORRIGIDO_FINAL"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\pr_limites_do_estado_ibge_2024.shp"
+      },
+      {
+        "name": "Data_Base_SEMAD_GO_",
+        "reference": "\"2026-03-30\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_31_",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\vw_autos_ina_sga_poligono_publico_CopyFeatures"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": "v026_pr_autos_poligonos",
+    "status": "pending",
+    "note": "Pendente de confirmação do ICV. Confirmar PR: descrição vazia seguida de filtro por descrição eliminaria todos os registros.",
+    "origins": [
+      "Scripts/Poligonos/19 - Paraná (transp. ativa - poligonos).py"
+    ]
+  },
+  {
+    "id": "b7546bd610b6b3ff92fb7cf1",
+    "name": "10 - Rio Grande do Sul (pontos).py",
+    "sha256": "b7546bd610b6b3ff92fb7cf1ba8910c61c548f86c20fd1e1c8dab4a074f31f87",
+    "uf": "RS",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_RS_Pontos_",
+        "reference": "Ativa - ponto\\Autos de Infração - mapa shapefile"
+      },
+      {
+        "name": "Limites_estado_RS",
+        "reference": "Limites estaduais\\rs_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Data_Base_FEPAM_RS_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_rs_fepam_pontos_shp_28_",
+        "reference": "memory\\rs_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": "v026_rs_autos_pontos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/10 - Rio Grande do Sul (pontos).py"
+    ]
+  },
+  {
+    "id": "0acbeed3dc73b6bc1594a3bb",
+    "name": "08 - Goiás (pontos - transp. ativa) - com filtro.py",
+    "sha256": "0acbeed3dc73b6bc1594a3bb6ea9f6639e1e7bf79da657d082d50f93e7d3d3ae",
+    "uf": "GO",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_GO_Pontos_",
+        "reference": "Ativa - ponto\\vw_autos_ina_sga_ponto_publico"
+      },
+      {
+        "name": "Limites_estado_GO",
+        "reference": "Limites estaduais\\go_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Data_Base_SEMAD_GO_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_go_semad_pontos_shp_29_",
+        "reference": "memory\\go_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": "v026_go_autos_pontos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/08 - Goiás (pontos - transp. ativa) - com filtro.py"
+    ]
+  },
+  {
+    "id": "052604dc1b76f16be24dbf5a",
+    "name": "01 - br_ autos de infracao- filtros - pontos.py",
+    "sha256": "052604dc1b76f16be24dbf5af88a3ed914649530603583136cf878e49dc4cf20",
+    "uf": "BRA",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "RepairGeometry",
+      "CopyFeatures",
+      "Merge",
+      "Erase",
+      "EnvManager"
+    ],
+    "parameters": [
+      {
+        "name": "br_autos_de_infracao_março2026_pontos_ufs_com_sc_desmatamento",
+        "reference": "br_autos_de_infracao_março2026_pontos_ufs_com_sc_desmatamento"
+      },
+      {
+        "name": "Autos_de_Infração_BR_ICMBio_pontos_",
+        "reference": "br_icmbio_autos_infracao_20260317_pontos_desmatamento"
+      },
+      {
+        "name": "Autos_de_Infração_BR_IBAMA_pontos_",
+        "reference": "br_ibama_autos_infracao_20260317_pontos_desmatamento"
+      },
+      {
+        "name": "Output_Dataset_2_",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\merge_ufs_repair_Erase_Merge"
+      }
+    ],
+    "workflow": "v026_br_autos_consolidar_pontos",
+    "status": "implemented",
+    "note": "Revisão recebida em 08/12/2026: consolidação de buffers estaduais, ICMBio e IBAMA via Repair/Merge/Erase/Merge; não contém filtro por atributos. Entradas já preparadas. Inclui SC na referência estadual.",
+    "origins": [
+      "Scripts/Pontos/01 - br_ autos de infracao- filtros - pontos.py"
+    ]
+  },
+  {
+    "id": "d59fc4aa6d557a33b059efcd",
+    "name": "13 - IBAMA Pamgia (pontos) - com filtro.py",
+    "sha256": "d59fc4aa6d557a33b059efcd35c65cabb483bab330b38293351978c3bc1c2c3b",
+    "uf": "BRA",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "main_adm_auto_infracao_rev",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\BRA\\autos\\adm_auto_infracao_p.gpkg\\main.adm_auto_infracao_rev"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_território_nacional",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\br_limites_territorio_nacional_ibge_2024.shp"
+      },
+      {
+        "name": "Data_Base_IBAMA_PAMGIA_BR_",
+        "reference": "\"2026-04-16\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Federal\""
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\04.PROCESSAMENTO\\03 - AUTOS DE INFRAÇÃO\\ibama.gdb\\br_ibama_autos_infracao_20260317_pontos_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\04.PROCESSAMENTO\\03 - AUTOS DE INFRAÇÃO\\ibama.gdb\\br_ibama_autos_infracao_20260317_pontos_nao_filtrados.shp"
+      }
+    ],
+    "workflow": "v026_br_ibama_autos_pontos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/13 - IBAMA Pamgia (pontos) - com filtro.py"
+    ]
+  },
+  {
+    "id": "49e0540a516f7551910f2cf4",
+    "name": "17 - Mato Grosso do Sul (Transp. ativa - pontos) - com filtro.py",
+    "sha256": "49e0540a516f7551910f2cf438f7f0d5b556c954cb089aa1c4f5b3adec24ca6b",
+    "uf": "MS",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_MS_Pontos_",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\MS\\autos\\ms_autos_xlsx_csv_filter.shp"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_MS",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\ms_limites_do_estado_ibge_2024.shp"
+      },
+      {
+        "name": "Data_Base_IMASUL_MS_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_ms_semad_pontos_shp_29_",
+        "reference": "memory\\go_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": "v026_ms_autos_pontos",
+    "status": "implemented",
+    "note": "ICV confirmou em 08/12/2026 que go_ temporário é erro de cópia; aplicação usa MS, limite MS e IMASUL/MS. Disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/17 - Mato Grosso do Sul (Transp. ativa - pontos) - com filtro.py"
+    ]
+  },
+  {
+    "id": "5f6ab499af0f1e04ed072794",
+    "name": "14 - ICMBio (pontos) - com filtro.py",
+    "sha256": "5f6ab499af0f1e04ed0727941dcd469ad20439a61c141de165c4b899907c8b88",
+    "uf": "BRA",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_ICMBio_Pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\BR\\autos_infracao_icmbio"
+      },
+      {
+        "name": "Limites_território_nacional",
+        "reference": "Limites estaduais\\br_limites_territorio_nacional_ibge_2024"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Data_Base_ICMBIO_BR_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Federal\""
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": "v026_br_icmbio_autos_pontos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/14 - ICMBio (pontos) - com filtro.py"
+    ]
+  },
+  {
+    "id": "6f0d6a6c569309a6c19091d9",
+    "name": "02 - Mato Grosso (poligono).py",
+    "sha256": "6f0d6a6c569309a6c19091d95511f6b585685f035c026ea367608fa1bac4e3ad",
+    "uf": "MT",
+    "theme": "Autos de infração",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_MT",
+        "reference": "BASES POLÍGONOS - ATIVAS\\MT\\AUTOS_DE_INFRACAO_SIGA_POLIGONO"
+      },
+      {
+        "name": "Limites_estado_MT",
+        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMA_MT_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_sema_mt_shp_31_",
+        "reference": "D:\\00 - PROJETOS\\2025\\Atualizações plataforma MapBiomas Alerta\\02 - Shapefiles\\02 - Processamento\\03 - Autos de Infração\\MT\\mt_sema_autos_de_infracao_copy.shp"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": "v026_mt_autos_poligonos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Poligonos/02 - Mato Grosso (poligono).py"
+    ]
+  },
+  {
+    "id": "0afb4daf8ca6c0c5fe247d65",
+    "name": "06 - Ceará (Transp. Ativa - pontos) 2.py",
+    "sha256": "0afb4daf8ca6c0c5fe247d65fd6484d75cdaa536ec952fc9fbcdbedd36a7db98",
+    "uf": "CE",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "Merge",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "auto_infracao_2012_2018",
+        "reference": "BASES PONTOS - ATIVAS\\CE\\auto_infracao_2012-2018"
+      },
+      {
+        "name": "autos_infração_2019_2024_rev",
+        "reference": "BASES PONTOS - ATIVAS\\CE\\autos_infração_2019_2024_rev"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_CE",
+        "reference": "Limites estaduais\\ce_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMACE_CE_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_ce_semace_pontos_shp_30_",
+        "reference": "memory\\ce_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": "v026_ce_autos_pontos_2",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/06 - Ceará (Transp. Ativa - pontos) 2.py"
+    ]
+  },
+  {
+    "id": "da2a622f1a81a5207879f64d",
+    "name": "06 - Ceará (Transp. Ativa - pontos) 1.py",
+    "sha256": "da2a622f1a81a5207879f64d29710592a01c62ccaa8139c593412934ca602a16",
+    "uf": "CE",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "Merge",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "_0200_ce_auto_infracao_2012_2018_pto_rev",
+        "reference": "BASES PONTOS - ATIVAS\\CE\\0200_ce_auto_infracao_2012_2018_pto_rev"
+      },
+      {
+        "name": "_0200_ce_auto_infracao_2019_2023_pto_rev",
+        "reference": "BASES PONTOS - ATIVAS\\CE\\0200_ce_auto_infracao_2019_2023_pto_rev"
+      },
+      {
+        "name": "_0200_ce_auto_infracao_2019_2024_pto_rev",
+        "reference": "BASES PONTOS - ATIVAS\\CE\\0200_ce_auto_infracao_2019_2024_pto_rev"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_CE",
+        "reference": "Limites estaduais\\ce_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMACE_CE_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_ce_semace_pontos_shp_30_",
+        "reference": "memory\\ce_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": "v026_ce_autos_pontos_1",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/06 - Ceará (Transp. Ativa - pontos) 1.py"
     ]
   },
   {
@@ -3569,11 +3533,733 @@
         "reference": "memory\\outputs"
       }
     ],
-    "workflow": null,
-    "status": "pending",
-    "note": "Migração e testes ainda pendentes. O script recebido não é executado diretamente.",
+    "workflow": "v026_to_autos_pontos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
     "origins": [
-      "Autos_Infracao/Scripts/Pontos/12 - Tocantins (pontos).py"
+      "Scripts/Pontos/12 - Tocantins (pontos).py"
+    ]
+  },
+  {
+    "id": "72452e161966467a65bcc163",
+    "name": "00 - BRASIL AUTOS DE INFRAÇÃO poligonos.py",
+    "sha256": "72452e161966467a65bcc16327637c4f0f677062df52a615d7cb4330bf7a8f21",
+    "uf": "BRA",
+    "theme": "Autos de infração",
+    "geometry": "Polígonos",
+    "operations": [
+      "EnvManager",
+      "Merge"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_GO",
+        "reference": "Ativa - polígono - FINAL\\go_autos_de_infracao_20250929_poligonos"
+      },
+      {
+        "name": "Autos_de_Infração_MG",
+        "reference": "Passiva - polígono - FINAL\\mg_autos_de_infracao_20250219_polígonos"
+      },
+      {
+        "name": "Autos_de_Infração_MT",
+        "reference": "Ativa - polígono - FINAL\\mt_autos_de_infracao_20250924_poligonos"
+      },
+      {
+        "name": "Autos_de_Infração_PB",
+        "reference": "Passiva - polígono - FINAL\\pb_autos_de_infracao_20250324_poligonos"
+      },
+      {
+        "name": "Autos_de_Infração_RR",
+        "reference": "Passiva - polígono - FINAL\\pb_autos_de_infracao_20250324_poligonos"
+      },
+      {
+        "name": "br_autos_de_infracao",
+        "reference": "memory\\autos_de_infracao_sema_Merge"
+      }
+    ],
+    "workflow": "v026_br_autos_merge_poligonos",
+    "status": "implemented",
+    "note": "Exige polígonos preparados de GO, MG, MT, PB e RR com UF validada. Arquivo real de RR ainda pendente.",
+    "origins": [
+      "Scripts/Poligonos/00 - BRASIL AUTOS DE INFRAÇÃO poligonos.py"
+    ]
+  },
+  {
+    "id": "fe6d8461f1ac7847a0b2dfad",
+    "name": "20 - Pará (transp. ativa - pontos).py",
+    "sha256": "fe6d8461f1ac7847a0b2dfad83f4d9fa82079fef1e1a9ccf0474ad36a8696b7b",
+    "uf": "PA",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "pa_autos_rev_shp",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\PA\\autos\\pa_autos_rev.shp"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "Limites estaduais\\pa_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_",
+        "reference": "\"2026-05-07\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": "v026_pa_autos_pontos",
+    "status": "implemented",
+    "note": "Prefixo pa-atif- confirmado.",
+    "origins": [
+      "Scripts/Pontos/20 - Pará (transp. ativa - pontos).py"
+    ]
+  },
+  {
+    "id": "3509e16d529de90a1f99c391",
+    "name": "02 - Mato Grosso (pontos - SIGA).py",
+    "sha256": "3509e16d529de90a1f99c391c6531f7b8bd8969f472bb83090f67d0720cf19cd",
+    "uf": "MT",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "AddSpatialJoin",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_MT_Pontos_",
+        "reference": "Ativa - ponto\\AUTOS_DE_INFRACAO_SIGA_PONTO"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_MT",
+        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMA_MT_",
+        "reference": "\"2026-05-05\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_mt_sema_pontos_shp_28_",
+        "reference": "memory\\mt_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": "v026_mt_autos_pontos_siga",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/02 - Mato Grosso (pontos - SIGA).py"
+    ]
+  },
+  {
+    "id": "7777ec88914b3449bfe21b70",
+    "name": "11 - São Paulo (transp. ativa pontos) - com filtro.py",
+    "sha256": "7777ec88914b3449bfe21b70e9928b08ddf8b6e1ad96f5d74d4046deee52b1aa",
+    "uf": "SP",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_SP_Pontos_",
+        "reference": "BASES PONTOS - ATIVAS\\SP\\VWM_AIA_GEOVALID_SIGAM_2024_a_2026_merge"
+      },
+      {
+        "name": "Raio_Buffer_2_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_SP",
+        "reference": "Limites estaduais\\sp_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMIL_SP_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_sp_semil_pontos_shp_28_",
+        "reference": "memory\\sp_autos_de_infracao_buff_60m_cop"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": "v026_sp_autos_pontos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/11 - São Paulo (transp. ativa pontos) - com filtro.py"
+    ]
+  },
+  {
+    "id": "93c7043fcbab0f9c93a35459",
+    "name": "02  - Mato Grosso (pontos - fora SIGA).py",
+    "sha256": "93c7043fcbab0f9c93a35459f0f5cd1874441ddbc07ec190dbcda0c88f182217",
+    "uf": "MT",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração_MT_Pontos_",
+        "reference": "Ativa - ponto\\MVW_TIT_AUTUACAO"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_MT",
+        "reference": "Limites estaduais\\mt_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_SEMA_MT_",
+        "reference": "\"2026-05-05\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_mt_sema_pontos_shp_28_",
+        "reference": "memory\\mt_autos_de_infracao_buff_60m_copy"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": "v026_mt_autos_pontos_fora_siga",
+    "status": "implemented",
+    "note": "ICV confirmou em 08/12/2026 manter DATA_VENCI e conversão dia/mês/ano para ISO. Disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/02  - Mato Grosso (pontos - fora SIGA).py"
+    ]
+  },
+  {
+    "id": "119b8c04aa818fdfc5461886",
+    "name": "05 - Amazonas (pontos - Transp. ativa 1) - com filtro.py",
+    "sha256": "119b8c04aa818fdfc5461886acc683aec2936fd9348791f08796e745162f04ec",
+    "uf": "AM",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "am_autos_2026_rev_csv_shp",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\AM\\autos\\am_autos_2026_rev_csv.shp"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_AM",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\am_limites_do_estado_ibge_2024.shp"
+      },
+      {
+        "name": "Data_Base_IPAAM_AM_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": "v026_am_autos_pontos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/05 - Amazonas (pontos - Transp. ativa 1) - com filtro.py"
+    ]
+  },
+  {
+    "id": "2738de779645d9ce69999031",
+    "name": "08 - Goiás (polígonos - transp. ativa) - com filtro.py",
+    "sha256": "2738de779645d9ce69999031cd592c46a2c43a4b15da92f870773a4980a68096",
+    "uf": "GO",
+    "theme": "Autos de infração",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração",
+        "reference": "BASES POLÍGONOS - ATIVAS\\GO\\vw_autos_ina_sga_poligono_publico_rev"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\go_limites_do_estado_ibge_2024.shp"
+      },
+      {
+        "name": "Data_Base_SEMAD_GO_",
+        "reference": "\"2026-05-06\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_31_",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\vw_autos_ina_sga_poligono_publico_CopyFeatures"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": "v026_go_autos_poligonos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Poligonos/08 - Goiás (polígonos - transp. ativa) - com filtro.py"
+    ]
+  },
+  {
+    "id": "5780710fbe3d4a71b11e0d4f",
+    "name": "15 - Roraima (pontos - transp. ativa) FEMARH.py",
+    "sha256": "5780710fbe3d4a71b11e0d4f280412070581186098810ca09b0a943aa62749c6",
+    "uf": "RR",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "tabela_autos_infracao_exportada_Layer_rev_shp",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\RR\\autos\\tabela_autos_infracao_exportada_Layer_rev.shp"
+      },
+      {
+        "name": "rr_limites_do_estado_ibge_2024",
+        "reference": "Limites estaduais\\rr_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_CIPA_RR_",
+        "reference": "\"2026-05-06\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": "v026_rr_autos_pontos",
+    "status": "implemented",
+    "note": "ICV confirmou CIPA/RR em 08/12/2026; FEMARH no nome é erro de exportação. Disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/15 - Roraima (pontos - transp. ativa) FEMARH.py"
+    ]
+  },
+  {
+    "id": "ede515f035aa282ba2d6af78",
+    "name": "05 - Amazonas (transp. ativa - poligonos) - com filtro.py",
+    "sha256": "ede515f035aa282ba2d6af78b5718aa4d0351fd75b4318d48e1b4ea260525243",
+    "uf": "AM",
+    "theme": "Autos de infração",
+    "geometry": "Polígonos",
+    "operations": [
+      "AddField",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation"
+    ],
+    "parameters": [
+      {
+        "name": "Autos_de_Infração",
+        "reference": "BASES POLÍGONOS - ATIVAS\\AM\\Autos de Infração - Sistema de Fiscalização do IPAAM"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "Limites estaduais\\am_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IPAAM_AM_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Jurisdição_Estadual_Federal_",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "autos_de_infracao_31_",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\vw_autos_ina_sga_poligono_publico_CopyFeatures"
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\layer_filtrados"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\layer_nao_filtrados"
+      }
+    ],
+    "workflow": "v026_am_autos_poligonos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Poligonos/05 - Amazonas (transp. ativa - poligonos) - com filtro.py"
+    ]
+  },
+  {
+    "id": "6592d26c584519dafd4f3ee0",
+    "name": "16 - Amapá - (pontos - Transp. ativa) - com filtro.py",
+    "sha256": "6592d26c584519dafd4f3ee0b81c06e3e904579ce60668db713dc18c40d9d6ab",
+    "uf": "AP",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "CopyFeatures",
+      "DeleteField",
+      "EnvManager",
+      "MakeFeatureLayer",
+      "RepairGeometry",
+      "SelectLayerByAttribute",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "ap_autos_xlsx_rev",
+        "reference": "BASES PONTOS - ATIVAS\\AP\\ap_autos_xlsx_rev"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado_AM",
+        "reference": "D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\am_limites_do_estado_ibge_2024.shp"
+      },
+      {
+        "name": "Data_Base_IPAAM_AM_",
+        "reference": "\"2026-03-17\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      },
+      {
+        "name": "poligonos_filtrados",
+        "reference": "memory\\outputs"
+      },
+      {
+        "name": "poligonos_nao_filtrados",
+        "reference": "memory\\outputs"
+      }
+    ],
+    "workflow": "v026_ap_autos_pontos",
+    "status": "implemented",
+    "note": "Limite AP confirmado.",
+    "origins": [
+      "Scripts/Pontos/16 - Amapá - (pontos - Transp. ativa) - com filtro.py"
+    ]
+  },
+  {
+    "id": "2a0de898db07ee36f8379e99",
+    "name": "00 - BRASIL AUTOS DE INFRAÇÃO pontos.py",
+    "sha256": "2a0de898db07ee36f8379e999ab1949200244e17f3be76b1d8ecf1f0603f1722",
+    "uf": "BRA",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "CopyFeatures",
+      "EnvManager",
+      "Erase",
+      "Merge",
+      "RepairGeometry"
+    ],
+    "parameters": [
+      {
+        "name": "br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_2_",
+        "reference": "br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento"
+      },
+      {
+        "name": "Autos_de_Infração_BR_ICMBio_pontos_",
+        "reference": "br_icmbio_autos_infracao_20260317_pontos_desmatamento"
+      },
+      {
+        "name": "Autos_de_Infração_BR_IBAMA_pontos_",
+        "reference": "br_ibama_autos_infracao_20260317_pontos_desmatamento"
+      },
+      {
+        "name": "federais",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\icmbio_repair_CopyFeat_Merge"
+      },
+      {
+        "name": "ufs",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\merge_ufs_repair_Erase_CopyFeatures"
+      },
+      {
+        "name": "Output_Dataset_2_",
+        "reference": "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\merge_ufs_repair_Erase_Merge"
+      }
+    ],
+    "workflow": "v026_br_autos_consolidar_pontos",
+    "status": "implemented",
+    "note": "Fluxo disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/00 - BRASIL AUTOS DE INFRAÇÃO pontos.py"
+    ]
+  },
+  {
+    "id": "0d8031e75a4f85461d29e9e9",
+    "name": "18 - Santa Catarina (Transp. ativa - pontos) - sem filtro.py",
+    "sha256": "0d8031e75a4f85461d29e9e90993769c5ae42cbf0cf53f82803cbd487504908d",
+    "uf": "SC",
+    "theme": "Autos de infração",
+    "geometry": "Pontos",
+    "operations": [
+      "AddField",
+      "Buffer",
+      "CalculateField",
+      "DeleteField",
+      "EnvManager",
+      "RepairGeometry",
+      "SelectLayerByLocation",
+      "SpatialJoin"
+    ],
+    "parameters": [
+      {
+        "name": "auto_infracacao_ambiental_atual",
+        "reference": "BASES PONTOS - ATIVAS\\SC\\auto_infracacao_ambiental_atual"
+      },
+      {
+        "name": "Raio_Buffer_",
+        "reference": "60 Meters"
+      },
+      {
+        "name": "Limites_estado",
+        "reference": "Limites estaduais\\sc_limites_do_estado_ibge_2024"
+      },
+      {
+        "name": "Data_Base_IMA_SC_",
+        "reference": "\"2026-06-01\""
+      },
+      {
+        "name": "Transparência_Ativa_Passiva_",
+        "reference": "\"Ativa\""
+      },
+      {
+        "name": "Buffer_Raio_",
+        "reference": "\"60 m\""
+      },
+      {
+        "name": "Jurisdição",
+        "reference": "\"Estadual\""
+      }
+    ],
+    "workflow": "v026_sc_autos_pontos",
+    "status": "implemented",
+    "note": "ICV confirmou UF SC em 08/12/2026; correção autorizada do PB do legado. Disponível para testes; homologação pendente.",
+    "origins": [
+      "Scripts/Pontos/18 - Santa Catarina (Transp. ativa - pontos) - sem filtro.py"
     ]
   }
 ]
