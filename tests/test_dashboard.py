@@ -74,6 +74,8 @@ def test_upload_validation_report_and_prepare(dashboard, polygons, tmp_path):
     report = client.get(f"/api/loads/{identifier}/report")
     assert len(json.loads(report.data)["versions"]) == 2
     assert client.get("/api/report.csv?uf=GO").data.count(b"\n") == 1
+    assert client.get("/api/report.csv", query_string={"search": record["filename"].upper()}).data.count(b"\n") == 2
+    assert client.get("/api/report.csv?search=ausente123").data.count(b"\n") == 1
     # Catálogo persiste quando a aplicação é reiniciada.
     again = Catalog(app.config["CATALOG"].root)
     assert len(again.get(identifier)["versions"]) == 2

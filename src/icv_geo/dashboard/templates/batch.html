@@ -1,0 +1,33 @@
+<dialog id="batch" aria-labelledby="batch-title">
+ <div class="batch-top"><div><div class="eyebrow">BASES E CARGAS</div><h2 id="batch-title">Importar em lote</h2></div><button class="secondary" id="batch-close" aria-label="Fechar lote">Fechar</button></div>
+ <div id="batch-setup">
+  <p>Use arquivos do mesmo mês. Você poderá ajustar a data de obtenção de cada arquivo antes de iniciar.</p>
+  <div class="batch-inputs">
+   <label>Mês de referência<input id="batch-month" type="month" required></label>
+   <label>Data de obtenção padrão<input id="batch-date" type="date"></label>
+   <label>O que deseja fazer?<select id="batch-mode"><option value="run">Importar e processar</option><option value="import">Só importar e validar</option></select></label>
+  </div>
+  <div class="batch-pick">
+   <strong>Adicionar arquivos</strong>
+   <div class="batch-actions"><button class="secondary" id="batch-files-btn">Escolher arquivos</button><button class="secondary" id="batch-folder-btn">Escolher pasta</button><button class="secondary" id="batch-package">Usar pacote da biblioteca</button></div>
+   <input type="file" multiple hidden id="batch-files" accept=".zip,.shp,.shx,.dbf,.prj,.cpg,.gpkg,.geojson,.kml,.csv,.xls,.xlsx">
+   <input type="file" hidden id="batch-folder" webkitdirectory multiple>
+   <small>Um ZIP por camada ou arquivos soltos de até 1 GB por base. Para SHP, inclua SHX, DBF e PRJ. Para um ZIP com várias camadas, carregue-o na Biblioteca.</small>
+  </div>
+  <details><summary>Configurações avançadas (opcional) <span id="batch-custom"></span></summary>
+   <p>O sistema já reconhece arquivos pelo nome. Use um arquivo .toml apenas para personalizar os fluxos, entradas e datas antes de adicionar as bases.</p><label>Configuração da biblioteca (.toml)<input type="file" id="batch-toml" accept=".toml"></label>
+  </details>
+ </div>
+ <div id="batch-review" hidden>
+  <div class="batch-top"><b id="batch-count" aria-live="polite"></b><div class="batch-actions"><select aria-label="Selecionar por geometria de origem" id="batch-geo"><option value="">Todas as geometrias</option><option value="polygon">Somente polígonos</option><option value="point">Somente pontos</option></select><select aria-label="Selecionar por abrangência" id="batch-uf"><option value="">Todas as UFs</option></select><button class="secondary" id="batch-all">Marcar reconhecidos</button><button class="secondary" id="batch-none">Desmarcar todos</button><button class="secondary" id="batch-clear">Novo lote</button></div></div>
+  <p id="batch-selection">Selecionar por UF ou geometria substitui a seleção manual. Arquivos sem fluxo começam desmarcados.</p><div class="batch-scroll"><table><thead><tr><th>Arquivo</th><th>Estado e fluxo</th><th>Entrada</th><th>Obtenção</th></tr></thead><tbody id="batch-rows"></tbody></table></div>
+  <p id="batch-info" role="status"></p>
+  <div id="batch-text-review"></div>
+  <div id="batch-options">
+   <small>Arquivos do mesmo fluxo e entrada serão reunidos. Desmarque versões repetidas.</small>
+   <label><input type="checkbox" id="batch-ok"> Autorizo reparar geometrias nas cópias, aproveitar partes poligonais e salvar resultados para validação.</label>
+  </div>
+  <div class="batch-actions"><button class="primary" id="batch-start">Iniciar lote</button><button class="secondary" id="batch-report" hidden>Baixar resumo CSV</button></div>
+ </div>
+ <small>Mantenha esta aba aberta até o fim. O lote salva no acervo local. Consolidação nacional, integração histórica e envio ao PostgreSQL são etapas separadas.</small>
+</dialog>

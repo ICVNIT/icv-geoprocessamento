@@ -1,7 +1,7 @@
-# Atualização de 14/12/2026
+# Atualização de 15/12/2026
 
 AP usa o limite do Amapá e PA usa pa-atif-, conforme confirmação recebida.
-PR continua bloqueado pelo filtro de descrição.
+PR liberado para testes. Os autos de infração em polígonos mantêm descriptio em branco, sem filtro por descrição. A validação territorial continua ativa.
 O consolidado de polígonos exige GO, MG, MT, PB e RR com UF validada.
 O caminho duplicado da PB não é usado. Falta receber a camada poligonal preparada de RR para validar a execução real. Os pontos de RR pertencem ao fluxo de pontos.
 

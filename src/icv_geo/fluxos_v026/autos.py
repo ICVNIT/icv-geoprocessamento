@@ -123,8 +123,9 @@ def build_flows(ramo, Alt):
         "num_pol",
         [],
         points=False,
+        rule=None,
         notes=[
-            "PR: descrição e data vazias no script; o filtro remove todos os registros sem descrição compatível. IDs usam posição da entrada, não OBJECTID temporário."
+            "PR sem filtro por descrição. A origem não fornece descrição nem data da infração. IDs usam a posição da entrada."
         ],
     )
     add(
@@ -358,11 +359,6 @@ def build_flows(ramo, Alt):
             flows[key]["notes"].append(
                 "Consolidação poligonal: fornecer GO, MG, MT, PB e RR distintos. Para RR, informe polígonos preparados com uf RR. Não use PB nem buffers de pontos."
             )
-    pending = {
-        "pr_autos_poligonos": "Confirmar PR: descrição vazia seguida de filtro por descrição eliminaria todos os registros.",
-    }
-    for name, question in pending.items():
-        flows[name]["blocked"] = "Pendente de confirmação do ICV. " + question
     for record in json.loads(
         Path(__file__).with_name("autos_manifest.json").read_text(encoding="utf-8")
     ):

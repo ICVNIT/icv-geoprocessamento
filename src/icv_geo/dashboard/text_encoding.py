@@ -39,7 +39,14 @@ def read_shapefile_utf8(path, requested="auto"):
     path = Path(path)
     # Latin-1 é usado aqui apenas como transporte reversível dos bytes do DBF.
     # Não é uma tentativa de corrigir texto UTF-8 interpretando-o como ISO.
-    frame = gpd.read_file(path, encoding="ISO-8859-1")
+    try:
+        frame = gpd.read_file(path, encoding="ISO-8859-1")
+    except ValueError as exc:
+        if "must be in" not in str(exc) and "out of range" not in str(exc):
+            raise
+        from ..fluxos_v026.comum import _ler_tolerante
+        frame = _ler_tolerante(path, {"encoding": "ISO-8859-1"}, path.name)
+        frame.attrs["invalid_dbf_dates"] = True
     declared = _declared(path)
     valid_multi = 0
     invalid = 0

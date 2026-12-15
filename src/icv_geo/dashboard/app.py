@@ -21,7 +21,7 @@ from .boundary_library import SCOPES, references, archive
 from .defaults import apply, configure, resolve
 from .library_engine import execute
 from .publication import send
-from . import script_library, received_package
+from . import batch, script_library, received_package
 from .progress import Jobs, report as report_progress
 from .service import (AREA_LABEL, check_month, extract_archive, now, prepare, public_record,
                       register, revalidate)
@@ -123,6 +123,11 @@ def create_app(data_dir=None):
             record = received_package.import_layer(catalog, identifier, request.get_json() or {})
             return jsonify(public_record(catalog, record)), 201
 
+    @app.post("/api/batch/plan")
+    def batch_plan():
+        body = request.get_json()
+        return jsonify(rows=batch.plan(body.get("files"), body.get("config", "")))
+
     @app.post("/api/upload")
     def upload():
         with mutation_lock:
@@ -130,17 +135,20 @@ def create_app(data_dir=None):
             if not f or not f.filename:
                 raise ValueError("Selecione um arquivo.")
             filename = Path(f.filename.replace("\\", "/")).name
-            if Path(filename).suffix.lower() not in {".zip", ".gpkg", ".geojson", ".kml", ".xlsx", ".xls", ".csv"}:
+            if Path(filename).suffix.lower() not in {".shp", ".zip", ".gpkg", ".geojson", ".kml", ".xlsx", ".xls", ".csv"}:
                 raise ValueError("Use ZIP de shapefile, GeoPackage, GeoJSON, KML, Excel ou CSV com coordenadas.")
             month = check_month(request.form.get("month"))
             directory = catalog.root / "inputs" / uuid4().hex
             directory.mkdir(parents=True)
-            saved = directory / filename
-            f.save(saved)
-            if saved.stat().st_size > BASE_UPLOAD_LIMIT:
-                saved.unlink()
-                abort(413)
-            path = extract_archive(saved, directory / "files") if saved.suffix.lower() == ".zip" else saved
+            if Path(filename).suffix.lower() == ".shp":
+                path = batch.save_shape(directory, request.files.getlist("file"), BASE_UPLOAD_LIMIT)
+            else:
+                saved = directory / filename
+                f.save(saved)
+                if saved.stat().st_size > BASE_UPLOAD_LIMIT:
+                    saved.unlink()
+                    abort(413)
+                path = extract_archive(saved, directory / "files") if saved.suffix.lower() == ".zip" else saved
             record = register(catalog, path, request.form.get("source", ""), request.form.get("uf"),
                               month, stage="reference" if request.form.get("stage") == "reference" else "original",
                               encoding=request.form.get("encoding", "auto"))
@@ -281,7 +289,10 @@ def create_app(data_dir=None):
         writer.writerow(["fonte", "UF", "competencia", "arquivo", "etapa_entrada", "registros",
                          "feicoes_poligonais", "area_ha", "area_completa", "feicoes_preparadas",
                          "area_preparada_ha", "situacao", "metodo_area"])
+        search = request.args.get("search", "").strip().lower()
         for r in catalog.all():
+            if search and not any(search in str(r.get(k, "")).lower() for k in ("uf", "source", "filename")):
+                continue
             if r.get("library"):
                 continue
             if request.args.get("uf") and request.args["uf"] != r["uf"]:

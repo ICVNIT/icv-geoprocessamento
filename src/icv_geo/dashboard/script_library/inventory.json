@@ -2878,8 +2878,8 @@
       }
     ],
     "workflow": "v026_pr_autos_poligonos",
-    "status": "pending",
-    "note": "Pendente de confirmação do ICV. Confirmar PR: descrição vazia seguida de filtro por descrição eliminaria todos os registros.",
+    "status": "implemented",
+    "note": "Autos poligonais do Paraná disponíveis para testes. O campo descriptio permanece em branco e não participa da seleção.",
     "origins": [
       "Scripts/Poligonos/19 - Paraná (transp. ativa - poligonos).py"
     ]

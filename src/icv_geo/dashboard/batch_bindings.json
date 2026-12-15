@@ -1,0 +1,242 @@
+[
+  {
+    "filename": "Autorização de Supressão de vegetação _04_05_2026.shp",
+    "workflow": "v026_ac_asvs",
+    "role": "base"
+  },
+  {
+    "filename": "USO ALTERNATIVO DO SOLO.shp",
+    "workflow": "v026_ac_asvs",
+    "role": "base"
+  },
+  {
+    "filename": "AREAS_EMBARGADAS_IPAAM.shp",
+    "workflow": "v026_am_embargos",
+    "role": "base"
+  },
+  {
+    "filename": "Áreas Embargadas (IBAMA).shp",
+    "workflow": "v026_am_embargos",
+    "role": "ibama"
+  },
+  {
+    "filename": "Áreas Embargadas (ICMBio).shp",
+    "workflow": "v026_am_embargos",
+    "role": "icmbio"
+  },
+  {
+    "filename": "0200_ce_termo_embargo_2012_2024_pol.zip",
+    "workflow": "v026_ce_embargos",
+    "role": "base"
+  },
+  {
+    "filename": "0200_ce_termo_embargo_ibama_2021_pol.zip",
+    "workflow": "v026_ce_embargos",
+    "role": "b"
+  },
+  {
+    "filename": "Área_Embargo_Desembargo.zip",
+    "workflow": "v026_df_embargos",
+    "role": "base"
+  },
+  {
+    "filename": "COPAM_Embargos_Estaduais_Publico.zip",
+    "workflow": "v026_ro_embargos",
+    "role": "base"
+  },
+  {
+    "filename": "COPAM_Desembargos_Publico.zip",
+    "workflow": "v026_ro_embargos",
+    "role": "desembargos"
+  },
+  {
+    "filename": "embargos_autuacoes_CIPA_pol_2025.zip",
+    "workflow": "v026_rr_embargos",
+    "role": "base"
+  },
+  {
+    "filename": "embargos_autuacoes_CIPA_pol_2026.zip",
+    "workflow": "v026_rr_embargos",
+    "role": "base"
+  },
+  {
+    "filename": "embargos_autuacoes_FEMARH_pol_2023.zip",
+    "workflow": "v026_rr_embargos",
+    "role": "femarh"
+  },
+  {
+    "filename": "embargos_autuacoes_FEMARH_pol_2024.zip",
+    "workflow": "v026_rr_embargos",
+    "role": "femarh"
+  },
+  {
+    "filename": "embargos_autuacoes_FEMARH_pol_2025.zip",
+    "workflow": "v026_rr_embargos",
+    "role": "femarh"
+  },
+  {
+    "filename": "embargos_autuacoes_FEMARH_pol_2026.zip",
+    "workflow": "v026_rr_embargos",
+    "role": "femarh"
+  },
+  {
+    "filename": "embargos_IBAMA.zip",
+    "workflow": "v026_rr_embargos",
+    "role": "ibama"
+  },
+  {
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2024.zip",
+    "workflow": "v026_sp_embargos",
+    "role": "base"
+  },
+  {
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2025.zip",
+    "workflow": "v026_sp_embargos",
+    "role": "base"
+  },
+  {
+    "filename": "VWM_INTERVENCAO_FLORA_CFB_POL_2026.zip",
+    "workflow": "v026_sp_embargos",
+    "role": "base"
+  },
+  {
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2019_POL.zip",
+    "workflow": "v026_sp_embargos_painel_verde",
+    "role": "base"
+  },
+  {
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2020_POL.zip",
+    "workflow": "v026_sp_embargos_painel_verde",
+    "role": "base"
+  },
+  {
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2021_POL.zip",
+    "workflow": "v026_sp_embargos_painel_verde",
+    "role": "base"
+  },
+  {
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2022_POL.zip",
+    "workflow": "v026_sp_embargos_painel_verde",
+    "role": "base"
+  },
+  {
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2023_POL.zip",
+    "workflow": "v026_sp_embargos_painel_verde",
+    "role": "base"
+  },
+  {
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2024_POL.zip",
+    "workflow": "v026_sp_embargos_painel_verde",
+    "role": "base"
+  },
+  {
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2025_POL.zip",
+    "workflow": "v026_sp_embargos_painel_verde",
+    "role": "base"
+  },
+  {
+    "filename": "VWM_PAINEL_VERDE_INTERVENCAO_CFA_2026_POL.zip",
+    "workflow": "v026_sp_embargos_painel_verde",
+    "role": "base"
+  },
+  {
+    "filename": "am_embargos_emerg_shp_export.csv",
+    "workflow": "v026_am_embargos_ponto_b",
+    "role": "base"
+  },
+  {
+    "filename": "am_embargos_emerg_shp_rev.shp",
+    "workflow": "v026_am_embargos_ponto_c",
+    "role": "base"
+  },
+  {
+    "filename": "0200_ce_termo_embargo_2012_2024_pto.zip",
+    "workflow": "v026_ce_embargos_ponto",
+    "role": "base"
+  },
+  {
+    "filename": "embargos_autuacoes_CIPA_2024.zip",
+    "workflow": "v026_rr_cipa_embargos_ponto",
+    "role": "base"
+  },
+  {
+    "filename": "embargos_autuacoes_CIPA_2025.zip",
+    "workflow": "v026_rr_cipa_embargos_ponto",
+    "role": "base"
+  },
+  {
+    "filename": "embargos_autuacoes_CIPA_2026.zip",
+    "workflow": "v026_rr_cipa_embargos_ponto",
+    "role": "base"
+  },
+  {
+    "filename": "embargos_autuacoes_FEMARH_2018.zip",
+    "workflow": "v026_rr_femarh_embargos_ponto",
+    "role": "base"
+  },
+  {
+    "filename": "embargos_autuacoes_FEMARH_2022.zip",
+    "workflow": "v026_rr_femarh_embargos_ponto",
+    "role": "base"
+  },
+  {
+    "filename": "embargos_autuacoes_FEMARH_2023.zip",
+    "workflow": "v026_rr_femarh_embargos_ponto",
+    "role": "base"
+  },
+  {
+    "filename": "embargos_autuacoes_FEMARH_2024.zip",
+    "workflow": "v026_rr_femarh_embargos_ponto",
+    "role": "base"
+  },
+  {
+    "filename": "embargos_autuacoes_FEMARH_2025.zip",
+    "workflow": "v026_rr_femarh_embargos_ponto",
+    "role": "base"
+  },
+  {
+    "filename": "embargos_autuacoes_FEMARH_2026.zip",
+    "workflow": "v026_rr_femarh_embargos_ponto",
+    "role": "base"
+  },
+  {
+    "filename": "asv_antes_processo_siga.kml",
+    "workflow": "pi_asv",
+    "role": "antes"
+  },
+  {
+    "filename": "LDI_publicacao_automatizado.shp",
+    "workflow": "v026_pa_embargos",
+    "role": "automatizado"
+  },
+  {
+    "filename": "LDI_publicacao_sem_sobresicao.shp",
+    "workflow": "v026_pa_embargos",
+    "role": "sem_sobreposicao"
+  },
+  {
+    "filename": "LDI_publicacao_sem_sobreposicao.shp",
+    "workflow": "v026_pa_embargos",
+    "role": "sem_sobreposicao"
+  },
+  {
+    "filename": "AREA_EMBARGADA_SIGA_POLIGONO.shp",
+    "workflow": "mt_embargo",
+    "role": "siga"
+  },
+  {
+    "filename": "AREAS_DESEMBARGADAS_SEMA.shp",
+    "workflow": "mt_embargo",
+    "role": "desembargos_sema"
+  },
+  {
+    "filename": "AREAS_DESEMBARGADAS_SIGA_POLIGONO.shp",
+    "workflow": "mt_embargo",
+    "role": "desembargos_siga"
+  },
+  {
+    "filename": "Desembargos Estaduais polígono - INÃ_SGA - público.zip",
+    "workflow": "go_embargo",
+    "role": "desembargos"
+  }
+]

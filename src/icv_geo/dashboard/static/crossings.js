@@ -3,8 +3,8 @@ const el=id=>document.getElementById('cx-'+id);
 const themes={asvs:1,embargos:2,autos_infracao:4};
 let kind='uf',unit='area',region='',page=0,bit=15,uid='',result=null,shapes=[],serial=0;
 const choices=()=>loads.filter(r=>r.stage!=='reference').flatMap(r=>[
- {key:r.id,label:r.uf+' · '+r.source+' · '+r.filename+' · '+month(r.month),schema:r.original?.schema,polygons:r.original?.polygons},
- ...r.versions.filter(v=>v.workflow!=='bra_asv_unused').map(v=>({key:r.id+'@'+v.id,label:r.uf+' · '+r.source+' · '+month(r.month)+' · '+(v.kind||'Processada')+' · '+date(v.created),bit:themes[v.publication_target?.theme],schema:v.summary?.schema,polygons:v.summary?.polygons}))
+ {key:r.id,label:sourceName(r)+' · '+r.filename+' · '+month(r.month),schema:r.original?.schema,polygons:r.original?.polygons},
+ ...r.versions.filter(v=>v.workflow!=='bra_asv_unused').map(v=>({key:r.id+'@'+v.id,label:sourceName(r)+' · '+month(r.month)+' · '+(v.kind||'Processada')+' · '+date(v.created),bit:themes[v.publication_target?.theme],schema:v.summary?.schema,polygons:v.summary?.polygons}))
 ]).filter(x=>x.polygons>0);
 function options(list){return '<option value="">Selecione uma camada</option>'+list.map(x=>'<option value="'+esc(x.key)+'">'+esc(x.label)+'</option>').join('')}
 function fields(){
@@ -22,6 +22,7 @@ function addAction(){
  row.querySelector('button').onclick=()=>row.remove();el('actions').append(row);
 }
 function setup(){
+ if(choices().length<2)return;
  el('config').hidden=false;el('alert').innerHTML=options(choices());fields();el('actions').replaceChildren();addAction();
 }
 el('new').onclick=setup;el('close').onclick=()=>el('config').hidden=true;
@@ -29,6 +30,8 @@ el('import').onclick=()=>$('#new-load').click();el('alert').onchange=fields;el('
 el('run').onclick=()=>task('Cruzando alertas e ações…',async()=>{
  const actions=[...el('actions').children].map(row=>{const [x,y]=row.querySelectorAll('select');return {key:x.value,bit:Number(y.value)}});
  if(!el('alert').value||!actions.length||actions.some(x=>!x.key||!x.bit))throw Error('Selecione os alertas, as camadas de ação e o tipo de cada uma.');
+ if(actions.some(x=>x.key===el('alert').value))throw Error('A camada de alertas também foi escolhida como ação. Selecione outra camada.');
+ if(new Set(actions.map(x=>x.key)).size!==actions.length)throw Error('Há uma camada de ação repetida. Remova a repetição antes de continuar.');
  const meta=await api('/api/crossings',{alerts:el('alert').value,field:el('field').value,actions});
  uid=meta.id;bit=15;region='';page=0;el('config').hidden=true;await init();toast('Cruzamento salvo no acervo.');
 });
@@ -113,7 +116,16 @@ async function init(){
  const runs=await api('/api/crossings');
  if(!runs.some(x=>x.id===uid))uid=runs[0]?.id||'';
  el('history').replaceChildren(...runs.map(x=>new Option(x.alerts.source+' · '+month(x.alerts.month)+' · '+date(x.created)+' · '+(x.review?.status||'A conferir'),x.id)));
- if(!uid){el('history').add(new Option('Nenhum cruzamento salvo',''));setup()}
+ const count=choices().length;
+ el('new').disabled=count<2;
+ el('history').disabled=!uid;
+ el('results').hidden=!uid;
+ el('guide').hidden=count>=2;
+ el('guide').textContent=count?'Importe mais uma camada poligonal para comparar alertas e ações.':'Para começar, importe uma camada de alertas e outra de autorizações ou fiscalização. Use polígonos ou pontos já convertidos em áreas.';
+ if(!uid){
+   el('history').add(new Option('Nenhum cruzamento salvo',''));
+   if(count>=2)setup();else el('config').hidden=true;
+ }
  el('history').value=uid;el('type').value=String(bit);
  el('note').value=runs.find(x=>x.id===uid)?.review?.note||'';
  await update();

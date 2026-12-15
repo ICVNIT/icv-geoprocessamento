@@ -10,15 +10,23 @@ from tkinter import filedialog, messagebox, ttk
 
 from waitress import create_server
 from .app import create_app
+from .updates import Updates, desktop_home
 from .. import __version__
 
 
 class LocalServer:
-    def __init__(self, directory):
+    def __init__(self, directory, updates=None):
         self.condition = threading.Condition()
         self.active = 0
         self.closing = False
         self.app = create_app(directory)
+        if updates:
+            @self.app.route("/api/desktop-updates", methods=["GET", "POST"])
+            def desktop_updates():
+                from flask import request
+                if request.method == "POST":
+                    updates.check()
+                return updates.status()
         self.server = create_server(self.dispatch, host="127.0.0.1", port=0, threads=4)
         self.url = f"http://127.0.0.1:{self.server.effective_port}"
 
@@ -70,8 +78,8 @@ class Desktop:
             pass
         root.title("ICV — Gestão de bases")
         root.iconbitmap(default=str(Path(__file__).parent / "static" / "favicon.ico"))
-        root.geometry("650x380")
-        root.minsize(560, 380)
+        root.geometry("680x500")
+        root.minsize(620, 480)
         root.configure(bg="#f4f7f4")
         style = ttk.Style()
         style.theme_use("clam")
@@ -82,7 +90,7 @@ class Desktop:
         body.pack(fill="both", expand=True)
         ttk.Label(body, text="ICV | Gestão de bases", font=("Segoe UI", 19, "bold")).pack(anchor="w")
         ttk.Label(body, text=f"Aplicação local • v{__version__}", foreground="#176044").pack(anchor="w", pady=(3, 18))
-        self.status = tk.StringVar(value="Selecione o acervo existente ou inicie um novo.")
+        self.status = tk.StringVar(value="Para começar, clique em Iniciar aplicação. Se já tem um acervo, selecione a pasta antes de iniciar.")
         ttk.Label(body, textvariable=self.status, wraplength=580).pack(anchor="w", pady=(0, 12))
         ttk.Label(body, text="Pasta do acervo (contém catalog.sqlite):").pack(anchor="w")
         self.path_label = tk.StringVar(value=str(self.directory))
@@ -93,11 +101,25 @@ class Desktop:
         row.pack(anchor="w")
         self.start_button = ttk.Button(row, text="Iniciar aplicação", command=self.start)
         self.start_button.pack(side="left", padx=(0, 10))
-        self.open_button = ttk.Button(row, text="Abrir dashboard", command=self.open, state="disabled")
+        self.open_button = ttk.Button(row, text="Abrir painel", command=self.open, state="disabled")
         self.open_button.pack(side="left")
         self.stop_button = ttk.Button(row, text="Encerrar", command=self.close)
         self.stop_button.pack(side="left", padx=10)
         ttk.Label(body, text="Fechar apenas a aba não encerra a aplicação. Use Encerrar nesta janela.", wraplength=580).pack(anchor="w", pady=(18, 0))
+        self.updates = Updates(home) if getattr(sys, "frozen", False) else None
+        if self.updates:
+            line = ttk.Frame(body)
+            line.pack(fill="x", pady=(16, 0))
+            check = ttk.Button(line, text="Verificar atualizações", command=self.updates.check)
+            check.pack(side="left")
+            message = ttk.Label(line, wraplength=390)
+            message.pack(side="left", padx=12)
+            def update_label():
+                message.configure(text=self.updates.message)
+                check.configure(state="disabled" if self.updates.lock.locked() else "normal")
+                root.after(600, update_label)
+            self.updates.check()
+            update_label()
         root.protocol("WM_DELETE_WINDOW", self.close)
         if (self.directory / "catalog.sqlite").exists():
             self.autostart = root.after(250, self.start)
@@ -139,7 +161,7 @@ class Desktop:
                 self.lock_file.flush()
             self.lock_file.seek(0)
             msvcrt.locking(self.lock_file.fileno(), msvcrt.LK_NBLCK, 1)
-            self.server = LocalServer(self.directory)
+            self.server = LocalServer(self.directory, self.updates)
             self.preference.write_text(json.dumps({"directory": str(self.directory)}, ensure_ascii=False), encoding="utf-8")
             self.server.start()
         except Exception:
@@ -288,14 +310,17 @@ def smoke_test(destination):
             assert restored.active_url.password == "sintetica-á@123"
             assert "sintetica" not in settings.path.read_text(encoding="utf-8")
             from urllib.request import urlopen
-            server = LocalServer(Path(tmp) / "server")
+            server = LocalServer(Path(tmp) / "server", Updates(Path(tmp)))
+            probe = server.app.test_client()
+            assert probe.get("/api/desktop-updates").json["version"] == __version__
+            assert probe.post("/api/desktop-updates").status_code == 403
             server.start()
             try:
                 with urlopen(server.url + "/api/loads", timeout=10) as response:
                     assert json.load(response)["loads"] == []
             finally:
                 server.stop()
-            result = {"ok": True, "checks": ["Tk", "GPKG leitura/gravação", "CRS/área", "Flask/templates/static", "Fluxos: catálogo, interface e execução sintética", "driver psycopg", "servidor HTTP e encerramento", "DPAPI e restauração da conexão"], "area_ha": summary["area_ha"]}
+            result = {"ok": True, "version": __version__, "checks": ["Tk", "GPKG leitura/gravação", "CRS/área", "Flask/templates/static", "Fluxos: catálogo, interface e execução sintética", "driver psycopg", "servidor HTTP e encerramento", "DPAPI e restauração da conexão"], "area_ha": summary["area_ha"]}
     except Exception as exc:
         result = {"ok": False, "error_type": type(exc).__name__, "message": str(exc)}
     Path(destination).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -305,7 +330,9 @@ def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--smoke-test":
         smoke_test(sys.argv[2])
         return
-    home = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path.cwd()
+    home = desktop_home()
+    if home is None:
+        return
     os.chdir(home)
     root = tk.Tk()
     Desktop(root, home)

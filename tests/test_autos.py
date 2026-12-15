@@ -123,10 +123,23 @@ def test_autos_in_desktop(tmp_path, flow):
         assert set(out.infrac_dat) == {'2024-01-02'}
 
 
-@pytest.mark.parametrize("flow", [k for k, v in AUTOS.items() if v.get("blocked")])
-def test_pending_rules_cannot_run(tmp_path, flow):
-    with pytest.raises(ValueError, match="Confirmar|confirmação"):
-        execute(Catalog(tmp_path), {}, dict(workflow="v026_" + flow))
+def test_pr_keeps_blank_descriptions_within_boundary(tmp_path):
+    catalog = Catalog(tmp_path)
+    _, body = setup(catalog, "pr_autos_poligonos")
+    path = tmp_path / "PR_autos_CORRIGIDO_FINAL.gpkg"
+    gpd.GeoDataFrame(
+        {"num_pol": ["123", "456", "789"]},
+        geometry=[box(x, -16, x + 0.01, -15.99) for x in (-49, -48, -40)],
+        crs=4674,
+    ).to_file(path, index=False)
+    primary = register(catalog, path, "Autos PR", "PR")
+    body["inputs"]["base"] = primary["id"]
+    result = execute(catalog, primary, body)
+    out = gpd.read_file(catalog.resolve(result["versions"][-1]["path"]))
+    assert len(out) == 2
+    assert out.descriptio.fillna("").str.strip().eq("").all()
+    assert set(out.uf) == {"PR"}
+    assert out.geometry.bounds.maxx.max() < -47
 
 
 @pytest.mark.parametrize("wrong,reason", [("PB", "campo uf"), ("buffer", "buffers")])
@@ -191,7 +204,7 @@ def test_received_manifest_and_pending_inventory():
     received = [i for i in inventory if i["theme"] == "Autos de infração"]
     assert len(received) == 25
     assert sum(i["status"] == "empty" for i in received) == 0
-    assert [i["workflow"] for i in received if i["status"] == "pending"] == ["v026_pr_autos_poligonos"]
+    assert [i["workflow"] for i in received if i["status"] == "pending"] == []
     assert len(AUTOS) == 24
 
 

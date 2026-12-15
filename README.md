@@ -6,6 +6,8 @@ Aplicação local para importar, validar e processar bases geoespaciais do ICV, 
 
 **Pacote Windows:** extraia a pasta completa e abra `ICV_Gestao_de_Bases.exe`. Mantenha a pasta `_internal` junto ao executável. Não é necessário instalar Python.
 
+A partir da v0.3.30, abra sempre o executável da pasta principal. Ele consulta as [versões publicadas](https://github.com/ICVNIT/icv-geoprocessamento/releases/latest) ao iniciar. Se houver uma versão mais recente, aguarde a confirmação em Configurações e reabra o programa. A pasta de versões `.icv-versoes` fica ao lado do executável.
+
 **Código-fonte no Windows:** instale Python 3.11 ou superior. Na pasta do projeto, execute `Instalar_dashboard.cmd` uma vez. Depois, use `Abrir_dashboard.cmd` para abrir a aplicação no navegador.
 
 Para enviar resultados ao banco, tenha acesso a um PostgreSQL com PostGIS habilitado e informe a conexão na tela **Configurações**. O banco é instalado separadamente.

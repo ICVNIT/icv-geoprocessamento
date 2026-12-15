@@ -143,6 +143,8 @@ def inspect_frame(frame):
             suspicious += int(frame[col].astype("string").str.contains(r"Ã[\u0080-\u00bf]|Â[\u0080-\u00bf]|\ufffd", regex=True, na=False).sum())
     n_poly = int(polygon.sum())
     warnings = []
+    if frame.attrs.get("invalid_dbf_dates"):
+        warnings.append("Data inválida no DBF. Datas impossíveis ficam vazias na leitura. Original preservado.")
     if frame.attrs.get('table_conversion'):
         warnings.append('Planilha convertida em pontos SIRGAS 2000 pela biblioteca 0.3.1. Confira coordenadas, sinais e hemisférios na prévia; colunas e arquivo originais preservados.')
     if frame.empty:

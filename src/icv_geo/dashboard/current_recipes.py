@@ -36,7 +36,7 @@ for name, flow in FLUXOS.items():
         'Biblioteca Python 0.3.1. Regras de campos, datas, filtros e buffers recebidas do ICV. '
         'Validação, consentimentos e rastreabilidade da aplicação preservados. Homologação pendente.')
     spec.update(engine='fluxos_v026', engine_flow=name, role_map=roles,
-                revision='2026-12-14.autos' if flow['tema']=='autos' else '2026-12-10.v031', theme=theme, blocked=flow.get('blocked'), prepared=bool(flow.get('autos_prepared')), points=any(b['pontos'] for b in flow['ramos']))
+                revision='2026-12-15.pr' if name == 'pr_autos_poligonos' else '2026-12-14.autos' if flow['tema']=='autos' else '2026-12-10.v031', theme=theme, blocked=flow.get('blocked'), prepared=bool(flow.get('autos_prepared')), points=any(b['pontos'] for b in flow['ramos']))
     if flow.get('fora_da_rotina'):
         spec['notes'] += ' Fora da rotina mensal: '+flow['fora_da_rotina']
         spec['monthly']=False
