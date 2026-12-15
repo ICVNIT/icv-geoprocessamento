@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model(ASVs_Sinaflor_BR_IBAMA_Pamg_="POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\BR\\sinaflor_proj_externo_merge_a", Limites_território_nacional_BR="Limites estaduais\\br_limites_territorio_nacional_ibge_2024", Data_Base_IBAMA_Pamgia_BR_="\"2026-09-01\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Federal\"", br_asv_ibama_pamgia_shp_2_="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\br_asvs_copy_CopyFeatures"):  # 01 - IBAMA Pamgia
+def Model(ASVs_Sinaflor_BR_IBAMA_Pamg_="POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\BR\\sinaflor_proj_externo_merge_a", Limites_território_nacional_BR="Limites estaduais\\br_limites_territorio_nacional_ibge_2024", Data_Base_IBAMA_Pamgia_BR_="\"2026-09-01\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Federal\"", br_asv_ibama_pamgia_shp_2_="referencias/base.gdb/br_asvs_copy_CopyFeatures"):  # 01 - IBAMA Pamgia
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -183,5 +183,5 @@ def converter(data_str):
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model(*argv[1:])

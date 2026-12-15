@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model21(ASVs_AP_Pontos_="BASES PONTOS - ATIVAS\\AP\\ap_asv_xlsx", Raio_Buffer_="60 Meters", Limites_estado_AP="Limites estaduais\\ap_limites_do_estado_ibge_2024", UAS_AP_Pontos_="BASES PONTOS - ATIVAS\\AP\\ap_uas_xlsx", Data_Base_SEMA_AP_="\"2026-03-17\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Estadual\"", Data_Base_SEMA_AP_2_="\"2026-03-17\"", Transparência_Ativa_Passiva_2_="\"Ativa\"", Buffer_Raio_2_="\"60 m\"", Jurisdição_2_="\"Estadual\"", ap_asvs_final_pontos="C:\\00 - PROJETOS\\2025\\Atualizações plataforma MapBiomas Alerta\\00 - ArcPro\\00 - ArcPro\\Default.gdb\\ap_asvs_buff_60m_copy_Merge"):  # 03 - Amapá (pontos)
+def Model21(ASVs_AP_Pontos_="BASES PONTOS - ATIVAS\\AP\\ap_asv_xlsx", Raio_Buffer_="60 Meters", Limites_estado_AP="Limites estaduais\\ap_limites_do_estado_ibge_2024", UAS_AP_Pontos_="BASES PONTOS - ATIVAS\\AP\\ap_uas_xlsx", Data_Base_SEMA_AP_="\"2026-03-17\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Estadual\"", Data_Base_SEMA_AP_2_="\"2026-03-17\"", Transparência_Ativa_Passiva_2_="\"Ativa\"", Buffer_Raio_2_="\"60 m\"", Jurisdição_2_="\"Estadual\"", ap_asvs_final_pontos="referencias/base.gdb/ap_asvs_buff_60m_copy_Merge"):  # 03 - Amapá (pontos)
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -274,5 +274,5 @@ def Model21(ASVs_AP_Pontos_="BASES PONTOS - ATIVAS\\AP\\ap_asv_xlsx", Raio_Buffe
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model21(*argv[1:])

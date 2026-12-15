@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model15(ações="BASES EM PONTOS - ATIVAS\\MG\\ide_2301_mg_fiscalizacoes_realizadas_pto", Limites_estado="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\mg_limites_do_estado_ibge_2024.shp", Data_Base="\"2026-03-17\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Estadual\"", acoes_de_fiscalizacao_28_="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\acoes_de_fiscali_SpatialJoin_CopyFeatures1"):  # 07 - Minas Gerais (transp. ativa - ponto) RAD 2025
+def Model15(ações="BASES EM PONTOS - ATIVAS\\MG\\ide_2301_mg_fiscalizacoes_realizadas_pto", Limites_estado="referencias/mg_limites_do_estado_ibge_2024.shp", Data_Base="\"2026-03-17\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Estadual\"", acoes_de_fiscalizacao_28_="referencias/base.gdb/acoes_de_fiscali_SpatialJoin_CopyFeatures1"):  # 07 - Minas Gerais (transp. ativa - ponto) RAD 2025
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -25,7 +25,7 @@ def Model15(ações="BASES EM PONTOS - ATIVAS\\MG\\ide_2301_mg_fiscalizacoes_rea
     acoes_de_fiscalizacao_buff_60m_select_shp, Output_Layer_Names, Count = arcpy.management.SelectLayerByLocation(in_layer=[acoes_de_fiscali_SpatialJoin], select_features=Limites_estado.__str__().format(**locals(),**globals())if isinstance(Limites_estado, str) else Limites_estado)
 
     # Process: Copy Features (CopyFeatures) (management)
-    Output_Feature_Class = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\acoes_de_fiscali_SpatialJoin_CopyFeatures1"
+    Output_Feature_Class = "referencias/base.gdb/acoes_de_fiscali_SpatialJoin_CopyFeatures1"
     arcpy.management.CopyFeatures(in_features=acoes_de_fiscalizacao_buff_60m_select_shp, out_feature_class=Output_Feature_Class)
 
     # Process: Repair Geometry (RepairGeometry) (management)
@@ -133,5 +133,5 @@ def formatar(data):
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model15(*argv[1:])

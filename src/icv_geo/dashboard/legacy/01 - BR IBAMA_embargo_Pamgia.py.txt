@@ -143,5 +143,5 @@ def Model10(Áreas_embargadas_IBAMA_PAMGIA="BASES POLÍGONOS - ATIVAS\\adm_embar
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model10(*argv[1:])

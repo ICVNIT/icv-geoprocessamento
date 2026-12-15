@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model(Autos_de_Infração_MT="BASES POLÍGONOS - ATIVAS\\MT\\AUTOS_DE_INFRACAO_SIGA_POLIGONO", Limites_estado_MT="Limites estaduais\\mt_limites_do_estado_ibge_2024", Data_Base_SEMA_MT_="\"2026-03-17\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", autos_de_infracao_sema_mt_shp_31_="D:\\00 - PROJETOS\\2025\\Atualizações plataforma MapBiomas Alerta\\02 - Shapefiles\\02 - Processamento\\03 - Autos de Infração\\MT\\mt_sema_autos_de_infracao_copy.shp", poligonos_filtrados="memory\\layer_filtrados", poligonos_nao_filtrados="memory\\layer_nao_filtrados"):  # 02 - Mato Grosso (poligono)
+def Model(Autos_de_Infração_MT="BASES POLÍGONOS - ATIVAS\\MT\\AUTOS_DE_INFRACAO_SIGA_POLIGONO", Limites_estado_MT="Limites estaduais\\mt_limites_do_estado_ibge_2024", Data_Base_SEMA_MT_="\"2026-03-17\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", autos_de_infracao_sema_mt_shp_31_="referencias/mt_sema_autos_de_infracao_copy.shp", poligonos_filtrados="memory\\layer_filtrados", poligonos_nao_filtrados="memory\\layer_nao_filtrados"):  # 02 - Mato Grosso (poligono)
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -16,7 +16,7 @@ def Model(Autos_de_Infração_MT="BASES POLÍGONOS - ATIVAS\\MT\\AUTOS_DE_INFRAC
     autos_de_infracao_sema_mt, output_feature, Count = arcpy.management.SelectLayerByLocation(in_layer=[Autos_de_Infração_MT], select_features=Limites_estado_MT.__str__().format(**locals(),**globals())if isinstance(Limites_estado_MT, str) else Limites_estado_MT)
 
     # Process: Copy Features - seleção por localização (CopyFeatures) (management)
-    autos_de_infracao_sema_mt_2_ = "D:\\00 - PROJETOS\\2025\\Atualizações plataforma MapBiomas Alerta\\02 - Shapefiles\\02 - Processamento\\03 - Autos de Infração\\MT\\mt_sema_autos_de_infracao_copy.shp"
+    autos_de_infracao_sema_mt_2_ = "referencias/mt_sema_autos_de_infracao_copy.shp"
     arcpy.management.CopyFeatures(in_features=autos_de_infracao_sema_mt, out_feature_class=autos_de_infracao_sema_mt_2_)
 
     # Process: Repair Geometry (RepairGeometry) (management)
@@ -254,5 +254,5 @@ AND
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model(*argv[1:])

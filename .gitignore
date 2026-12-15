@@ -41,3 +41,22 @@ docs/evidence/
 
 # Official IBGE reference library distributed with the application.
 !src/icv_geo/dashboard/boundaries/*.zip
+
+# Dados locais, backups do banco e componentes de bases de trabalho
+*.dump
+*.backup
+*.sqlite3
+*.sqlite3-*
+*.db-wal
+*.db-shm
+*.gdb/
+*.qgz
+*.sbn
+*.sbx
+*.shp.xml
+*.qix
+*.kmz
+*.pfx
+*.p12
+*.pgpass
+pgpass.conf

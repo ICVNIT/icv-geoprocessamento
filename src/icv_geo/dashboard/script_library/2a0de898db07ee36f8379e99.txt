@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model19(br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_2_="br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento", Autos_de_Infração_BR_ICMBio_pontos_="br_icmbio_autos_infracao_20260317_pontos_desmatamento", Autos_de_Infração_BR_IBAMA_pontos_="br_ibama_autos_infracao_20260317_pontos_desmatamento", federais="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\icmbio_repair_CopyFeat_Merge", ufs="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\merge_ufs_repair_Erase_CopyFeatures", Output_Dataset_2_="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\merge_ufs_repair_Erase_Merge"):  # 00 - BRASIL AUTOS DE INFRAÇÃO pontos
+def Model19(br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_2_="br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento", Autos_de_Infração_BR_ICMBio_pontos_="br_icmbio_autos_infracao_20260317_pontos_desmatamento", Autos_de_Infração_BR_IBAMA_pontos_="br_ibama_autos_infracao_20260317_pontos_desmatamento", federais="referencias/base.gdb/icmbio_repair_CopyFeat_Merge", ufs="referencias/base.gdb/merge_ufs_repair_Erase_CopyFeatures", Output_Dataset_2_="referencias/base.gdb/merge_ufs_repair_Erase_Merge"):  # 00 - BRASIL AUTOS DE INFRAÇÃO pontos
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -16,7 +16,7 @@ def Model19(br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_2_
     br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento = arcpy.management.RepairGeometry(in_features=br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_2_.__str__().format(**locals(),**globals())if isinstance(br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_2_, str) else br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_2_)[0]
 
     # Process: Copy Features (CopyFeatures) (management)
-    Output_Feature_Class_3_ = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_CopyFeatures"
+    Output_Feature_Class_3_ = "referencias/base.gdb/br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_CopyFeatures"
     arcpy.management.CopyFeatures(in_features=br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento, out_feature_class=Output_Feature_Class_3_)
 
     # Process: Repair Geometry (2) (RepairGeometry) (management)
@@ -27,7 +27,7 @@ def Model19(br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_2_
     arcpy.management.CopyFeatures(in_features=Repaired_Input_Features_2_, out_feature_class=icmbio_repair)
 
     # Process: Copy Features (4) (CopyFeatures) (management)
-    Output_Feature_Class = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\icmbio_repair_CopyFeatures"
+    Output_Feature_Class = "referencias/base.gdb/icmbio_repair_CopyFeatures"
     arcpy.management.CopyFeatures(in_features=icmbio_repair, out_feature_class=Output_Feature_Class)
 
     # Process: Repair Geometry (3) (RepairGeometry) (management)
@@ -38,7 +38,7 @@ def Model19(br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_2_
     arcpy.management.CopyFeatures(in_features=Repaired_Input_Features_3_, out_feature_class=ibama_repair)
 
     # Process: Copy Features (5) (CopyFeatures) (management)
-    Output_Feature_Class_2_ = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\ibama_repair_CopyFeatures"
+    Output_Feature_Class_2_ = "referencias/base.gdb/ibama_repair_CopyFeatures"
     arcpy.management.CopyFeatures(in_features=ibama_repair, out_feature_class=Output_Feature_Class_2_)
 
     # Process: Merge (2) (Merge) (management)
@@ -56,5 +56,5 @@ def Model19(br_autos_infracao_março2026_pontos_transp_ativa_ufs_desmatamento_2_
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model19(*argv[1:])

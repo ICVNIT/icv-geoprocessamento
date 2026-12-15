@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model17(Embargos_adm_IMAC_2026_shp_2_="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\AC\\embargo\\Embargos_adm_IMAC_2026.shp", Embargos_ADM_IMAC_2023="BASES POLÍGONOS - ATIVAS\\AC\\Embargos_ADM_IMAC_2023", Embargos_adm_IMAC_2024_2_="BASES POLÍGONOS - ATIVAS\\AC\\Embargos_adm_IMAC_2024", embargos_adm_IMAC_2025_2_="BASES POLÍGONOS - ATIVAS\\AC\\embargos_adm_IMAC_2025", Limites_estado_AC="Limites estaduais\\ac_limites_do_estado_ibge_2024", Data_Base_IMAC_AC_="\"2026-09-01\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", ac_embargos_shp="memory\\embargos_al_copy"):  # 02 - Acre
+def Model17(Embargos_adm_IMAC_2026_shp_2_="referencias/Embargos_adm_IMAC_2026.shp", Embargos_ADM_IMAC_2023="BASES POLÍGONOS - ATIVAS\\AC\\Embargos_ADM_IMAC_2023", Embargos_adm_IMAC_2024_2_="BASES POLÍGONOS - ATIVAS\\AC\\Embargos_adm_IMAC_2024", embargos_adm_IMAC_2025_2_="BASES POLÍGONOS - ATIVAS\\AC\\embargos_adm_IMAC_2025", Limites_estado_AC="Limites estaduais\\ac_limites_do_estado_ibge_2024", Data_Base_IMAC_AC_="\"2026-09-01\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", ac_embargos_shp="memory\\embargos_al_copy"):  # 02 - Acre
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -215,5 +215,5 @@ def format_date(value):
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model17(*argv[1:])

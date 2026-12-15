@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model34(polygons_cipa_2026_2_="BASES POLÍGONOS - ATIVAS\\RR\\polygons_cipa_2026", rr_limites_do_estado_ibge_2024_shp="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\rr_limites_do_estado_ibge_2024.shp", Data_Base_CIPA_RR_="\"2026-09-02\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição="\"Estadual\"", embargoPoint_CopyFeatures="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\auto_infracao_pontos2Point_CopyFeatures_CopyFeatures"):  # 17 - Roraima (poligonos - transp. ativa) CIPA - ok
+def Model34(polygons_cipa_2026_2_="BASES POLÍGONOS - ATIVAS\\RR\\polygons_cipa_2026", rr_limites_do_estado_ibge_2024_shp="referencias/rr_limites_do_estado_ibge_2024.shp", Data_Base_CIPA_RR_="\"2026-09-02\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição="\"Estadual\"", embargoPoint_CopyFeatures="referencias/base.gdb/auto_infracao_pontos2Point_CopyFeatures_CopyFeatures"):  # 17 - Roraima (poligonos - transp. ativa) CIPA - ok
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -228,7 +228,7 @@ def format_data(d):
     embargos_RR_CIPA_poligono_shp_29_ = arcpy.management.CalculateField(in_table=embargos_RR_CIPA_poligono_shp_28_, field="jurisdicti", expression=Jurisdição.__str__().format(**locals(),**globals())if isinstance(Jurisdição, str) else Jurisdição, expression_type="VB")[0]
 
     # Process: Copy Features (2) (CopyFeatures) (management)
-    Output_Feature_Class = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\auto_infracao_pontos2Point_CopyFeatures_CopyFeatures"
+    Output_Feature_Class = "referencias/base.gdb/auto_infracao_pontos2Point_CopyFeatures_CopyFeatures"
     arcpy.management.CopyFeatures(in_features=embargos_RR_CIPA_poligono_shp_29_, out_feature_class=Output_Feature_Class)
 
     # Process: Delete Field (DeleteField) (management)
@@ -236,5 +236,5 @@ def format_data(d):
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model34(*argv[1:])

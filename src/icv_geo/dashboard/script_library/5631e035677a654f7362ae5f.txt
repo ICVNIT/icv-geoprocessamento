@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model1(ASVs_BA="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\202602\\01 - Bases Mapbiomas\\BA\\ASV\\ba_asv_shp\\ato_autorizativo_asv_emitida_publico_inemaPolygon.shp", Limites_estado_BA="Limites estaduais\\ba_limites_do_estado_ibge_2024", Data_Base_INEMA_BA_="\"2026-08-04\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", asvs_inema_ba_shp="memory\\ba_inema_asvs_copy"):  # 04 - Bahia (transp. ativa pol)
+def Model1(ASVs_BA="referencias/ato_autorizativo_asv_emitida_publico_inemaPolygon.shp", Limites_estado_BA="Limites estaduais\\ba_limites_do_estado_ibge_2024", Data_Base_INEMA_BA_="\"2026-08-04\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", asvs_inema_ba_shp="memory\\ba_inema_asvs_copy"):  # 04 - Bahia (transp. ativa pol)
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -128,5 +128,5 @@ def corrigir_data(valor):
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model1(*argv[1:])

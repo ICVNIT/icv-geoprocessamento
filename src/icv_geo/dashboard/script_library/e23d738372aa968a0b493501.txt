@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model5(Áreas_embargadas_Sema_MT="BASES POLÍGONOS - ATIVAS\\AREAS_EMBARGADAS_SEMA", Áreas_desembargadas_Sema_MT="BASES POLÍGONOS - ATIVAS\\AREAS_DESEMBARGADAS_SEMA", Áreas_embargadas_SIGA_MT="BASES POLÍGONOS - ATIVAS\\AREA_EMBARGADA_SIGA_POLIGONO", Áreas_desembargadas_SIGA_MT="BASES POLÍGONOS - ATIVAS\\AREAS_DESEMBARGADAS_SIGA_POLIGONO", Limites_estado_MT="Limites estaduais\\mt_limites_do_estado_ibge_2024", Data_Base_SEMA_MT_="\"2026-09-01\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", Data_Base_SIGA_MT_="\"2026-09-01\"", Transparência_Ativa_Passiva_SIGA_="\"Ativa\"", Jurisdição_Estadual_Federal_2_="\"Estadual\"", Output_Dataset="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\sema_CopyFeatures_Merge"):  # 10 - Mato Grosso
+def Model5(Áreas_embargadas_Sema_MT="BASES POLÍGONOS - ATIVAS\\AREAS_EMBARGADAS_SEMA", Áreas_desembargadas_Sema_MT="BASES POLÍGONOS - ATIVAS\\AREAS_DESEMBARGADAS_SEMA", Áreas_embargadas_SIGA_MT="BASES POLÍGONOS - ATIVAS\\AREA_EMBARGADA_SIGA_POLIGONO", Áreas_desembargadas_SIGA_MT="BASES POLÍGONOS - ATIVAS\\AREAS_DESEMBARGADAS_SIGA_POLIGONO", Limites_estado_MT="Limites estaduais\\mt_limites_do_estado_ibge_2024", Data_Base_SEMA_MT_="\"2026-09-01\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", Data_Base_SIGA_MT_="\"2026-09-01\"", Transparência_Ativa_Passiva_SIGA_="\"Ativa\"", Jurisdição_Estadual_Federal_2_="\"Estadual\"", Output_Dataset="referencias/base.gdb/sema_CopyFeatures_Merge"):  # 10 - Mato Grosso
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -39,7 +39,7 @@ def Model5(Áreas_embargadas_Sema_MT="BASES POLÍGONOS - ATIVAS\\AREAS_EMBARGADA
     areas_embargadas_siga_mt_1_, Output_Layer_Names_2_, Count_2_ = arcpy.management.SelectLayerByLocation(in_layer=[embargos_mt_siga_erase_shp_2_], select_features=Limites_estado_MT.__str__().format(**locals(),**globals())if isinstance(Limites_estado_MT, str) else Limites_estado_MT, selection_type="NEW_SELECTION")
 
     # Process: Copy Features 1 (CopyFeatures) (management)
-    areas_embargadas_sema_mt_3_ = "C:\\Users\\ICV\\Downloads\\sema.shp"
+    areas_embargadas_sema_mt_3_ = "referencias/sema.shp"
     arcpy.management.CopyFeatures(in_features=areas_embargadas_sema_mt_2_, out_feature_class=areas_embargadas_sema_mt_3_)
 
     # Process: Repair Geometry (RepairGeometry) (management)
@@ -173,11 +173,11 @@ def format_embargo_text(value):
     mt_embargos_sema_shp = arcpy.management.DeleteField(in_table=embargos_mt_sema_shp_27_, drop_field=["detentor", "cpf_cnpj_d", "source", "uf", "source_cod", "src_cd_pro", "descriptio", "embargo_dt", "charged_at", "dat_d_base", "transparen", "embarg_are", "jurisdicti"], method="KEEP_FIELDS")[0]
 
     # Process: Copy Features (3) (CopyFeatures) (management)
-    sema_CopyFeatures = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\sema_CopyFeatures"
+    sema_CopyFeatures = "referencias/base.gdb/sema_CopyFeatures"
     arcpy.management.CopyFeatures(in_features=mt_embargos_sema_shp, out_feature_class=sema_CopyFeatures)
 
     # Process: Copy Features (2) (CopyFeatures) (management)
-    areas_embargadas_siga_mt_2_ = "C:\\Users\\ICV\\Downloads\\siga.shp"
+    areas_embargadas_siga_mt_2_ = "referencias/siga.shp"
     arcpy.management.CopyFeatures(in_features=areas_embargadas_siga_mt_1_, out_feature_class=areas_embargadas_siga_mt_2_)
 
     # Process: Repair Geometry (6) (RepairGeometry) (management)
@@ -385,7 +385,7 @@ def format_embargo_date(value):
     mt_embargos_siga_shp_2_ = arcpy.management.DeleteField(in_table=embargos_mt_siga_shp_27_, drop_field=["detentor", "cpf_cnpj_d", "source", "uf", "source_cod", "src_cd_pro", "descriptio", "embargo_dt", "charged_at", "dat_d_base", "transparen", "embarg_are", "jurisdicti"], method="KEEP_FIELDS")[0]
 
     # Process: Copy Features (CopyFeatures) (management)
-    SIGA_Feature_Class = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\siga_CopyFeatures"
+    SIGA_Feature_Class = "referencias/base.gdb/siga_CopyFeatures"
     arcpy.management.CopyFeatures(in_features=mt_embargos_siga_shp_2_, out_feature_class=SIGA_Feature_Class)
 
     # Process: Merge (Merge) (management)
@@ -393,5 +393,5 @@ def format_embargo_date(value):
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model5(*argv[1:])

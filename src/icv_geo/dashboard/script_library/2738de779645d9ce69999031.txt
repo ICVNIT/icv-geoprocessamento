@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model34(Autos_de_Infração="BASES POLÍGONOS - ATIVAS\\GO\\vw_autos_ina_sga_poligono_publico_rev", Limites_estado="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\go_limites_do_estado_ibge_2024.shp", Data_Base_SEMAD_GO_="\"2026-05-06\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", autos_de_infracao_31_="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\vw_autos_ina_sga_poligono_publico_CopyFeatures", poligonos_filtrados="memory\\layer_filtrados", poligonos_nao_filtrados="memory\\layer_nao_filtrados"):  # 08 - Goiás (polígonos - transp. ativa) - com filtro
+def Model34(Autos_de_Infração="BASES POLÍGONOS - ATIVAS\\GO\\vw_autos_ina_sga_poligono_publico_rev", Limites_estado="referencias/go_limites_do_estado_ibge_2024.shp", Data_Base_SEMAD_GO_="\"2026-05-06\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", autos_de_infracao_31_="referencias/base.gdb/vw_autos_ina_sga_poligono_publico_CopyFeatures", poligonos_filtrados="memory\\layer_filtrados", poligonos_nao_filtrados="memory\\layer_nao_filtrados"):  # 08 - Goiás (polígonos - transp. ativa) - com filtro
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -16,7 +16,7 @@ def Model34(Autos_de_Infração="BASES POLÍGONOS - ATIVAS\\GO\\vw_autos_ina_sga
     autos_de_infracao, output_feature, Count = arcpy.management.SelectLayerByLocation(in_layer=[Autos_de_Infração], select_features=Limites_estado.__str__().format(**locals(),**globals())if isinstance(Limites_estado, str) else Limites_estado)
 
     # Process: Copy Features (CopyFeatures) (management)
-    Output_Feature_Class = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\vw_autos_ina_sga_poligono_publico_CopyFeatures"
+    Output_Feature_Class = "referencias/base.gdb/vw_autos_ina_sga_poligono_publico_CopyFeatures"
     arcpy.management.CopyFeatures(in_features=autos_de_infracao, out_feature_class=Output_Feature_Class)
 
     # Process: Repair Geometry (RepairGeometry) (management)
@@ -263,5 +263,5 @@ AND
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model34(*argv[1:])

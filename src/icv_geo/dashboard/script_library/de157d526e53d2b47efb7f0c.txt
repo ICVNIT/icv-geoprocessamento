@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model4(Áreas_embargadas_GO="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\GO\\embargo\\vw_embargo_ina_sga_poligono_publico.shp", Áreas_desembargadas_GO="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\GO\\desembargo\\vw_desembargos_ina_sga_poligono_publico.shp", Limites_estado_GO="Limites estaduais\\go_limites_do_estado_ibge_2024", Data_Base_SEMAD_GO_="\"2026-09-01\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", go_embargos_shp="memory\\embargos_go_copy"):  # 09 - Goiás
+def Model4(Áreas_embargadas_GO="referencias/vw_embargo_ina_sga_poligono_publico.shp", Áreas_desembargadas_GO="referencias/vw_desembargos_ina_sga_poligono_publico.shp", Limites_estado_GO="Limites estaduais\\go_limites_do_estado_ibge_2024", Data_Base_SEMAD_GO_="\"2026-09-01\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", go_embargos_shp="memory\\embargos_go_copy"):  # 09 - Goiás
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -16,14 +16,14 @@ def Model4(Áreas_embargadas_GO="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025
     areas_embargadas_go_repair = arcpy.management.RepairGeometry(in_features=Áreas_embargadas_GO.__str__().format(**locals(),**globals())if isinstance(Áreas_embargadas_GO, str) else Áreas_embargadas_GO)[0]
 
     # Process: Copy Features (3) (CopyFeatures) (management)
-    Output_Feature_Class_2_ = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\vw_embargo_ina_sga_poligono_publico_CopyFeatures"
+    Output_Feature_Class_2_ = "referencias/base.gdb/vw_embargo_ina_sga_poligono_publico_CopyFeatures"
     arcpy.management.CopyFeatures(in_features=areas_embargadas_go_repair, out_feature_class=Output_Feature_Class_2_)
 
     # Process: Repair Geometry (3) (RepairGeometry) (management)
     areas_desembargadas_go_repair = arcpy.management.RepairGeometry(in_features=Áreas_desembargadas_GO.__str__().format(**locals(),**globals())if isinstance(Áreas_desembargadas_GO, str) else Áreas_desembargadas_GO)[0]
 
     # Process: Copy Features (2) (CopyFeatures) (management)
-    Output_Feature_Class = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\vw_desembargos_ina_sga_poligono_publico_CopyFeatures"
+    Output_Feature_Class = "referencias/base.gdb/vw_desembargos_ina_sga_poligono_publico_CopyFeatures"
     arcpy.management.CopyFeatures(in_features=areas_desembargadas_go_repair, out_feature_class=Output_Feature_Class)
 
     # Process: Erase (Erase) (analysis)
@@ -148,5 +148,5 @@ def format_date(value):
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model4(*argv[1:])

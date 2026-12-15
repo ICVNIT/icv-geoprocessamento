@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model29(ap_autos_xlsx_rev="BASES PONTOS - ATIVAS\\AP\\ap_autos_xlsx_rev", Raio_Buffer_="60 Meters", Limites_estado_AM="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\am_limites_do_estado_ibge_2024.shp", Data_Base_IPAAM_AM_="\"2026-03-17\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Estadual\"", poligonos_filtrados="memory\\outputs", poligonos_nao_filtrados="memory\\outputs"):  # 16 - Amapá - (pontos - Transp. ativa) - com filtro
+def Model29(ap_autos_xlsx_rev="BASES PONTOS - ATIVAS\\AP\\ap_autos_xlsx_rev", Raio_Buffer_="60 Meters", Limites_estado_AM="referencias/am_limites_do_estado_ibge_2024.shp", Data_Base_IPAAM_AM_="\"2026-03-17\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Estadual\"", poligonos_filtrados="memory\\outputs", poligonos_nao_filtrados="memory\\outputs"):  # 16 - Amapá - (pontos - Transp. ativa) - com filtro
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -236,5 +236,5 @@ AND
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model29(*argv[1:])

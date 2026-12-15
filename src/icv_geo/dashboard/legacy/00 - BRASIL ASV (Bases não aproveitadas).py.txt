@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model14(ASVs_BR="POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\BR\\sinaflor_proj_externo_merge_a", Limites_Biomas_Brasil="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\02 - Limites Biomas\\lm_bioma_250.shp", br_asvs_bases_nao_utilizadas="memory\\br_asvs_bases_nao_utilizadas"):  # 00 - BRASIL ASV (Bases não aproveitadas)
+def Model14(ASVs_BR="POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\BR\\sinaflor_proj_externo_merge_a", Limites_Biomas_Brasil="referencias/lm_bioma_250.shp", br_asvs_bases_nao_utilizadas="memory\\br_asvs_bases_nao_utilizadas"):  # 00 - BRASIL ASV (Bases não aproveitadas)
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -45,5 +45,5 @@ def Model14(ASVs_BR="POLÍGONOS\\BASES POLÍGONOS - ATIVAS\\BR\\sinaflor_proj_ex
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model14(*argv[1:])

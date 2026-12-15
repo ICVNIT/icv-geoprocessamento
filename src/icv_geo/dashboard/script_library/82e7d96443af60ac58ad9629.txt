@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model42(SC_Pontos="BASES PONTOS - ATIVAS\\SC\\autorizacao_cortePoint", Limites_estado_SC="Limites estaduais\\sc_limites_do_estado_ibge_2024", Data_Base_IMA_SC_="\"2026-03-30\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Estadual\"", sc_asvs_pontos_shp="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\sc_asvs_buff_60m_SpatialJoin_CopyFeatures"):  # 20 - Santa Catarina (Transp. ativa ponto)
+def Model42(SC_Pontos="BASES PONTOS - ATIVAS\\SC\\autorizacao_cortePoint", Limites_estado_SC="Limites estaduais\\sc_limites_do_estado_ibge_2024", Data_Base_IMA_SC_="\"2026-03-30\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Estadual\"", sc_asvs_pontos_shp="referencias/base.gdb/sc_asvs_buff_60m_SpatialJoin_CopyFeatures"):  # 20 - Santa Catarina (Transp. ativa ponto)
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -28,7 +28,7 @@ def Model42(SC_Pontos="BASES PONTOS - ATIVAS\\SC\\autorizacao_cortePoint", Limit
     sc_asvs_buff_60m_select_shp, Output_Layer_Names, Count = arcpy.management.SelectLayerByLocation(in_layer=[sc_asvs_buff_60m_SpatialJoin], select_features=Limites_estado_SC.__str__().format(**locals(),**globals())if isinstance(Limites_estado_SC, str) else Limites_estado_SC)
 
     # Process: Copy Features (CopyFeatures) (management)
-    Output_Feature_Class = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\sc_asvs_buff_60m_SpatialJoin_CopyFeatures"
+    Output_Feature_Class = "referencias/base.gdb/sc_asvs_buff_60m_SpatialJoin_CopyFeatures"
     arcpy.management.CopyFeatures(in_features=sc_asvs_buff_60m_select_shp, out_feature_class=Output_Feature_Class)
 
     # Process: Repair Geometry (RepairGeometry) (management)
@@ -137,5 +137,5 @@ def Model42(SC_Pontos="BASES PONTOS - ATIVAS\\SC\\autorizacao_cortePoint", Limit
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model42(*argv[1:])

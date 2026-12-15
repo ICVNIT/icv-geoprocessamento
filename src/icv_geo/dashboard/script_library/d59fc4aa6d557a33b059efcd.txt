@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model28(main_adm_auto_infracao_rev="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\01.DADOS EXTRAÍDOS DOS SISTEMAS DE TRANSPARÊNCIA ATIVA\\BRA\\autos\\adm_auto_infracao_p.gpkg\\main.adm_auto_infracao_rev", Raio_Buffer_="60 Meters", Limites_território_nacional="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\01 - Limites_UFs\\br_limites_territorio_nacional_ibge_2024.shp", Data_Base_IBAMA_PAMGIA_BR_="\"2026-04-16\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Federal\"", poligonos_filtrados="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\04.PROCESSAMENTO\\03 - AUTOS DE INFRAÇÃO\\ibama.gdb\\br_ibama_autos_infracao_20260317_pontos_filtrados", poligonos_nao_filtrados="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\RAD_2025\\04.PROCESSAMENTO\\03 - AUTOS DE INFRAÇÃO\\ibama.gdb\\br_ibama_autos_infracao_20260317_pontos_nao_filtrados.shp"):  # 13 - IBAMA Pamgia (pontos) - com filtro
+def Model28(main_adm_auto_infracao_rev="referencias/main.adm_auto_infracao_rev", Raio_Buffer_="60 Meters", Limites_território_nacional="referencias/br_limites_territorio_nacional_ibge_2024.shp", Data_Base_IBAMA_PAMGIA_BR_="\"2026-04-16\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Federal\"", poligonos_filtrados="referencias/base.gdb/br_ibama_autos_infracao_20260317_pontos_filtrados", poligonos_nao_filtrados="referencias/base.gdb/br_ibama_autos_infracao_20260317_pontos_nao_filtrados.shp"):  # 13 - IBAMA Pamgia (pontos) - com filtro
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -336,5 +336,5 @@ AND
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model28(*argv[1:])

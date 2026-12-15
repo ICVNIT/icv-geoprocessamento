@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model14(Autos_2022a2023_final_merge="BASES PONTOS - ATIVAS\\TO\\Autos_2022a2023_final_merge", Raio_Buffer_="60 Meters", to_limites_do_estado_ibge_2024="Limites estaduais\\to_limites_do_estado_ibge_2024", Data_Base_NATURATINS_TO_="\"2026-03-17\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Estadual\"", autos_de_infracao_to_naturatins_pontos_shp_28_="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\to_autos_de_infracao_buff_60m_spt_join__CopyFeatures1", poligonos_filtrados="memory\\outputs", poligonos_nao_filtrados="memory\\outputs"):  # 12 - Tocantins (pontos)
+def Model14(Autos_2022a2023_final_merge="BASES PONTOS - ATIVAS\\TO\\Autos_2022a2023_final_merge", Raio_Buffer_="60 Meters", to_limites_do_estado_ibge_2024="Limites estaduais\\to_limites_do_estado_ibge_2024", Data_Base_NATURATINS_TO_="\"2026-03-17\"", Transparência_Ativa_Passiva_="\"Ativa\"", Buffer_Raio_="\"60 m\"", Jurisdição="\"Estadual\"", autos_de_infracao_to_naturatins_pontos_shp_28_="referencias/base.gdb/to_autos_de_infracao_buff_60m_spt_join__CopyFeatures1", poligonos_filtrados="memory\\outputs", poligonos_nao_filtrados="memory\\outputs"):  # 12 - Tocantins (pontos)
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -24,7 +24,7 @@ def Model14(Autos_2022a2023_final_merge="BASES PONTOS - ATIVAS\\TO\\Autos_2022a2
     to_autos_de_infracao_buff_605, Output_Layer_Names, Count = arcpy.management.SelectLayerByLocation(in_layer=[to_autos_de_infracao_buff_60m_spt_join_shp], select_features=to_limites_do_estado_ibge_2024.__str__().format(**locals(),**globals())if isinstance(to_limites_do_estado_ibge_2024, str) else to_limites_do_estado_ibge_2024)
 
     # Process: Copy Features (5) (CopyFeatures) (management)
-    Output_Feature_Class_3_ = "D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb\\to_autos_de_infracao_buff_60m_spt_join__CopyFeatures1"
+    Output_Feature_Class_3_ = "referencias/base.gdb/to_autos_de_infracao_buff_60m_spt_join__CopyFeatures1"
     arcpy.management.CopyFeatures(in_features=to_autos_de_infracao_buff_605, out_feature_class=Output_Feature_Class_3_)
 
     # Process: Repair Geometry (RepairGeometry) (management)
@@ -281,5 +281,5 @@ AND
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model14(*argv[1:])

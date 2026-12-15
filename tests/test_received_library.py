@@ -34,6 +34,7 @@ def test_catalog_download_integrity_and_blocked_statuses():
     assert any(r['uf'] == 'GO' and r['geometry'] == 'Pontos' and r['status'] == 'pending' for r in rows)
     assert any(r['uf'] == 'RO' and r['status'] == 'unfinished' for r in rows)
     for row in rows:
+        assert row['original_sha256'][:24] == row['id']
         assert script_library.script(row['id'])[0].exists()
         if row['status'] == 'implemented':
             assert row['workflow']
@@ -96,3 +97,11 @@ def test_library_api_csrf_download_and_import(tmp_path):
         json=dict(uf='MG', source='ASVs FEAM', month='2026-09'))
     assert response.status_code == 201
     assert client.get('/api/loads').json['loads'][0]['source'] == 'ASVs FEAM'
+
+
+def test_public_library_omits_local_paths():
+    local = re.compile(rb"(?i)(?:[a-z]:[\\/]|/home/|/users/|\\\\\\\\[^\\\s]+\\\\)")
+    root = script_library.DIRECTORY
+    for file in [*root.iterdir(), *root.with_name('legacy').iterdir()]:
+        if file.suffix in {'.txt', '.json'}:
+            assert not local.search(file.read_bytes()), file.name

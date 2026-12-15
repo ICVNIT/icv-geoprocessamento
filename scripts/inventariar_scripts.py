@@ -3,11 +3,25 @@ import argparse
 import ast
 import hashlib
 import json
+import re
 import unicodedata
 from pathlib import Path
 
 from icv_geo.dashboard.recipes import RECIPES
 from icv_geo.dashboard.recipe_sources import SCRIPT_HASHES
+
+
+def public_reference(value):
+    """Substitui pastas locais em parâmetros e mapeamentos de campos do ArcGIS."""
+    def relative(match):
+        parts = re.split(r'[\\/]+', match.group().rstrip('\\/'))
+        if parts[-1].lower().endswith('.gdb'):
+            return 'referencias/base.gdb'
+        if len(parts) > 2 and parts[-2].lower().endswith('.gdb'):
+            return 'referencias/base.gdb/' + parts[-1]
+        return 'referencias/' + parts[-1]
+
+    return re.sub(r"""[A-Za-z]:[\\/]+[^"',;\r\n]*""", relative, value)
 
 
 def normalized(value):
@@ -69,7 +83,7 @@ def generate(folders, destination):
             if isinstance(node, ast.FunctionDef):
                 for arg, value in zip(node.args.args[-len(node.args.defaults):], node.args.defaults):
                     if isinstance(value, ast.Constant):
-                        parameters.append({'name': arg.arg, 'reference': str(value.value)})
+                        parameters.append({'name': arg.arg, 'reference': public_reference(str(value.value))})
         workflow = None
         for key, spec in RECIPES.items():
             names = [spec['script']]
@@ -89,8 +103,10 @@ def generate(folders, destination):
         elif state == 'GO' and theme == 'Embargos' and geometry == 'Pontos' and not workflow:
             status, note = 'pending', 'Incluído na migração por autorização do responsável. Requer buffers de 60 m, desembargos em pontos e conferência da junção espacial.'
         identifier = digest[:24]
-        (destination / (identifier + '.txt')).write_bytes(data)
-        rows[digest] = dict(id=identifier, name=p.name, sha256=digest, uf=state,
+        published = public_reference(data.decode('utf-8')).encode('utf-8')
+        (destination / (identifier + '.txt')).write_bytes(published)
+        rows[digest] = dict(id=identifier, name=p.name, sha256=hashlib.sha256(published).hexdigest(),
+            original_sha256=digest, uf=state,
             theme=theme, geometry=geometry, operations=calls, parameters=parameters,
             workflow=workflow, status=status, note=note, origins=[rel])
     result = sorted(rows.values(), key=lambda r: (r['uf'] != 'BRA', r['uf'], r['theme'], r['name']))

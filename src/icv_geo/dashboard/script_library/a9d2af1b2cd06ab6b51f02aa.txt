@@ -6,7 +6,7 @@ import arcpy
 from sys import argv
 
 #For inline variable substitution, parameters passed as a String are evaluated using locals(), globals() and isinstance(). To override, substitute values directly.
-def Model3(Áreas_embargadas_ES="D:\\Mapbiomas_Alerta\\02 - Shapefiles\\202602\\01 - Bases Mapbiomas\\ES\\fiscalizações_rev.shp", Limites_estado_ES="Limites estaduais\\es_limites_do_estado_ibge_2024", Data_Base_IDAF_ES_="\"2026-09-01\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", es_embargos_shp="memory\\embargos_es_copy"):  # 08 - Espirito Santo
+def Model3(Áreas_embargadas_ES="referencias/fiscalizações_rev.shp", Limites_estado_ES="Limites estaduais\\es_limites_do_estado_ibge_2024", Data_Base_IDAF_ES_="\"2026-09-01\"", Transparência_Ativa_Passiva_="\"Ativa\"", Jurisdição_Estadual_Federal_="\"Estadual\"", es_embargos_shp="memory\\embargos_es_copy"):  # 08 - Espirito Santo
 
     # To allow overwriting outputs change overwriteOutput option to True.
     arcpy.env.overwriteOutput = False
@@ -127,5 +127,5 @@ def format_date(value):
 
 if __name__ == '__main__':
     # Global Environment settings
-    with arcpy.EnvManager(scratchWorkspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb", workspace="D:\\Mapbiomas_Alerta\\00 - ArcPro\\Mapbiomas_Alerta\\Mapbiomas_Alerta.gdb"):
+    with arcpy.EnvManager(scratchWorkspace="referencias/base.gdb", workspace="referencias/base.gdb"):
         Model3(*argv[1:])
