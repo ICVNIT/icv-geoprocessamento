@@ -89,3 +89,26 @@ def test_refuses_unexpected_paths(tmp_path, name):
     with pytest.raises(ValueError):
         u.unpack(stream, tmp_path / "app")
     assert not (tmp_path / "app").exists()
+
+
+def test_github_limit_message_uses_local_time(monkeypatch):
+    now = int(u.datetime(2026, 12, 15, 18, 14).timestamp())
+    monkeypatch.setattr(u, "time", lambda: now)
+    headers = {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": str(now + 2140)}
+    message = u.http_message(u.HTTPError(u.API, 403, "", headers, None))
+    assert "Limite" in message and "18:49:40" in message and "continuar" in message
+    headers["Retry-After"] = "60"
+    assert "18:15:00" in u.http_message(u.HTTPError(u.API, 429, "", headers, None))
+    headers["Retry-After"] = "21600"
+    assert "16/12" in u.http_message(u.HTTPError(u.API, 429, "", headers, None))
+
+
+def test_github_access_denied_and_invalid_deadlines():
+    denied = u.http_message(u.HTTPError(u.API, 403, "", {}, None))
+    assert "403" in denied and "Limite" not in denied
+    for headers in [
+        {},
+        {"Retry-After": "?"},
+        {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1"},
+    ]:
+        assert "alguns minutos" in u.http_message(u.HTTPError(u.API, 429, "", headers, None))

@@ -1,5 +1,7 @@
 """Atualizações do desktop em pastas isoladas, sem sobrescrever o acervo."""
 
+from datetime import datetime
+from time import time
 import hashlib
 import json
 import os
@@ -173,6 +175,49 @@ def install(home, release, notify):
             raise
 
 
+def http_message(error):
+    headers = error.headers or {}
+    retry = headers.get("Retry-After")
+    exhausted = headers.get("X-RateLimit-Remaining") == "0"
+    if error.code == 429 or (error.code == 403 and (exhausted or retry)):
+        now = int(time())
+        try:
+            deadline = (
+                now + int(retry)
+                if retry
+                else int(headers.get("X-RateLimit-Reset") or 0)
+                if exhausted
+                else 0
+            )
+            when = datetime.fromtimestamp(deadline)
+            pattern = (
+                "%H:%M:%S"
+                if when.date() == datetime.fromtimestamp(now).date()
+                else "%d/%m às %H:%M:%S"
+            )
+            advice = (
+                "Tente novamente após " + when.strftime(pattern) + " (hora local)."
+                if deadline > now
+                else "Tente novamente em alguns minutos."
+            )
+        except (OSError, ValueError, OverflowError):
+            advice = "Tente novamente em alguns minutos."
+        return (
+            "Limite de consultas ao GitHub atingido. "
+            + advice
+            + " Você pode continuar usando o aplicativo."
+        )
+    if error.code == 403:
+        return "O GitHub recusou o acesso às atualizações (403). Confira a permissão de acesso pela rede."
+    if error.code == 404:
+        return (
+            "Nenhuma versão publicada disponível."
+            if error.url == API
+            else "Pacote de atualização não encontrado no GitHub."
+        )
+    return f"Falha ao consultar o GitHub (HTTP {error.code}). Tente novamente mais tarde."
+
+
 class Updates:
     def __init__(self, home):
         self.home = home
@@ -199,11 +244,8 @@ class Updates:
                 else "Nenhuma versão mais recente."
             )
         except HTTPError as error:
-            self.message = (
-                "Nenhuma versão publicada disponível."
-                if error.code == 404
-                else "GitHub indisponível. Tente novamente mais tarde."
-            )
+            self.message = http_message(error)
+            error.close()
         except OSError as error:
             self.message = (
                 "Verifique a internet e tente novamente."
