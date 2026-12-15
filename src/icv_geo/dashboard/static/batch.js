@@ -226,6 +226,38 @@
      await refresh();
    }
  });
+ async function resumeText(groups){
+   if(running||!finished||!groups.length)return;
+   running=true;
+   try{
+     await task('Retomando fluxos…',async()=>{
+       let completed=0;
+       try{
+         for(const [index,group] of groups.entries()){
+           if(!group.every(r=>r.selected&&r.pendingText&&!r.done&&!r.error))continue;
+           $('#busy-label').textContent=`Processando fluxo ${index+1} de ${groups.length} · ${flow(group[0]).label}`;
+           for(const r of group)r.pendingText=false;
+           try{
+             await processGroup(group,true);
+             completed++;
+           }catch(error){
+             for(const r of group){
+               r.error=true;
+               r.status='Importado · '+error.message;
+             }
+           }
+         }
+       }finally{
+         showResults();
+         await refresh();
+       }
+       const failed=groups.length-completed;
+       toast(`${completed} de ${groups.length} fluxos concluídos.`+(failed?' Confira as pendências na tabela ou no CSV.':''),!!failed);
+     });
+   }finally{
+     running=false;
+   }
+ }
  function showResults(){
      draw();
      const list=selectedRows();
@@ -233,7 +265,27 @@
      el('count').textContent=`${success} de ${list.length} arquivos ${mode()?'processados':'validados'} · ${list.length-success} para revisar`;
      el('info').textContent='Consulte as cargas em Bases e cargas. Cada resultado fica na primeira entrada principal do fluxo.';
      el('text-review').replaceChildren();
-     for(const group of groupRows(list.filter(r=>r.pendingText))){
+     const pending=groupRows(list).filter(group=>group.every(r=>r.pendingText&&!r.done&&!r.error));
+     if(pending.length>1){
+       const summary=document.createElement('div');
+       summary.className='batch-pick';
+       const title=document.createElement('strong');
+       title.textContent=`${pending.length} fluxos aguardam revisão de acentuação`;
+       const hint=document.createElement('p');
+       hint.textContent='Continue todos com uma única confirmação ou revise cada fluxo abaixo. Outros erros continuam pendentes.';
+       const resume=document.createElement('button');
+       resume.id='batch-continue-all';
+       resume.className='primary';
+       resume.textContent=`Continuar todos os fluxos (${pending.length})`;
+       resume.onclick=()=>{
+         if(running)return;
+         const message=`Continuar os ${pending.length} fluxos com alerta de acentuação?\n\nOs textos serão mantidos sem correção. Trechos ilegíveis podem aparecer como �. Os arquivos originais serão preservados.\n\nOs fluxos já concluídos não serão repetidos.`;
+         if(confirm(message))resumeText(pending);
+       };
+       summary.append(title,hint,resume);
+       el('text-review').append(summary);
+     }
+     for(const group of pending){
        const panel=document.createElement('div');
        panel.className='batch-pick';
        const title=document.createElement('strong');
@@ -247,14 +299,7 @@
        const run=document.createElement('button');
        run.className='primary';run.disabled=true;run.textContent='Continuar este fluxo';
        check.onchange=()=>{run.disabled=!check.checked};
-       run.onclick=()=>task('Processando '+flow(group[0]).label,async()=>{
-         if(!check.checked||running||!group[0].pendingText)return;
-         running=true;
-         for(const r of group)r.pendingText=false;
-         try{await processGroup(group,true)}
-         catch(e){for(const r of group){r.error=true;r.status='Importado · '+e.message}}
-         finally{running=false;showResults();await refresh()}
-       });
+       run.onclick=()=>{if(check.checked)resumeText([group])};
        panel.append(title,detail,label,run);
        el('text-review').append(panel);
      }
