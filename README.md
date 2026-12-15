@@ -1,25 +1,63 @@
-# ICV — Gestão de bases geoespaciais
+# ICV · Gestão de bases geoespaciais
 
-Aplicação local para importar, validar e processar bases geoespaciais do ICV, com prévia em mapa, relatórios, histórico mensal e envio dos resultados ao PostgreSQL/PostGIS. Os fluxos disponíveis estão em homologação pelo ICV.
+**Instituto Centro de Vida (ICV) · MapBiomas Alerta Fase 2 / IAMAP**
 
-## Instalação e acesso
+Aplicação local para preparar e acompanhar bases estaduais e federais de autorizações de supressão de vegetação (ASVs), embargos e autos de infração. A equipe pode comparar os dados recebidos com os resultados do processamento, conferir alterações no mapa e acompanhar as cargas por mês.
 
-**Pacote Windows:** extraia a pasta completa e abra `ICV_Gestao_de_Bases.exe`. Mantenha a pasta `_internal` junto ao executável. Não é necessário instalar Python.
+[**Baixar para Windows**](https://github.com/ICVNIT/icv-geoprocessamento/releases/latest) · [Primeiros passos](#primeiros-passos) · [Metodologia](#metodologia) · [Segurança](SECURITY.md)
 
-A partir da v0.3.30, abra sempre o executável da pasta principal. Ele consulta as [versões publicadas](https://github.com/ICVNIT/icv-geoprocessamento/releases/latest) ao iniciar. Se houver uma versão mais recente, aguarde a confirmação em Configurações e reabra o programa. A pasta de versões `.icv-versoes` fica ao lado do executável.
+> **Em validação pelo ICV.** Os fluxos estão disponíveis para testes. A homologação dos resultados depende da conferência de cada fonte.
 
-**Código-fonte no Windows:** instale Python 3.11 ou superior. Na pasta do projeto, execute `Instalar_dashboard.cmd` uma vez. Depois, use `Abrir_dashboard.cmd` para abrir a aplicação no navegador.
+![Visão geral com nove cargas de demonstração, filtros por mês, fonte e estado e atalhos para revisão](docs/imagens/visao-geral.png)
 
-Para enviar resultados ao banco, tenha acesso a um PostgreSQL com PostGIS habilitado e informe a conexão na tela **Configurações**. O banco é instalado separadamente.
+*Painel da versão 0.3.33 com dados fictícios de Goiás, Mato Grosso e Minas Gerais.*
 
-Preserve a pasta do acervo: ela guarda os arquivos e o histórico local da aplicação.
+## Primeiros passos
 
-## Biblioteca de fluxos 0.3.1
+1. Em [Versões publicadas](https://github.com/ICVNIT/icv-geoprocessamento/releases/latest), baixe o arquivo **ICV_desktop_v…_completo.zip** na seção **Assets**.
+2. Extraia todo o ZIP para uma pasta com permissão de escrita. Mantenha a pasta `_internal` ao lado de `ICV_Gestao_de_Bases.exe`. O pacote já inclui o Python.
+3. Abra o executável. Se já tiver um acervo, clique em **Selecionar acervo existente** e escolha a pasta que contém `catalog.sqlite`. Clique em **Iniciar aplicação** para abrir o painel no navegador.
+4. Em **Bases e cargas**, escolha **Importar base** para uma camada ou **Importar em lote** para várias. Informe o mês de referência e confira a fonte e a data de obtenção.
+5. Revise os alertas em **Validação**. Confira a prévia do processamento antes de salvar o resultado. Em **Relatórios**, compare as quantidades e áreas antes e depois.
 
-Os 52 fluxos de ASVs/embargos estão disponíveis em **Bases e cargas → Processamento padrão da base** (51 na rotina mensal; AM passiva fora dela). As quatro consolidações nacionais e quatro integrações históricas ficam nos fluxos **BRA**, usando resultados preparados. Aceita também Excel/CSV com coordenadas e vários arquivos da mesma fonte. Homologação por fonte pendente.
+O painel funciona no próprio computador. O PostgreSQL é opcional para a conferência local. Para enviar resultados, instale o PostgreSQL com PostGIS separadamente ou use um servidor existente e configure a conexão em **Configurações**.
 
-A biblioteca pode ser executada por `python -m icv_geo.fluxos_v026`; o nome interno do módulo foi preservado por compatibilidade.
+**Atualizações e acervo.** Abra sempre o executável da pasta principal. Ele consulta as versões publicadas no GitHub ao iniciar. Quando uma atualização estiver pronta, reabra a aplicação. Faça backup do acervo antes de trocar de pasta ou computador.
 
-Autos de infração: 20 fluxos/etapas disponíveis para testes e quatro bloqueados até confirmação do ICV. Consulte `docs/pendencias_autos_icv.md`.
+## Metodologia
 
-Novos envios ao PostgreSQL usam tabelas fixas por tema, com histórico por competência e consultas atuais por UF (por exemplo, `icv.mt_asvs_atual`). Informe o mês da carga. O nome sugerido é usado quando o campo fica vazio. Tabelas de versões anteriores são preservadas e não são migradas automaticamente.
+A **Biblioteca** organiza os fluxos por tema, abrangência e geometria. Selecione a UF ou **BRA** para consultar as entradas exigidas. Os scripts de referência permitem examinar as regras de origem. A aplicação executa as implementações em Python.
+
+![Biblioteca com filtros para pontos e polígonos, fluxos por tema e referências geográficas do IBGE](docs/imagens/biblioteca.png)
+
+| Etapa | O que conferir |
+| --- | --- |
+| Entrada | O acervo preserva o original. A validação verifica o sistema de coordenadas, as geometrias, os campos e a codificação. |
+| Processamento | Cada fonte tem regras próprias de filtragem e tratamento espacial. Os limites estaduais e nacional são do IBGE 2024. A referência de biomas é a camada `lm_bioma_250` do IBGE 2019. |
+| Conferência | A prévia permite comparar geometrias originais e processadas e localizar reparos. Em bases grandes, o mapa pode exibir uma amostra. Os indicadores usam a base completa e sinalizam áreas parciais. |
+| Área e saída | As áreas são calculadas em Albers sobre SIRGAS 2000. A soma por feição pode incluir sobreposições. Os resultados finais dos fluxos são exportados em SIRGAS 2000 (EPSG:4674). |
+
+## Arquitetura e reprodução
+
+O painel web local usa Flask e Waitress. O processamento vetorial usa GeoPandas, Shapely e pyproj. O catálogo SQLite registra as cargas no acervo local. No PostgreSQL/PostGIS, os resultados são organizados por tema, com histórico por competência e consultas por UF, como `icv.mt_asvs_atual`.
+
+<details>
+<summary><strong>Executar pelo código-fonte e testar uma interseção</strong></summary>
+
+No Windows, instale Python 3.11 ou superior. Na raiz do projeto, execute `Instalar_dashboard.cmd` uma vez. Para abrir o painel, execute `Abrir_dashboard.cmd`.
+
+Para testar o processamento vetorial sem banco de dados, execute no PowerShell, na raiz do projeto, após a instalação.
+
+```powershell
+.\.venv\Scripts\icv-geo.exe batch examples/batch.json
+```
+
+O [exemplo sintético](examples/batch.json) cruza dois quadrados de 100 m de lado em SIRGAS 2000 / UTM 21S. A interseção esperada é de **0,50 ha**. Confira o arquivo `intersection.gpkg` na pasta indicada pelo comando. Este teste verifica a operação de interseção isoladamente.
+
+Consulte o [exemplo de configuração dos fluxos](examples/config_fluxos_v031.toml) e os [testes automatizados](tests/) para explorar outras rotinas.
+
+</details>
+
+## Segurança
+
+Use dados fictícios em demonstrações públicas. Mantenha o acervo, as credenciais e os relatórios reais fora do repositório. Consulte a [política de segurança](SECURITY.md) para comunicar uma vulnerabilidade por canal privado.
