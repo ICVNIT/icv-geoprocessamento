@@ -152,7 +152,7 @@ def inspect_frame(frame):
     if frame.crs is None:
         warnings.append("CRS ausente: não será inferido automaticamente.")
     if int((present & ~geom.is_valid).sum()):
-        warnings.append("Há geometrias inválidas; reparo está desativado por padrão.")
+        warnings.append("Há geometrias inválidas no arquivo original.")
     if int((~present).sum()):
         warnings.append("Há geometrias ausentes ou vazias; nenhuma será descartada automaticamente.")
     if int((present & ~bounds_ok).sum()):
@@ -230,6 +230,7 @@ def revalidate(catalog, record, encoding, mapping):
     mapped = map_fields(frame, mapping)
     record["original"] = inspect_frame(frame)
     record["mapping"] = mapping
+    record.pop("validation_error", None)
     record["encoding"] = encoding
     record["mapped_schema"] = inspect_frame(mapped)["schema"]
     record["status"] = "Revisar" if record["original"]["warnings"] else "Validada"
@@ -299,6 +300,10 @@ def public_record(catalog, record):
     baseline = catalog.baseline(record["uf"] + ":" + record["source"])
     current = record.get("mapped_schema") or (record.get("original") or {}).get("schema", {})
     result["diff"] = schema_diff(current, baseline["schema"] if baseline else None)
+    from .validation import checked_copy, validation_state
+    result["validation_state"] = validation_state(catalog, record, result["diff"])
+    if not checked_copy(catalog, record):
+        result.pop("validation_copy", None)
     result["defaults"] = resolve(catalog, record)
     result["baseline_id"] = baseline["load_id"] if baseline else None
     return result

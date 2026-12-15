@@ -31,7 +31,7 @@
  function check(){
    const chosen=selectedRows(), groups=groupRows(chosen);
    el('count').textContent=`${chosen.length} de ${rows.length} arquivos selecionados`;
-   el('ok').parentElement.hidden=!mode();
+
    el('start').textContent=mode()?'Importar e processar':'Importar e validar';
    let error=!chosen.length?'Selecione ao menos uma base.':!el('month').value?'Informe a competência.':
      chosen.some(r=>!flow(r))?'Escolha o fluxo dos arquivos selecionados.':'';
@@ -48,7 +48,7 @@
      const w=flows.find(item=>item.id===key);
      return (w?.label||'Arquivo sem fluxo')+' — '+items.join(' ');
    }).join('\n');
-   if(!error&&mode()&&!el('ok').checked)error='Confirme o tratamento das cópias para iniciar.';
+
    el('info').textContent=error||`${groups.length} ${groups.length===1?'fluxo':'fluxos'} · ${chosen.length} ${chosen.length===1?'arquivo':'arquivos'} na fila.`;
    el('info').className=error?'attention':'';
    el('start').disabled=!!error;
@@ -96,7 +96,7 @@
    draw();
  };
  el('date').onchange=draw;
- el('month').onchange=el('mode').onchange=el('ok').onchange=check;
+ el('month').onchange=el('mode').onchange=check;
  for(const key of ['all','none'])el(key).onclick=()=>{
    el('geo').value=el('uf').value='';
    rows.forEach(r=>r.selected=key==='all'&&!!flow(r));draw();
@@ -105,7 +105,7 @@
  el('clear').onclick=()=>{
    if(!confirm(finished?'Iniciar novo lote? Baixe o resumo antes se quiser guardá-lo. As cargas já importadas ficam no acervo.':'Limpar a seleção e começar outro lote? Os arquivos originais serão preservados.'))return;
    el('custom').textContent='';el('toml').closest('details').open=false;el('month').value='';
-   el('geo').value=el('uf').value='';el('text-review').replaceChildren();rows=[];finished=false;el('ok').checked=false;el('date').value='';el('toml').value='';draw();
+   el('geo').value=el('uf').value='';el('text-review').replaceChildren();rows=[];finished=false;el('options').querySelectorAll('[data-treatment]').forEach(x=>x.checked=x.defaultChecked);el('date').value='';el('toml').value='';draw();
  };
  function localFiles(list){
    const path=f=>f.webkitRelativePath||f.name;
@@ -161,14 +161,18 @@
      for(const [key,value] of Object.entries(fields))form.append(key,value);
      data=await api('/api/upload',form);
    }
+   data=await treatImport(data,el('options'));
    r.id=data.id;
-   if(!data.original)throw Error(data.error||'Falha na leitura.');
+   r.review=!['Reparada','Validada'].includes(data.validation_state);
+   if(!data.original||data.error)throw Error(data.error||'Falha na leitura.');
+   if(mode() && (data.validation_error || data.diff.removed.length || data.diff.changed.length))
+     throw Error(data.validation_error||'Campos incompatíveis com o esquema. Revise a entrada.');
    r.sha=data.sha256;
    r.suspect=data.original.suspect_text_cells||0;
    if(day(r))await api('/api/loads/'+r.id+'/collection-date',{collection_date:day(r)});
    if(data.defaults?.workflow&&data.defaults.workflow!==r.workflow)throw Error('Fluxo divergente. Revise a identificação da carga.');
    if(mode()&&!data.defaults?.workflow&&r.role==='base')throw Error(data.defaults.message||'Revise o fluxo da fonte.');
-   r.status='Importado · '+data.status;
+   r.status='Importado · '+(data.validation_error||data.validation_state);
  }
  async function processGroup(group,acceptText=false){
    const inputs={},dates={};
@@ -178,8 +182,8 @@
    }
    const id=inputs.base[0];
    const result=await api('/api/loads/'+id+'/workflow-run',{
-     workflow:group[0].workflow,inputs,dates,repair:true,polygon_parts:true,
-     quarantine:false,accept_text_warning:acceptText,publish_result:false,acknowledge:true
+     workflow:group[0].workflow,inputs,dates,...treatmentOptions(el('options')),
+     accept_text_warning:acceptText,publish_result:false,acknowledge:true
    });
    for(const r of group){
      r.done=true;r.error=false;r.output=id;
@@ -261,9 +265,9 @@
  function showResults(){
      draw();
      const list=selectedRows();
-     const success=list.filter(r=>mode()?r.done:!r.error).length;
-     el('count').textContent=`${success} de ${list.length} arquivos ${mode()?'processados':'validados'} · ${list.length-success} para revisar`;
-     el('info').textContent='Consulte as cargas em Bases e cargas. Cada resultado fica na primeira entrada principal do fluxo.';
+     const success=list.filter(r=>mode()?r.done:!r.error&&!r.review).length;
+     el('count').textContent=`${mode()?'Processados':'Validados'}: ${success} de ${list.length} · Para revisar: ${list.length-success}`;
+     el('info').textContent=!mode()?'Consulte as pendências em Validação e as cópias nos detalhes da carga.':'Consulte as cargas em Bases e cargas. Cada resultado fica na primeira entrada principal do fluxo.';
      el('text-review').replaceChildren();
      const pending=groupRows(list).filter(group=>group.every(r=>r.pendingText&&!r.done&&!r.error));
      if(pending.length>1){

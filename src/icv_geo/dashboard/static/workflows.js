@@ -27,6 +27,15 @@ function bindWorkflow(r){
   select.after(hint);
  }
  const dateSaves=new Map();
+ if(r.validation_copy){
+   const options=r.validation_copy.options;
+   $('#workflow-repair').checked=options.repair;
+   $('#workflow-parts').checked=options.polygon_parts;
+   $('#workflow-quarantine').checked=options.quarantine;
+   if(options.quarantine){
+     $('#processing-policy-title').nextElementSibling.textContent='Separação de registros sem geometria utilizável ativada conforme a validação. Confira os ajustes avançados antes de processar.';
+   }
+ }
  function dateRecord(role){const select=$('#workflow-form [data-role="'+role+'"]');if(select?.multiple&&select.selectedOptions.length>1)return null;const id=select?.value;return id===r.id?r:loads.find(x=>x.id===id)}
  function restoreDate(role){const el=$('#workflow-form [data-date="'+role+'"]');if(!el)return;const record=dateRecord(role);el.value=record?.collection_date||'';const select=$('#workflow-form [data-role="'+role+'"]');el.disabled=!select?.selectedOptions.length||!select.value;$('#workflow-form [data-date-status="'+role+'"]').textContent=el.value?'Data salva neste acervo.':''}
  function saveDate(el){

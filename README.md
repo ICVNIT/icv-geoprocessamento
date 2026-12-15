@@ -18,7 +18,10 @@ Aplicação local para preparar e acompanhar bases estaduais e federais de autor
 2. Extraia todo o ZIP para uma pasta com permissão de escrita. Mantenha a pasta `_internal` ao lado de `ICV_Gestao_de_Bases.exe`. O pacote já inclui o Python.
 3. Abra o executável. Se já tiver um acervo, clique em **Selecionar acervo existente** e escolha a pasta que contém `catalog.sqlite`. Clique em **Iniciar aplicação** para abrir o painel no navegador.
 4. Em **Bases e cargas**, escolha **Importar base** para uma camada ou **Importar em lote** para várias. Informe o mês de referência e confira a fonte e a data de obtenção.
-5. Revise os alertas em **Validação**. Confira a prévia do processamento antes de salvar o resultado. Em **Relatórios**, compare as quantidades e áreas antes e depois.
+5. Em **Validação**, filtre por mês, fonte ou estado. **Revalidar pendentes** repete a conferência. **Validar e reparar todas** trata as entradas filtradas. Use **Selecionar bases** para limitar a ação a parte da fila.
+6. Confira a prévia do fluxo específico antes de salvar o resultado. Em **Relatórios**, compare as quantidades e áreas antes e depois.
+
+Na importação individual ou em lote, o reparo de geometrias e o aproveitamento das partes poligonais vêm ativados. Separar registros sem geometria utilizável exige uma escolha explícita. O original fica preservado. A cópia de validação pode ser baixada nos detalhes da entrada e não substitui o resultado do fluxo.
 
 O painel funciona no próprio computador. O PostgreSQL é opcional para a conferência local. Para enviar resultados, instale o PostgreSQL com PostGIS separadamente ou use um servidor existente e configure a conexão em **Configurações**.
 

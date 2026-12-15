@@ -25,7 +25,7 @@
   <div id="batch-text-review"></div>
   <div id="batch-options">
    <small>Arquivos do mesmo fluxo e entrada serão reunidos. Desmarque versões repetidas.</small>
-   <label><input type="checkbox" id="batch-ok"> Autorizo reparar geometrias nas cópias, aproveitar partes poligonais e salvar resultados para validação.</label>
+   <details class="treatment"><summary>Tratamento das cópias do lote</summary>{% include 'treatment.html' %}</details>
   </div>
   <div class="batch-actions"><button class="primary" id="batch-start">Iniciar lote</button><button class="secondary" id="batch-report" hidden>Baixar resumo CSV</button></div>
  </div>

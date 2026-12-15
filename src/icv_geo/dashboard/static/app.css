@@ -88,3 +88,17 @@ button:disabled{cursor:not-allowed}
 .workflow-downloads a{display:block;margin:8px 0}
 .workflow-downloads summary,#report-rows summary{cursor:pointer;color:#245d48;margin-top:6px}
 .row-action{white-space:nowrap}
+
+.review-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
+.review-counts div,.review-note,.treatment{border-radius:9px;background:#eff6f2;padding:14px;color:#234e40}
+.review-counts b{display:block;font-size:22px;margin-bottom:5px}
+.review-counts div:nth-child(2),.pill.fixed{background:#eaf3ff;color:#195791}
+.review-counts div:nth-child(3),.review-counts div:nth-child(4){background:#fff6e7;color:#805008}
+.review-counts div:last-child{background:#fff1ef;color:#98392b}
+.review-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.treatment{margin:12px 0;font-size:13px}
+.treatment summary{font-weight:600;cursor:pointer}
+.treatment label,.pick-entry:not([hidden]){display:flex;gap:8px;align-items:center;margin:10px 0}
+.treatment input[type=checkbox],.pick-entry input{width:16px;height:16px;flex-shrink:0;margin:0}
+#review-summary:not(:empty){padding:10px;border-left:3px solid #187455;background:#f0f6f1}
+#validation-view h3{margin-top:20px}

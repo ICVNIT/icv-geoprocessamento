@@ -208,6 +208,23 @@ def create_app(data_dir=None):
         path = catalog.resolve(found["path"]).parent / filename
         return send_file(path, as_attachment=True, download_name=filename)
 
+    @app.post("/api/loads/<identifier>/review")
+    def review_entry(identifier):
+        from .validation import validate_entry
+        with mutation_lock:
+            record = catalog.get(identifier)
+            validate_entry(catalog, record, request.get_json() or {})
+            return jsonify(public_record(catalog, record))
+
+    @app.get("/api/loads/<identifier>/validation-copy")
+    def validation_copy(identifier):
+        from .validation import checked_copy, copy_path
+        record = catalog.get(identifier)
+        copy = checked_copy(catalog, record)
+        if not copy:
+            abort(404)
+        return send_file(copy_path(catalog, record, copy), as_attachment=True, download_name="validada.gpkg")
+
     @app.post("/api/loads/<identifier>/validate")
     def validation(identifier):
         with mutation_lock:
