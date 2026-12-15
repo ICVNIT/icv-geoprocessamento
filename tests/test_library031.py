@@ -108,3 +108,15 @@ def test_table_upload_preserves_original_and_builds_points(tmp_path,extension):
     assert frame.geometry.x.iloc[0]==pytest.approx(-49.2)
     assert frame['nome'].iloc[0]=='ação'
     assert path.read_bytes()==before
+
+
+def test_historico_remove_ruido_de_reprojecao_sem_eliminar_faixa_real():
+    original = box(0, 0, 100, 100)
+    mask = gpd.GeoDataFrame(geometry=[original], crs=comum.ALBERS)
+    history = gpd.GeoDataFrame(geometry=[
+        box(0, 0, 100 + 1e-8, 100), box(0, 0, 100.001, 100)
+    ], crs=comum.ALBERS)
+    result = comum.subtrair(history, mask, [], "histórico", tolerancia_m=1e-6)
+    assert len(result) == 1
+    assert result.geometry.area.iloc[0] == pytest.approx(0.1)
+    assert len(comum.subtrair(history, mask, [], "outras etapas")) == 2

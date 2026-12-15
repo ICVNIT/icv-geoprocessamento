@@ -461,7 +461,7 @@ def para_albers(gdf, relatorio, nome):
     return reparar(gdf.to_crs(ALBERS), relatorio, nome + " (após reprojeção)")
 
 
-def subtrair(gdf, borracha, relatorio, nome, motivo="totalmente desembargado"):
+def subtrair(gdf, borracha, relatorio, nome, motivo="totalmente desembargado", *, tolerancia_m=0.0):
     """Equivalente ao Erase: recorta de cada polígono as áreas cobertas por `borracha`.
 
     Polígonos totalmente cobertos são removidos. O recorte é só geométrico,
@@ -474,7 +474,18 @@ def subtrair(gdf, borracha, relatorio, nome, motivo="totalmente desembargado"):
     novas = []
     for geom in gdf.geometry:
         vizinhos = indice.query(geom, predicate="intersects")
-        novas.append(geom.difference(union_all(borracha.geometry.iloc[vizinhos].values)) if len(vizinhos) else geom)
+        if not len(vizinhos):
+            novas.append(geom)
+            continue
+        vizinhas = borracha.geometry.iloc[vizinhos].values
+        restante = geom.difference(union_all(vizinhas))
+        # O retorno Albers → SIRGAS → Albers pode deslocar vértices por ruído
+        # numérico. Só trate como iguais contornos inteiros com os mesmos vértices.
+        if tolerancia_m and not restante.is_empty and any(
+            geom.equals_exact(other, tolerancia_m, normalize=True) for other in vizinhas
+        ):
+            restante = shapely.Polygon()
+        novas.append(restante)
     gdf = gdf.copy()
     gdf[gdf.geometry.name] = gpd.GeoSeries(novas, index=gdf.index, crs=gdf.crs)
     vazios = gdf.geometry.is_empty

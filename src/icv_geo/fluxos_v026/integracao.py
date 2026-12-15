@@ -95,7 +95,7 @@ def executar_integracao(nome, cfg, pasta_saida, versao_mapbiomas=True):
     atual = _manter(atual, it["campos_atual"], "base atual")
 
     # Erase: onde a base atual tem dado, sai o histórico
-    historico = comum.subtrair(historico, atual, relatorio, "histórico", motivo="coberto pela base atual")
+    historico = comum.subtrair(historico, atual, relatorio, "histórico", motivo="coberto pela base atual", tolerancia_m=1e-6)
 
     colunas = list(dict.fromkeys(it["campos_atual"] + it["campos_historico"]))
     total = gpd.GeoDataFrame(pd.concat([historico, atual], ignore_index=True), crs=comum.ALBERS)
