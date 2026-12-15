@@ -10,6 +10,7 @@ from icv_geo.dashboard.desktop import Desktop
 def launcher(tmp_path):
     app = Desktop.__new__(Desktop)
     app.root = Mock()
+    app.updates = Mock()
     app.directory = tmp_path / "old"
     app.directory.mkdir()
     app.preference = tmp_path / "acervo.json"
@@ -78,9 +79,11 @@ def test_running_launcher_keeps_switch_enabled(tmp_path, monkeypatch):
     app.server = None
     app.lock_file = None
     server = Mock(url="http://127.0.0.1:12345")
-    monkeypatch.setattr("icv_geo.dashboard.desktop.LocalServer", lambda _: server)
+    factory = Mock(return_value=server)
+    monkeypatch.setattr("icv_geo.dashboard.desktop.LocalServer", factory)
     monkeypatch.setattr("icv_geo.dashboard.desktop.webbrowser.open", lambda _: None)
     app.start()
     app.choose_button.configure.assert_called_with(state="normal", text="Trocar acervo…")
+    factory.assert_called_once_with(app.directory, app.updates)
     assert app.server is server
     app.lock_file.close()
