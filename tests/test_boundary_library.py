@@ -7,12 +7,12 @@ from icv_geo.dashboard import boundary_library as library
 from icv_geo.dashboard.catalog import Catalog
 from icv_geo.dashboard.defaults import apply, resolve
 from icv_geo.dashboard.app import create_app
-from icv_geo.dashboard.service import register, fingerprint
+from icv_geo.dashboard.service import register, fingerprint, read_layer, AREA_CRS
 from icv_geo.dashboard.workflows import execute
 
 
 def test_brazil_embargo_reprojects_real_boundary_and_audits_copy_repair(tmp_path):
-    """Regressão: limite válido IBGE Brasil cria autointerseção em Albers."""
+    """Regressão: a validade em Albers pode variar conforme a versão do PROJ/GEOS."""
     c = Catalog(tmp_path)
     path = tmp_path/'ibama.gpkg'
     gpd.GeoDataFrame(dict(uf=['GO'], nome_embar=['Sintético'], cpf_cnpj_e=[''],
@@ -25,8 +25,10 @@ def test_brazil_embargo_reprojects_real_boundary_and_audits_copy_repair(tmp_path
     result = execute(c, record, body)
     version = result['versions'][-1]
     assert version['summary']['records'] == 1
-    assert version['audit']['reference_repairs'][0]['original_preserved'] is True
-    assert version['audit']['reference_repairs'][0]['role'] == 'limite'
+    projected = read_layer(c.resolve(boundary['input'])).to_crs(body.get('analysis_crs') or AREA_CRS)
+    repairs = version['audit'].get('reference_repairs', [])
+    assert len(repairs) == int((~projected.is_valid).sum())
+    assert all(item['original_preserved'] and item['role'] == 'limite' for item in repairs)
     assert version['repaired'] == 0  # Não confundir o reparo do limite com o da base.
     assert fingerprint(c.resolve(boundary['input'])) == original_hash
     saved = gpd.read_file(c.resolve(version['path']))
@@ -40,6 +42,12 @@ def test_reference_projection_does_not_repair_without_consent_or_drop_components
         geometry=[Polygon([(0,0),(2,2),(2,0),(0,2),(0,0)])], crs=3857)
     with pytest.raises(ValueError, match='Ative o reparo'):
         project_reference(frame, frame.crs, 'limite', {}, {'adaptations':[]})
+    audit = {'adaptations': []}
+    fixed = project_reference(frame, frame.crs, 'limite', {'repair': True}, audit)
+    assert fixed.is_valid.all() and not frame.is_valid.any()
+    assert len(audit['reference_repairs']) == 1
+    entry = audit['reference_repairs'][0]
+    assert entry['original_preserved'] is True and entry['role'] == 'limite'
     collapsed = gpd.GeoDataFrame({'_icv_row':[0]},
         geometry=[Polygon([(0,0),(1,0),(2,0),(0,0)])], crs=3857)
     with pytest.raises(ValueError, match='poligonal válida'):
