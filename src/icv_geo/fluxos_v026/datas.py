@@ -166,10 +166,14 @@ def converter(valor, modo):
             return datetime.strptime(s, "%d/%m/%Y").date().isoformat()
 
         # --- São Paulo (ASV): ano de referência + data de referência (montar_data) ---
-        if modo == "sp_painel_verde":
-            return _sp_painel_verde(*valor)
         if modo == "sp_asv":
             return _sp_asv(*valor)
+
+        # --- São Paulo (embargos, Painel Verde): formatar_data(Ano_Refere, Data_Refer) do script
+        # "18 - São Paulo - Painel Verde": ano do campo de ano; mês (abreviação em inglês, "01" se
+        # desconhecida) e dia do texto de referência, ex. "0231 -Oct 2 12:0" -> AAAA-10-02 ---
+        if modo == "sp_painel_verde":
+            return _sp_painel_verde(*valor)
 
         # --- Ceará (polígonos): data, ano-mês ou ano dentro do número do termo ---
         if modo == "ce_termo":
@@ -263,6 +267,23 @@ def _sp_asv(ano, data_ref):
     return _iso(ano, mes, dia)
 
 
+_MESES_EN = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
+
+
+def _sp_painel_verde(ano, data_ref):
+    """formatar_data() do script 18 - São Paulo - Painel Verde."""
+    ano = texto(ano).strip().split(".")[0]
+    ref = texto(data_ref)
+    if not ano or not ref.strip():
+        return ""
+    # O texto de referência vem truncado (ex.: "0115 -Feb 9 12:2" para 15/02/2019): o script lê como
+    # "dia" o último dígito do ano, e assim fica aqui, para bater com o ICV. Dia 0 (camada de 2020)
+    # vira 01, como na regra de datas do ICV e no script de ASV de SP.
+    tokens = ref.split("-")[1].strip().split()
+    mes = _MESES_EN.get(tokens[0][:3], 1)
+    return _iso(ano, mes, int(tokens[1]) or 1)
+
+
 def data_r(valor, embargo=False):
     """Datas dos KML do Piauí, como nos scripts R: '18 de Janeiro de 2024', '13 de Maio de 2026 às 08:54'."""
     s = texto(valor).strip()
@@ -293,21 +314,3 @@ def data_r(valor, embargo=False):
             except ValueError:
                 return None
     return None
-
-_MESES_EN = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
-
-
-def _sp_painel_verde(ano, data_ref):
-    """formatar_data() do script 18 - São Paulo - Painel Verde."""
-    ano = texto(ano).strip().split(".")[0]
-    ref = texto(data_ref)
-    if not ano or not ref.strip():
-        return ""
-    # O texto de referência vem truncado (ex.: "0115 -Feb 9 12:2" para 15/02/2019): o script lê como
-    # "dia" o último dígito do ano, e assim fica aqui, para bater com o ICV. Dia 0 (camada de 2020)
-    # vira 01, como na regra de datas do ICV e no script de ASV de SP.
-    tokens = ref.split("-")[1].strip().split()
-    mes = _MESES_EN.get(tokens[0][:3], 1)
-    return _iso(ano, mes, int(tokens[1]) or 1)
-
-

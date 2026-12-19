@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import geopandas as gpd
+from shapely.errors import GEOSException
 
 
 def _declared(path):
@@ -41,6 +42,14 @@ def read_shapefile_utf8(path, requested="auto"):
     # Não é uma tentativa de corrigir texto UTF-8 interpretando-o como ISO.
     try:
         frame = gpd.read_file(path, encoding="ISO-8859-1")
+    except GEOSException as exc:
+        # Anéis degenerados podem impedir o GEOS de construir a camada inteira.
+        if "point array must contain" not in str(exc):
+            raise
+        frame = gpd.read_file(path, encoding="ISO-8859-1", on_invalid="warn")
+        if not frame.geometry.isna().any():
+            raise
+        frame.attrs["malformed_geometry"] = True
     except ValueError as exc:
         if "must be in" not in str(exc) and "out of range" not in str(exc):
             raise

@@ -45,14 +45,46 @@ def compatible(record, workflow):
     return missing
 
 
+def content_match(filename, uf, types, fields):
+    import tomllib
+    from ..fluxos_v026 import padronizacao, comum
+    from .current_recipes import LEGACY_KEYS
+    if not fields or not types:
+        return None
+    if set(types) <= {"Point", "MultiPoint"}:
+        kind = "ponto"
+    elif set(types) <= {"Polygon", "MultiPolygon"}:
+        kind = "poligono"
+    else:
+        return None
+    template = Path(padronizacao.__file__).with_name("config.toml")
+    settings = tomllib.loads(template.read_text("utf8"))
+    entries = [e for e in padronizacao.entradas(settings, FLUXOS)
+               if e["pasta"].name == ("BR" if uf == "BRA" else uf)
+               and not FLUXOS[e["fluxo"]].get("fora_da_rotina")
+               and (e["campos"] or (e["desembargo"] and "desemb" in comum._normal(filename)))]
+    entry, _ = padronizacao._escolher(Path(filename), kind, fields, entries)
+    if not entry:
+        return None
+    name = entry["fluxo"]
+    key = LEGACY_KEYS.get(name, "v026_" + name)
+    role = CURRENT_RECIPES[key]["role_map"][entry["papel"]]
+    if entry["desembargo"] and "desemb" not in comum._normal(filename):
+        return None
+    return dict(workflow=key, role=role, automatic=True, standard=entry["nomes"][0],
+                message="Identificado por geometria e campos · " + CURRENT_RECIPES[key]["label"])
+
+
 def identify(record):
-    if record.get('stage') == 'reference':
+    if record.get('stage') == 'reference' or record.get("routine_flow"):
         return None
     rows = json.loads(Path(__file__).with_name('source_bindings.json').read_text(encoding='utf-8'))
     candidates = sorted({r['workflow'] for r in rows if r['uf'] == record['uf']
                          and filename_key(r['filename']) == filename_key(record['filename'])})
     if not candidates:
-        return None
+        original = record.get("original") or {}
+        return content_match(record["filename"], record["uf"], original.get("geometry_types"),
+                             record.get("mapped_schema") or original.get("schema"))
     matching = [key for key in candidates if not compatible(record, key)]
     if len(matching) == 1:
         key = matching[0]

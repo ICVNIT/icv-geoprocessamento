@@ -66,7 +66,9 @@ def saidas_dos_fluxos(pasta, tema, geo):
 def _ler(caminhos, relatorio):
     partes = []
     for c in caminhos:
-        g = comum.ler_camada(c)
+        g = comum.ler_saida(c) if Path(c).suffix.lower() == ".shp" else comum.ler_camada(c)
+        if comum.INSPECIONAR.get():
+            comum.INSPECIONAR.get()(g, Path(c).stem)
         g["_origem"] = Path(c).stem
         relatorio.append(dict(etapa=f"leitura {Path(c).name}", registros=len(g)))
         partes.append(g.to_crs(comum.ALBERS))

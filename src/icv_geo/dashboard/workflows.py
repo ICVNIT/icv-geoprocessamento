@@ -87,7 +87,8 @@ def clean(frame, role, options, audit, exclusions, *, boundary=False, stage="ent
             report_progress(f'Validando geometrias: {role} · {stage}', position, len(frame))
         geom, reason = row.geometry, None
         if geom is None or geom.is_empty:
-            reason = "geometria ausente/vazia"
+            reason = ("geometria ausente ou ilegível (camada com anéis incompletos)"
+                      if frame.attrs.get("malformed_geometry") else "geometria ausente/vazia")
         elif not np.isfinite(geom.bounds).all():
             reason = "coordenadas não finitas"
         elif frame.crs.is_geographic and (geom.bounds[0] < -180 or geom.bounds[2] > 180 or geom.bounds[1] < -90 or geom.bounds[3] > 90):
@@ -511,6 +512,22 @@ def finish(catalog, primary, body, dry_run, key, spec, records, frames, dates,
                      "exclusoes.csv": "Registros separados e motivos", "datas_inconsistentes.csv": "Datas futuras substituídas por NULL", "relatorio.json": "Relatório desta execução"}
         artifacts['reparos.csv'] = 'Motivos e comparação dos reparos'
         if spec.get('theme') in {'ASVs','Embargos'}:
+            from pathlib import Path as FilePath
+            from tempfile import TemporaryDirectory
+            from zipfile import ZipFile, ZIP_DEFLATED
+            report_progress('Gerando cópia em shapefile')
+            try:
+                with TemporaryDirectory(dir=directory) as temp:
+                    target = path.with_name('resultado_shp.zip')
+                    shp = FilePath(temp) / 'resultado.shp'
+                    result_frame.rename(columns={'source_action': 'source_act'}).to_file(
+                        shp, driver='ESRI Shapefile', encoding='UTF-8', index=False)
+                    with ZipFile(target, 'w', ZIP_DEFLATED) as archive:
+                        for part in shp.parent.glob('resultado.*'):
+                            archive.write(part, part.name)
+                    artifacts[target.name] = 'Shapefile UTF-8 (ZIP) · textos limitados a 254 bytes'
+            except (ValueError, OSError, RuntimeError) as exc:
+                audit['adaptations'].append(f'Cópia SHP indisponível. Use o GeoPackage. {exc}')
             personal = [c for c in ('detentor','cpf_cnpj_d') if c in result_frame]
             if personal:
                 result_frame.drop(columns=personal).to_file(directory / 'mapbiomas.gpkg',

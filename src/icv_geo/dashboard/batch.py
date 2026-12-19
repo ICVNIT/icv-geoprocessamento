@@ -67,3 +67,71 @@ def save_shape(directory, files, limit):
         if limit < 0:
             raise ValueError("Shapefile acima de 1 GB.")
     return directory / (stem + ".shp")
+
+
+def completed_inputs(records):
+    """Confere a linhagem salva, inclusive fontes secundárias de cada fluxo."""
+    done = {}
+    for record in records:
+        for version in record["versions"]:
+            key = version.get("workflow")
+            if not key:
+                continue
+            for role, source in version.get("audit", {}).get("inputs", {}).items():
+                if role in {"limite", "biomas"}:
+                    continue
+                for member in source.get("members") or [source]:
+                    done[key, member.get("load_id")] = record["id"]
+    return done
+
+
+def resume_plan(catalog, data):
+    """Recupera as escolhas do CSV local. Os caminhos e os resultados vêm do acervo."""
+    import csv
+    from datetime import date
+    from io import StringIO
+
+    if len(data) > 8 * 1024**2:
+        raise ValueError("O resumo CSV ultrapassa 8 MB.")
+    try:
+        reader = csv.DictReader(StringIO(data.decode("utf-8-sig")), delimiter=";", strict=True)
+        header = ["Arquivo", "Fluxo", "Entrada", "Competência", "Obtenção", "Carga", "Carga principal", "Situação"]
+        if reader.fieldnames != header:
+            raise ValueError("Escolha o resumo CSV baixado em Importar em lote.")
+        rows = list(reader)
+    except (UnicodeError, csv.Error) as exc:
+        raise ValueError("Resumo inválido. Use o CSV original do lote em UTF-8.") from exc
+    if not 0 < len(rows) <= 5000 or len({r["Competência"] for r in rows}) != 1:
+        raise ValueError("Use um único lote com a mesma competência.")
+    records = {r["id"]: r for r in catalog.all() if not r.get("library")}
+    done = completed_inputs(records.values())
+    from .current_recipes import public_recipes
+    specs = {s["label"]: (s["id"], s) for s in public_recipes()
+             if s.get("engine_flow") and not s.get("prepared") and not s.get("blocked")
+             and s.get("monthly", True)}
+    result, seen = [], set()
+    for row in rows:
+        if None in row or None in row.values():
+            raise ValueError("Linha incompleta no resumo do lote.")
+        identifier = row["Carga"]
+        record = records.get(identifier)
+        if (not record or record["stage"] != "original" or record["month"] != row["Competência"]
+                or record["source"] != row["Fluxo"] or row["Fluxo"] not in specs or identifier in seen):
+            raise ValueError("Há cargas ausentes, repetidas ou incompatíveis. Confira o acervo e o resumo original.")
+        seen.add(identifier)
+        key, spec = specs[row["Fluxo"]]
+        role = row["Entrada"]
+        if role not in {r["key"] for r in spec["roles"]} - {"limite", "biomas"} or spec["uf"] != record["uf"]:
+            raise ValueError("Entrada incompatível com o fluxo do acervo.")
+        day = row["Obtenção"]
+        if day:
+            date.fromisoformat(day)
+        if record.get("collection_date") and record["collection_date"] != day:
+            raise ValueError("A data de obtenção mudou desde o relatório. Confira a carga.")
+        output = done.get((key, identifier))
+        if row["Carga principal"] and not output:
+            raise ValueError("Resultado informado pelo CSV não localizado neste acervo.")
+        result.append(dict(id=identifier, name=row["Arquivo"], workflow=key, role=role,
+                           date=day, done=bool(output), output=output, selected=True,
+                           status="Processado · resultado preservado" if output else row["Situação"]))
+    return dict(month=rows[0]["Competência"], rows=result)

@@ -1,0 +1,393 @@
+# Configuração dos fluxos ICV (embargos e ASVs)
+#
+# A cada mês:
+#   1. copie as bases baixadas para a pasta "bases\<UF>" (o nome de cada arquivo está abaixo)
+#   2. atualize a data_base de cada fluxo cuja base foi baixada de novo (AAAA-MM-DD)
+#   3. ajuste pasta_saida para o mês e rode:  python executar.py --todos
+#
+# Observações
+# - Caminhos relativos valem a partir desta pasta. Se um arquivo não estiver no caminho indicado,
+#   ele é procurado pelo nome em qualquer lugar dentro de "bases" (inclusive dentro de .zip).
+# - Os .zip baixados podem ficar zipados. Shapefiles precisam de todos os arquivos que os
+#   acompanham (.shp, .shx, .dbf, .prj e, se houver, .cpg).
+# - Bases em várias camadas (uma por ano) vão em lista e são empilhadas, como no Merge.
+
+[geral]
+pasta_bases = 'bases'
+pasta_saida = 'saidas\2026-09'
+# gera também uma cópia sem detentor e CPF/CNPJ, na subpasta "mapbiomas"
+gerar_versao_mapbiomas = true
+# grava também cada base final em GeoPackage (.gpkg), ao lado do shapefile
+gerar_geopackage = true
+
+
+# ------------------------------------------------------------------ Federais (IBAMA, ICMBio, Sinaflor)
+[br_ibama_embargos]
+data_base = "2026-09-01"
+base = 'bases\BR\adm_embargos_ibama_a.zip'
+
+[br_icmbio_embargos]
+data_base = "2026-09-01"
+base = 'bases\BR\embargos_icmbio_shp.zip'
+
+[br_asvs]
+data_base = "2026-09-01"
+base = 'bases\BR\sinaflor_proj_externo_merge_a.zip'
+
+
+# ------------------------------------------------------------------ Acre
+[ac_asvs]
+data_base = "2026-09-01"
+base = [
+  'bases\AC\Autorização de Supressão de vegetação _04_05_2026.shp',
+  'bases\AC\USO ALTERNATIVO DO SOLO.shp',
+]
+
+[ac_embargos]
+data_base = "2026-09-01"
+base = [
+  'bases\AC\Embargos_ADM_IMAC_2023.shp',
+  'bases\AC\Embargos_adm_IMAC_2024.shp',
+  'bases\AC\embargos_adm_IMAC_2025.shp',
+  'bases\AC\Embargos_Adm_IMAC_2026_Publico.shp',
+]
+
+
+# ------------------------------------------------------------------ Amazonas
+[am_asvs_ponto]
+data_base = "2026-04-22"
+base = 'bases\AM\am_asv_2026_xlsx_NOVO_tratada.shp'
+
+[am_embargos]
+data_base = "2026-09-01"
+base = 'bases\AM\AREAS_EMBARGADAS_IPAAM.shp'
+ibama = 'bases\AM\Áreas Embargadas (IBAMA).shp'
+icmbio = 'bases\AM\Áreas Embargadas (ICMBio).shp'
+
+# Fora da rotina mensal: base passiva que já está no histórico. O --todos não roda; só com
+# python executar.py --fluxo am_embargos_ponto_passiva
+[am_embargos_ponto_passiva]
+data_base = "2025-03-31"
+base = 'bases\AM\TEI_GEFA_DESMATAMENTO_2024.shp'
+
+[am_embargos_ponto_a]
+data_base = "2026-09-01"
+base = 'bases\AM\am_embargos_2026_csv.xlsx'
+
+[am_embargos_ponto_c]
+data_base = "2026-09-01"
+base = 'bases\AM\am_embargos_emerg_shp_rev.shp'
+
+
+# ------------------------------------------------------------------ Amapá
+[ap_asvs_ponto]
+data_base = "2026-09-01"
+asv = 'bases\AP\ap_asv_xlsx.xlsx'
+uas = 'bases\AP\ap_uas_xlsx.xlsx'
+
+[ap_embargos_ponto]
+data_base = "2026-09-01"
+base = 'bases\AP\ap_embargos_xlsx.xlsx'
+
+
+# ------------------------------------------------------------------ Bahia
+[ba_asvs]
+data_base = "2026-08-04"
+base = 'bases\BA\ato_autorizativo_asv_emitida_publico_inemaPolygon.shp'
+
+[ba_asvs_ponto]
+data_base = "2026-03-17"
+base = 'bases\BA\ato_autorizativo_asv_emitida_publico_inemaMPoint.shp'
+
+
+# ------------------------------------------------------------------ Ceará
+[ce_asvs_ponto]
+data_base = "2026-09-01"
+base = ['bases\CE\ce_asv_xlsx.xls', 'bases\CE\ce_uas_xlsx.xls']
+
+[ce_embargos]
+data_base = "2026-09-01"
+a = 'bases\CE\0200_ce_termo_embargo_2012_2024_pol.zip'
+b = 'bases\CE\0200_ce_termo_embargo_ibama_2021_pol.zip'
+
+[ce_embargos_ponto]
+data_base = "2026-09-01"
+base = 'bases\CE\0200_ce_termo_embargo_2012_2024_pto.zip'
+
+
+# ------------------------------------------------------------------ Distrito Federal
+[df_embargos]
+data_base = "2026-09-01"
+base = 'bases\DF\Área_Embargo_Desembargo.zip'
+
+
+# ------------------------------------------------------------------ Espírito Santo
+[es_embargos]
+data_base = "2026-09-01"
+base = 'bases\ES\Relatório de fiscalizações ambientais e florestais Idaf 01_01_2018 a 30_07_2026_polígono_rev.shp'
+
+
+# ------------------------------------------------------------------ Goiás
+[go_asvs_ipe]
+data_base = "2026-09-01"
+base = 'bases\GO\Autorização de supressão de vegetação (ASV) - IPÊ_SGA público.zip'
+base_codificacao = "utf-8"
+
+[go_asvs_sga]
+data_base = "2026-09-01"
+base = 'bases\GO\Licenças Ambientais Estaduais Emitidas – SGA polígono.zip'
+base_codificacao = "utf-8"
+
+[go_embargos]
+data_base = "2026-09-01"
+base = 'bases\GO\Embargos Estaduais polígono - INÃ_SGA - público.zip'
+desembargos = 'bases\GO\Desembargos Estaduais polígono - INÃ_SGA - público.zip'
+base_codificacao = "utf-8"
+desembargos_codificacao = "utf-8"
+
+[go_embargos_ponto]
+data_base = "2026-09-01"
+base = 'bases\GO\Embargos Estaduais ponto - INÃ_SGA - público.zip'
+desembargos = 'bases\GO\vw_desembargos_ina_sga_ponto_publico.shp'
+base_codificacao = "utf-8"
+desembargos_codificacao = "utf-8"
+
+
+# ------------------------------------------------------------------ Minas Gerais
+[mg_asvs_ief]
+data_base = "2026-09-01"
+base = 'bases\MG\ide_2105_mg_area_autorizada_intervencao_ambiental_ief_pol.shp'
+
+[mg_asvs_feam]
+data_base = "2026-09-01"
+base = 'bases\MG\ide_2105_mg_area_autoriz_interv_amb_feam_pol.shp'
+
+[mg_embargos]
+data_base = "2026-09-01"
+base = 'bases\MG\ide_2304_mg_areas_embargadas_sisema_pol.shp'
+
+
+# ------------------------------------------------------------------ Mato Grosso do Sul
+[ms_asvs]
+data_base = "2026-09-01"
+base = 'bases\MS\lice_asv.zip'
+
+
+# ------------------------------------------------------------------ Mato Grosso
+[mt_asvs]
+data_base = "2026-09-01"
+base = 'bases\MT\AUTORIZACAO_DESMATE_SEMA.zip'
+
+[mt_embargos]
+data_base = "2026-09-01"
+sema = 'bases\MT\AREAS_EMBARGADAS_SEMA.zip'
+desembargos_sema = 'bases\MT\AREAS_DESEMBARGADAS_SEMA.zip'
+siga = 'bases\MT\AREA_EMBARGADA_SIGA_POLIGONO.zip'
+desembargos_siga = 'bases\MT\AREAS_DESEMBARGADAS_SIGA_POLIGONO.zip'
+
+[mt_embargos_ponto]
+data_base = "2026-03-17"
+base = 'bases\MT\AREA_EMBARGADA_SIGA_PONTO.shp'
+desembargos = 'bases\MT\AREAS_DESEMBARGADAS_SIGA_PONTO.shp'
+
+
+# ------------------------------------------------------------------ Pará
+[pa_asvs]
+data_base = "2026-06-23"
+base = 'bases\PA\SUPRESSÃO.shp'
+
+[pa_embargos]
+data_base = "2026-09-01"
+manual = 'bases\PA\LDI_publicacao_manual.shp'
+automatizado = 'bases\PA\LDI_publicacao_automatizado.shp'
+sem_sobreposicao = 'bases\PA\LDI_publicacao_sem_sobresicao.shp'
+
+
+# ------------------------------------------------------------------ Paraíba
+[pb_asvs]
+data_base = "2026-09-02"
+base = 'bases\PB\autorizacoes_supressao_vegetacao_2025.zip'
+
+
+# ------------------------------------------------------------------ Piauí
+[pi_asvs]
+data_base = "2026-09-01"
+siga = 'bases\PI\asv_processo_siga.kml'
+antes = 'bases\PI\asv_antes_processo_siga.kml'
+
+[pi_embargos]
+data_base = "2026-09-01"
+base = 'bases\PI\Embargos.kml'
+
+
+# ------------------------------------------------------------------ Paraná
+[pr_asvs]
+data_base = "2026-09-02"
+base = 'bases\PR\Autorizacoes_Florestais_SINAFLOR_4674.shp'
+
+
+# ------------------------------------------------------------------ Rondônia
+[ro_asvs]
+data_base = "2026-07-07"
+base = 'bases\RO\CODEF_Autorizacao_de_supressao_vegetal_ASV_publico.zip'
+
+[ro_embargos]
+data_base = "2026-09-01"   # RO não está na planilha de setembro; mesmo padrão das demais
+base = 'bases\RO\COPAM_Embargos_Estaduais_Publico.zip'
+desembargos = 'bases\RO\COPAM_Desembargos_Publico.zip'
+
+[ro_embargos_ponto]
+data_base = "2025-03-17"
+base = 'bases\RO\vw_coai_areas_embargadasPoint.shp'
+
+
+# ------------------------------------------------------------------ Roraima
+[rr_asvs]
+data_base = "2026-09-02"
+base = 'bases\RR\autorizacao_florestal.zip'
+
+[rr_embargos]
+data_base = "2026-09-02"
+cipa = [
+  'bases\RR\embargos_autuacoes_CIPA_pol_2025.zip',
+  'bases\RR\embargos_autuacoes_CIPA_pol_2026.zip',
+]
+femarh = [
+  'bases\RR\embargos_autuacoes_FEMARH_pol_2023.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_pol_2024.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_pol_2025.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_pol_2026.zip',
+]
+ibama = 'bases\RR\embargos_IBAMA.zip'
+
+[rr_cipa_embargos_ponto]
+data_base = "2026-09-02"
+base = [
+  'bases\RR\embargos_autuacoes_CIPA_2024.zip',
+  'bases\RR\embargos_autuacoes_CIPA_2025.zip',
+  'bases\RR\embargos_autuacoes_CIPA_2026.zip',
+]
+
+[rr_femarh_embargos_ponto]
+data_base = "2026-09-02"
+base = [
+  'bases\RR\embargos_autuacoes_FEMARH_2018.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_2022.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_2023.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_2024.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_2025.zip',
+  'bases\RR\embargos_autuacoes_FEMARH_2026.zip',
+]
+
+
+# ------------------------------------------------------------------ Rio Grande do Sul
+[rs_asvs_ponto]
+data_base = "2026-03-17"
+base = 'bases\RS\Autorizações de manejo de vegetação nativa - mapa shapefile.shp'
+
+[rs_embargos_ponto]
+data_base = "2026-03-17"
+base = 'bases\RS\Áreas embargadas - mapa shapefile.shp'
+
+
+# ------------------------------------------------------------------ Santa Catarina
+[sc_asvs]
+data_base = "2026-09-02"
+base = 'bases\SC\autorizacao_corte.zip'
+base_camada = "autorizacao_cortePolygon"
+
+[sc_asvs_ponto]
+data_base = "2026-03-30"
+base = 'bases\SC\autorizacao_cortePoint.shp'
+
+
+# ------------------------------------------------------------------ São Paulo
+[sp_asvs]
+data_base = "2026-09-02"
+base = [
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2019_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2020_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2021_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2022_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2023_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2024_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2025_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_SUPRESSAO_CFA_2026_POL.zip',
+]
+
+[sp_embargos]
+data_base = "2026-09-02"
+base = [
+  'bases\SP\VWM_INTERVENCAO_FLORA_CFB_POL_2024.zip',
+  'bases\SP\VWM_INTERVENCAO_FLORA_CFB_POL_2025.zip',
+  'bases\SP\VWM_INTERVENCAO_FLORA_CFB_POL_2026.zip',
+]
+
+
+# ------------------------------------------------------------------ Tocantins
+[to_embargos_ponto]
+data_base = "2026-03-17"
+base = [
+  'bases\TO\Embargos_2022_final.shp',
+  'bases\TO\Embargos_2023_final.shp',
+]
+
+# ================================================================== consolidações nacionais (scripts 00)
+# Rodam por último no --todos e usam as saídas dos fluxos acima (não é preciso indicar caminho).
+# Em "extras" entram as bases finais históricas e passivas guardadas pelo ICV, que nenhum fluxo
+# gera (no script 00 de polígonos: al, to, pb, rj e pa passiva). Coloque-as em bases\historicas
+# e liste aqui, por exemplo: 'bases\historicas\al_embargos_20250306_poligono.shp'
+
+[br_embargos_poligono]
+extras = []
+
+[br_embargos_ponto]
+extras = []
+
+[br_asvs_ponto]
+extras = []
+
+# --- Seções acrescentadas em dezembro/2026 ---
+
+# Consolidação nacional de ASVs em polígonos (script 00 - BRASIL ASV - Polígonos); usa as saídas dos fluxos
+[br_asvs_poligono]
+
+[sp_embargos_painel_verde]
+data_base = "2026-09-02"
+base = [
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2019_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2020_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2021_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2022_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2023_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2024_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2025_POL.zip',
+  'bases\SP\VWM_PAINEL_VERDE_INTERVENCAO_CFA_2026_POL.zip',
+]
+
+[am_embargos_ponto_b]
+data_base = "2026-09-01"
+base = 'bases\AM\am_embargos_emerg_shp_export.csv'
+
+# Integração com o histórico (scripts 01/02 - Integração).
+# - As bases com histórico do mês anterior ficam em bases\historico; podem ficar zipadas, inclusive
+#   zip dentro de zip, como o download do Drive.
+# - O * no nome vale "qualquer texto": entra a base mais recente cujo nome combine (ex.: a de agosto
+#   agora; a de setembro, quando for colocada na pasta). Não é preciso trocar o nome todo mês.
+#   Também dá para escrever o nome exato do arquivo.
+# - Se nenhuma base combinar, a integração é pulada com um aviso no log e no painel, sem erro.
+# - Sem `atual`, entra a consolidação do mês gravada na pasta de saída.
+
+[br_embargos_poligono_historico]
+historico = 'bases\historico\br_embargos_*poligono*com_hist*'
+
+[br_embargos_ponto_historico]
+historico = 'bases\historico\br_embargos_*ponto*com_hist*'
+
+[br_asvs_ponto_historico]
+historico = 'bases\historico\br_asvs_*ponto*com_hist*'
+
+# Em 15/12/2026 a base com histórico de ASVs em polígonos ainda não tinha sido recebida
+# (esperado: br_asvs_agosto2026_poligonos_transp_ativa_com_historico_EPSG4674); até chegar, é pulada.
+[br_asvs_poligono_historico]
+historico = 'bases\historico\br_asvs_*poligono*com_hist*'

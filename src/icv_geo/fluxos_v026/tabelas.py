@@ -18,6 +18,8 @@ import re
 import unicodedata
 
 import numpy as np
+from pathlib import Path
+
 import pandas as pd
 
 EXTENSOES_TABELA = (".xlsx", ".xls", ".csv")
@@ -46,13 +48,25 @@ def _ler_csv(caminho, codificacao=None):
     raise ValueError(f"Não foi possível ler {caminho} como texto (UTF-8 ou Latin-1).")
 
 
+def _ler_excel(caminho, aba):
+    """Lê .xlsx/.xls com o leitor que estiver instalado (o padrão do pandas muda entre versões)."""
+    motores = ["openpyxl", "calamine"] if caminho.lower().endswith(".xlsx") else ["xlrd", "calamine"]
+    for motor in motores:
+        try:
+            return pd.read_excel(caminho, sheet_name=aba or 0, header=None, dtype=object, engine=motor)
+        except ImportError:
+            continue
+    raise ImportError(f"Para ler {Path(caminho).name} instale um leitor de Excel no ambiente: "
+                      "pip install xlrd openpyxl (ou rode o instalar.bat)")
+
+
 def ler_planilha(caminho, codificacao=None, aba=None):
     """Lê a planilha e devolve a tabela com o cabeçalho certo (pula títulos acima dele)."""
     caminho = str(caminho)
     if caminho.lower().endswith(".csv"):
         bruta = _ler_csv(caminho, codificacao)
     else:
-        bruta = pd.read_excel(caminho, sheet_name=aba or 0, header=None, dtype=object)
+        bruta = _ler_excel(caminho, aba)
     bruta = bruta.dropna(how="all").dropna(axis=1, how="all")
     preenchidas = bruta.notna().sum(axis=1)
     linha_cab = preenchidas.index[preenchidas >= max(2, 0.6 * preenchidas.max())][0]
@@ -165,6 +179,11 @@ def colunas_coordenadas(tabela, lat=None, lon=None, coordenadas=None):
                    ("lat", "long"), ("latcentro", "longcentr"), ("latcentro", "longcentro"), ("y", "x")):
         if cl in nomes and co in nomes:
             return nomes[cl], nomes[co], None
+    # nomes compostos, como LATITUDE_PONTO_CENTR_EMPREEND / LONGITUDE_PONTO_CENTR_EMPREEND (SINAFLOR, AP)
+    lats = [c for n, c in nomes.items() if n.startswith("latitude")]
+    lons = [c for n, c in nomes.items() if n.startswith("longitude")]
+    if len(lats) == 1 and len(lons) == 1:
+        return lats[0], lons[0], None
     texto = [c for c in tabela.columns if "coordenad" in _normal(c)]
     if texto:
         return None, None, texto[0]

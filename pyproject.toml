@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "icv-geoprocessamento"
-version = "0.3.34"
+version = "0.3.37"
 description = "Base técnica vetorial do Produto 1.2 — TDR 076/2026"
 requires-python = ">=3.11"
 dependencies = [
@@ -18,7 +18,7 @@ dashboard = ["Flask>=3.1,<4", "waitress>=3,<4"]
 dev = ["pytest>=8,<10", "pytest-cov>=6,<8", "ruff>=0.11,<1", "build>=1,<2", "pip-audit>=2,<3"]
 
 [project.scripts]
-icv-fluxos = "icv_geo.fluxos_v026.cli:main"
+icv-fluxos = "icv_geo.fluxos_v026.bootstrap:main"
 icv-geo = "icv_geo.cli:main"
 icv-dashboard = "icv_geo.dashboard.app:main"
 
@@ -26,7 +26,7 @@ icv-dashboard = "icv_geo.dashboard.app:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"icv_geo.fluxos_v026" = ["*.json"]
+"icv_geo.fluxos_v026" = ["*.json", "*.toml"]
 "icv_geo.dashboard" = ["templates/*.html", "static/*.css", "static/*.js", "static/*.ico", "boundaries/*.zip", "boundaries/*.json", "static/*.geojson", "legacy/*.txt", "legacy/*.json", "script_library/*.txt", "script_library/*.json", "federal_rules.json", "source_bindings.json"]
 
 [tool.pytest.ini_options]

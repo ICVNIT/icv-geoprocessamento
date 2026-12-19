@@ -20,11 +20,18 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 
-from . import comum, relatorio as relatorio_controle
-from .consolidacao import CONSOLIDACOES, executar_consolidacao
-from .integracao import INTEGRACOES, executar_integracao
-from . import fluxos as fluxos_mod
-from .fluxos import FLUXOS, executar_fluxo, nomes_entradas
+from . import dependencias
+
+# confere as bibliotecas antes de importar o resto do programa (oferece instalar o que faltar)
+if __name__ == "__main__" and not dependencias.verificar():  # não repete nos processos paralelos
+    sys.exit(1)
+
+from . import comum, relatorio as relatorio_controle  # noqa: E402
+from .consolidacao import CONSOLIDACOES, executar_consolidacao  # noqa: E402
+from .integracao import INTEGRACOES, BaseAusente, executar_integracao  # noqa: E402
+from . import padronizacao  # noqa: E402
+from . import fluxos as fluxos_mod  # noqa: E402
+from .fluxos import FLUXOS, executar_fluxo, nomes_entradas  # noqa: E402
 
 
 def configurar_log(pasta_saida):
@@ -53,7 +60,7 @@ def resolver_caminhos(config, base):
     def r(v):
         if isinstance(v, list):
             return [r(x) for x in v]
-        return str(base / v) if isinstance(v, str) and not Path(v).is_absolute() else v
+        return str(base / v.replace("\\", "/")) if isinstance(v, str) and not Path(v).is_absolute() else v
     geral = config.get("geral", {})
     for chave in ("pasta_saida", "pasta_bases"):
         if chave in geral:
@@ -92,12 +99,12 @@ def main(argv=None):
     p.add_argument("--fluxo", action="append", help="nome do fluxo; pode repetir")
     p.add_argument("--todos", action="store_true", help="executa todos os fluxos configurados")
     p.add_argument("--listar", action="store_true", help="lista os fluxos disponíveis")
+    p.add_argument("--padronizar", action="store_true",
+                   help="só dá o nome padrão aos arquivos novos de bases\\<UF> (sem rodar os fluxos)")
     a = p.parse_args(argv)
 
     if a.listar:
         for nome, f in FLUXOS.items():
-            if f.get('blocked'):
-                print('PENDENTE ICV: '+f['blocked'])
             entradas = ", ".join(dict.fromkeys(nomes_entradas(f)))
             fora = "  [fora da rotina mensal]" if f.get("fora_da_rotina") else ""
             print(f"{nome:27} {f['uf']:3} entradas: {entradas:42} {f['script']}{fora}")
@@ -117,8 +124,15 @@ def main(argv=None):
     versao_mapbiomas = geral.get("gerar_versao_mapbiomas", True)
     comum.GERAR_GEOPACKAGE = geral.get("gerar_geopackage", True)
     fluxos_mod.INCLUIR_SOURCE_ACTION = geral.get("incluir_source_action", False)
+    comum._INDICE = comum._PARTES = None
     comum.PASTA_BASES = geral.get("pasta_bases")
-    comum._INDICE = None
+
+    if a.padronizar and not (a.todos or a.fluxo):
+        configurar_log(pasta_saida)
+        linhas = padronizacao.padronizar(config, FLUXOS, Path(pasta_saida) / "logs")
+        if not linhas:
+            print("Nenhum arquivo novo nas pastas dos estados: todos já estão com o nome do config.")
+        return 0
 
     if a.todos:
         # fluxos marcados como fora da rotina mensal só rodam se pedidos por --fluxo
@@ -133,10 +147,19 @@ def main(argv=None):
         sys.exit(f"Fluxos desconhecidos: {desconhecidos}. Use --listar.")
 
     pasta_logs = configurar_log(pasta_saida)
+    return int(any(x["status"] == "erro" for x in executar(config, nomes, pasta_saida, pasta_logs, versao_mapbiomas)))
+
+
+def executar(config, nomes, pasta_saida, pasta_logs, versao_mapbiomas=True, progresso=None, renomear=True, entradas=None, anteriores=None):
     log = logging.getLogger("icv")
-    erros = []
-    resultados = []
-    for nome in nomes:
+    if renomear and any(n in FLUXOS for n in nomes):
+        # arquivos novos em bases\<UF> com nome diferente do config recebem o nome padrão
+        padronizacao.padronizar(config, FLUXOS, pasta_logs)
+    erros, pulados = [], []
+    resultados = list(anteriores or [])
+    for i, nome in enumerate(nomes):
+        if progresso:
+            progresso(nome, i, len(nomes))
         if nome not in config and nome in CONSOLIDACOES:
             config[nome] = {}  # consolidação sem bases extras
         comum.iniciar_resumo()
@@ -144,17 +167,22 @@ def main(argv=None):
         if nome not in config:
             log.error("%s: seção [%s] ausente no arquivo de configuração.", nome, nome)
             erros.append(nome)
-            item.update(status='erro',erro=f'Seção [{nome}] ausente no arquivo de configuração.',resumo={})
-            resultados.append(item)
+            resultados.append(dict(item, status="erro", erro="Seção ausente", resumo={}))
             continue
         try:
             if nome in INTEGRACOES:
                 relatorio = executar_integracao(nome, config[nome], pasta_saida, versao_mapbiomas)
             elif nome in CONSOLIDACOES:
-                relatorio = executar_consolidacao(nome, config[nome], pasta_saida, versao_mapbiomas)
+                relatorio = executar_consolidacao(nome, config[nome], pasta_saida, versao_mapbiomas,
+                                                   entradas=(entradas or {}).get(nome))
             else:
                 relatorio = executar_fluxo(nome, config[nome], pasta_saida, versao_mapbiomas)
+            item["etapas"] = relatorio
             gravar_relatorio(pasta_logs, nome, relatorio)
+        except BaseAusente as exc:  # base com histórico ainda não recebida: pula, com aviso
+            log.warning("%s: pulado — %s. Quando a base estiver em bases\\historico, ele roda.", nome, exc)
+            pulados.append(nome)
+            item.update(status="pulado", erro=f"pulado: {exc}")
         except Exception as exc:  # um fluxo com erro não interrompe os demais
             log.exception("%s: erro — %s", nome, exc)
             erros.append(nome)
@@ -165,11 +193,12 @@ def main(argv=None):
         relatorio_controle.gerar(resultados, pasta_saida)
     except Exception as exc:  # o relatório nunca impede a entrega das bases
         log.warning("Relatório de controle não gerado: %s", exc)
+    if pulados:
+        log.warning("Pulados por falta da base com histórico: %s", ", ".join(pulados))
     if erros:
         log.error("Fluxos com erro: %s (detalhes no log)", ", ".join(erros))
-        return 1
     log.info("Concluído: %d fluxo(s).", len(nomes))
-    return 0
+    return resultados
 
 
 if __name__ == "__main__":

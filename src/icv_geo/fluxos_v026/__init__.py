@@ -1,2 +1,2 @@
 """Tradução dos modelos do ModelBuilder do ICV (embargos e ASVs) para Python."""
-__version__ = "0.3.1"
+__version__ = "0.3.6"

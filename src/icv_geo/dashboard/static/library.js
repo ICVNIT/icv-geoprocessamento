@@ -36,7 +36,7 @@ const libFold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').t
 // Os buffers preparados continuam associados à geometria de origem.
 const libGeometry=w=>w.points||w.engine_flow==='br_autos_consolidar_pontos'?'Pontos':'Polígonos';
 function flowDetail(w){
- const origin=w.theme==='Autos de infração'?'Migração de autos de infração · '+w.revision:'Biblioteca Python 0.3.1';
+ const origin=w.theme==='Autos de infração'?'Migração de autos de infração · '+w.revision:'Biblioteca Python 0.3.6';
  const input=w.roles.filter(r=>!['limite','biomas'].includes(r.key)).map(r=>r.label+(r.optional?' (opcional)':'')).join(' · ');
  return `<details class="lib-flow"><summary><span>${esc(w.label)}</span><small class="${w.blocked?'lib-warn':''}">${w.blocked?'Pendente de regra':'Disponível para testes'}</small></summary>
  ${w.blocked?`<p class="warning">${esc(w.blocked)}</p>`:''}

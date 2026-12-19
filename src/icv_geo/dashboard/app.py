@@ -41,11 +41,13 @@ def create_app(data_dir=None):
     mutation_lock = threading.Lock()
     jobs = Jobs()
     from . import crossings
+    from . import monthly
+    monthly.attach(app, catalog, jobs, mutation_lock)
     crossings.attach(app, catalog, jobs, mutation_lock)
 
     @app.before_request
     def protect():
-        if request.endpoint == 'upload':
+        if request.endpoint in ('upload','batch_identify'):
             request.max_content_length = BASE_UPLOAD_LIMIT + 1024**2  # Margem para o formulário.
         if request.endpoint == 'upload_received_package':
             request.max_content_length = 2 * 1024**3
@@ -123,6 +125,39 @@ def create_app(data_dir=None):
             record = received_package.import_layer(catalog, identifier, request.get_json() or {})
             return jsonify(public_record(catalog, record)), 201
 
+    @app.post("/api/batch/resume")
+    def resume_batch():
+        with mutation_lock:
+            return jsonify(batch.resume_plan(catalog, request.files["file"].read(8 * 1024**2 + 1)))
+
+    @app.post("/api/batch/identify")
+    def batch_identify():
+        from tempfile import TemporaryDirectory
+        from .source_matching import content_match
+        from ..fluxos_v026 import padronizacao
+        uf = request.form.get("uf", "")
+        f = request.files.get("file")
+        if not f or not uf:
+            return jsonify({})
+        with TemporaryDirectory(dir=catalog.root) as temp:
+            directory = Path(temp)
+            filename = Path(f.filename.replace(chr(92), "/")).name
+            suffix = Path(filename).suffix.lower()
+            if suffix == ".shp":
+                path = batch.save_shape(directory, request.files.getlist("file"), BASE_UPLOAD_LIMIT)
+            elif suffix in {".zip", ".gpkg", ".geojson", ".kml", ".csv", ".xls", ".xlsx"}:
+                path = directory / ("entrada" + suffix)
+                f.save(path)
+                if suffix == ".zip":
+                    path = extract_archive(path, directory / "files")
+            else:
+                return jsonify({})
+            sample = padronizacao._esquema(path, temp)
+            if not sample:
+                return jsonify({})
+            kind, fields, _ = sample
+            return jsonify(content_match(filename, uf, ["Polygon" if kind == "poligono" else "Point"], fields) or {})
+
     @app.post("/api/batch/plan")
     def batch_plan():
         body = request.get_json()
@@ -184,6 +219,10 @@ def create_app(data_dir=None):
         def operation():
             with mutation_lock:
                 report_progress('Carregando configuração e referências')
+                if body.get("resume_batch") is True:
+                    done = batch.completed_inputs(catalog.all())
+                    if any((body["workflow"], load) in done for ids in body["inputs"].values() for load in ids):
+                        raise ValueError("Fluxo já processado no acervo. Confira os resultados antes de repetir.")
                 result = execute(catalog, catalog.get(identifier), apply(catalog, catalog.get(identifier), body))
                 if body.get("publish_result") is True:
                     report_progress('Enviando resultado ao PostgreSQL — aguardando resposta do banco')
@@ -198,6 +237,31 @@ def create_app(data_dir=None):
         if not secrets.compare_digest(request.headers.get('X-ICV-Token', ''), token):
             abort(403)
         return jsonify(jobs.get(identifier, include_result=request.args.get('result') == '1'))
+
+    @app.post("/api/loads/<identifier>/map/<version>")
+    def saved_map(identifier, version):
+        from ..fluxos_v026 import comum
+        from .preview import build_preview
+        from .service import fingerprint, read_layer
+
+        def operation():
+            with mutation_lock:
+                r = catalog.get(identifier)
+                v = next((x for x in r["versions"] if x["id"] == version), None)
+                if not v:
+                    raise ValueError("Versão não encontrada.")
+                path = catalog.resolve(v["path"])
+                if fingerprint(path) != v["sha256"]:
+                    raise ValueError("O arquivo salvo mudou. Confira a integridade da versão.")
+                frame = read_layer(path)
+                frame["_icv_row"] = range(len(frame))
+                frame["_icv_role"] = "resultado"
+                boundary = comum.ler_limite(r["uf"]).to_crs(comum.ALBERS)
+                boundary.geometry = boundary.geometry.simplify(350, preserve_topology=False)
+                return build_preview({}, frame, boundary,
+                                     dict(saved_result=True, uf=r["uf"]), [], [], comum.ALBERS)
+
+        return jsonify(job_id=jobs.start(operation)), 202
 
     @app.get("/api/loads/<identifier>/artifacts/<version>/<filename>")
     def workflow_artifact(identifier, version, filename):

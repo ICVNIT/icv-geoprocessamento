@@ -38,7 +38,7 @@ def _linha(r):
         "Área (ha)": round(principal["area_ha"], 2) if principal.get("area_ha") is not None else None,
         "Outras saídas": "; ".join(f"{s['arquivo']}: {s['registros']}" for s in saidas[1:]),
         "Descartados": "; ".join(f"{k}: {v}" for k, v in descartes.items()),
-        "Situação": "ok" if r["status"] == "ok" else "erro",
+        "Situação": r["status"] if r["status"] in ("ok", "pulado") else "erro",
         "Observação": r.get("erro") or "",
         "Script original": r["script"],
     }
@@ -95,13 +95,14 @@ def _variacao(atual, anterior):
 def _painel(tabela, ref, quando, caminho):
     ok = int((tabela["Situação"] == "ok").sum())
     erro = int((tabela["Situação"] == "erro").sum())
+    pulado = int((tabela["Situação"] == "pulado").sum())
     processados = tabela.loc[tabela["Situação"] == "ok", "Registros base processada"].fillna(0).sum()
     linhas = []
     for _, r in tabela.sort_values(["Situação", "UF", "Tema", "Fluxo"], ascending=[False, True, True, True]).iterrows():
         h = ref.get(r["Fluxo"])
         ant = _numero(h["Registros base processada"]) if h is not None else "–"
         var = _variacao(r["Registros base processada"], h["Registros base processada"]) if h is not None else ""
-        cls = "ok" if r["Situação"] == "ok" else "erro"
+        cls = {"ok": "ok", "pulado": "pulado"}.get(r["Situação"], "erro")
         obs = r["Descartados"] if cls == "ok" else r["Observação"]
         linhas.append(
             f"<tr class='{cls}'><td>{html.escape(str(r['UF']))}</td><td>{html.escape(r['Tema'])}</td>"
@@ -127,13 +128,14 @@ h1{{font-size:20px;margin:0 0 4px}} p.sub{{color:var(--mu);margin:0 0 20px}}
 th,td{{padding:6px 8px;border-bottom:1px solid var(--li);text-align:left;vertical-align:top}}
 th{{background:var(--hd);font-weight:600;position:sticky;top:0}} td.n{{text-align:right;white-space:nowrap}}
 td:nth-child(5){{white-space:nowrap}} td.obs{{color:var(--mu);font-size:12px;max-width:360px}} code{{font-size:12px}}
-.st{{font-size:12px;font-weight:600}} .st.ok{{color:var(--ok)}} .st.erro{{color:var(--er)}}
+.st{{font-size:12px;font-weight:600}} .st.ok{{color:var(--ok)}} .st.erro{{color:var(--er)}} .st.pulado{{color:var(--mu)}}
 </style></head><body>
 <h1>Controle de execução – embargos e ASVs</h1>
 <p class="sub">Execução de {quando}. Contagens e áreas apenas; sem detentor nem CPF/CNPJ.
 "Anterior" é a última execução do mesmo fluxo com outra data-base.</p>
 <div class="resumo"><div><b>{ok}</b><span>fluxos concluídos</span></div>
 <div><b>{erro}</b><span>fluxos com erro</span></div>
+<div><b>{pulado}</b><span>pulados (falta base com histórico)</span></div>
 <div><b>{_numero(processados)}</b><span>registros processados</span></div></div>
 <div class="tab"><table><thead><tr><th>UF</th><th>Tema</th><th>Geometria</th><th>Fluxo</th><th>Data-base</th>
 <th>Base original</th><th>Processados</th><th>Área (ha)</th><th>Anterior</th><th>Variação</th>

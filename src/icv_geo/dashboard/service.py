@@ -146,7 +146,7 @@ def inspect_frame(frame):
     if frame.attrs.get("invalid_dbf_dates"):
         warnings.append("Data inválida no DBF. Datas impossíveis ficam vazias na leitura. Original preservado.")
     if frame.attrs.get('table_conversion'):
-        warnings.append('Planilha convertida em pontos SIRGAS 2000 pela biblioteca 0.3.1. Confira coordenadas, sinais e hemisférios na prévia; colunas e arquivo originais preservados.')
+        warnings.append('Planilha convertida em pontos SIRGAS 2000 pela biblioteca 0.3.6. Confira coordenadas, sinais e hemisférios na prévia; colunas e arquivo originais preservados.')
     if frame.empty:
         warnings.append("Camada vazia.")
     if frame.crs is None:
@@ -154,7 +154,10 @@ def inspect_frame(frame):
     if int((present & ~geom.is_valid).sum()):
         warnings.append("Há geometrias inválidas no arquivo original.")
     if int((~present).sum()):
-        warnings.append("Há geometrias ausentes ou vazias; nenhuma será descartada automaticamente.")
+        if frame.attrs.get("malformed_geometry"):
+            warnings.append("Há geometrias ausentes ou ilegíveis por anéis incompletos. Autorize separar os registros sem geometria utilizável para continuar.")
+        else:
+            warnings.append("Há geometrias ausentes ou vazias; nenhuma será descartada automaticamente.")
     if int((present & ~bounds_ok).sum()):
         warnings.append("Há limites geométricos não finitos.")
     if outside.any():

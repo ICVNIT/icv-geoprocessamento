@@ -1,6 +1,9 @@
 <dialog id="batch" aria-labelledby="batch-title">
  <div class="batch-top"><div><div class="eyebrow">BASES E CARGAS</div><h2 id="batch-title">Importar em lote</h2></div><button class="secondary" id="batch-close" aria-label="Fechar lote">Fechar</button></div>
  <div id="batch-setup">
+  <div class="batch-actions"><button id="batch-restore" class="secondary">Retomar lote pelo CSV</button>
+   <input id="batch-csv" type="file" accept=".csv" hidden>
+   <small>Use o resumo do lote no mesmo acervo para processar apenas os fluxos pendentes.</small></div>
   <p>Use arquivos do mesmo mês. Você poderá ajustar a data de obtenção de cada arquivo antes de iniciar.</p>
   <div class="batch-inputs">
    <label>Mês de referência<input id="batch-month" type="month" required></label>
@@ -20,6 +23,14 @@
  </div>
  <div id="batch-review" hidden>
   <div class="batch-top"><b id="batch-count" aria-live="polite"></b><div class="batch-actions"><select aria-label="Selecionar por geometria de origem" id="batch-geo"><option value="">Todas as geometrias</option><option value="polygon">Somente polígonos</option><option value="point">Somente pontos</option></select><select aria-label="Selecionar por abrangência" id="batch-uf"><option value="">Todas as UFs</option></select><button class="secondary" id="batch-all">Marcar reconhecidos</button><button class="secondary" id="batch-none">Desmarcar todos</button><button class="secondary" id="batch-clear">Novo lote</button></div></div>
+  <div class="batch-pick" id="batch-retry" hidden>
+   <strong id="batch-reason"></strong>
+   <p id="batch-blockers"></p>
+   <label><input type="checkbox" id="batch-separate"> Autorizo separar registros sem geometria utilizável e registrar os motivos. Os originais serão preservados.</label>
+   <label><input type="checkbox" id="batch-text-ok"> Aceito manter textos com alerta de acentuação. Trechos ilegíveis podem aparecer como �.</label>
+   <div class="batch-actions"><button id="batch-retry-start" class="primary">Continuar pendentes</button>
+   <small>Usa as cargas do acervo. Não repete fluxos concluídos nem envia ao PostgreSQL.</small></div>
+  </div>
   <p id="batch-selection">Selecionar por UF ou geometria substitui a seleção manual. Arquivos sem fluxo começam desmarcados.</p><div class="batch-scroll"><table><thead><tr><th>Arquivo</th><th>Estado e fluxo</th><th>Entrada</th><th>Obtenção</th></tr></thead><tbody id="batch-rows"></tbody></table></div>
   <p id="batch-info" role="status"></p>
   <div id="batch-text-review"></div>
@@ -27,7 +38,7 @@
    <small>Arquivos do mesmo fluxo e entrada serão reunidos. Desmarque versões repetidas.</small>
    <details class="treatment"><summary>Tratamento das cópias do lote</summary>{% include 'treatment.html' %}</details>
   </div>
-  <div class="batch-actions"><button class="primary" id="batch-start">Iniciar lote</button><button class="secondary" id="batch-report" hidden>Baixar resumo CSV</button></div>
+  <div class="batch-actions"><button class="primary" id="batch-start">Iniciar lote</button><button class="secondary" id="batch-round" hidden>Relatório e etapas nacionais</button><button class="secondary" id="batch-report" hidden>Baixar resumo CSV</button></div>
  </div>
  <small>Mantenha esta aba aberta até o fim. O lote salva no acervo local. Consolidação nacional, integração histórica e envio ao PostgreSQL são etapas separadas.</small>
 </dialog>

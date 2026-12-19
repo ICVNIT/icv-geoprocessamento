@@ -33,7 +33,7 @@ class Runtime:
 
     def read(self, role):
         key = self.spec['role_map'][role]
-        report(f"Biblioteca 0.3.1 — preparando {key}")
+        report(f"Biblioteca 0.3.6 — preparando {key}")
         frame = self.frames[key].copy()
         if inspect_frame(frame)['suspect_text_cells'] and not self.options['accept_text_warning']:
             raise ValueError(f'{key}: possível acentuação incorreta. Revise a codificação ou confirme a preservação dos textos com alerta.')
@@ -132,7 +132,7 @@ class Runtime:
         return out
 
     def output(self, frame, name):
-        report('Biblioteca 0.3.1 — validando resultado')
+        report('Biblioteca 0.3.6 — validando resultado')
         self.outputs.append((name, frame.copy()))
         self.names.append(name)
 
@@ -169,7 +169,7 @@ def execute(catalog, primary, body, *, dry_run=False):
         return old.execute(catalog, primary, body, dry_run=dry_run)
     # As regras recebidas usam Albers; não aceitar silenciosamente outro CRS interno.
     if body.get('analysis_crs') and not CRS.from_user_input(body['analysis_crs']).equals(CRS.from_user_input(AREA_CRS)):
-        raise ValueError('A biblioteca 0.3.1 usa Albers/SIRGAS 2000 nas operações. Deixe o CRS interno em branco para usar esse padrão.')
+        raise ValueError('A biblioteca 0.3.6 usa Albers/SIRGAS 2000 nas operações. Deixe o CRS interno em branco para usar esse padrão.')
     key, spec, records, frames, dates, crs = old.requested(catalog, primary, body, recipes=CURRENT_RECIPES)
     options = {k: body.get(k) is True for k in ('repair','quarantine','polygon_parts','accept_text_warning')}
     audit = dict(repaired=0, changed_geometry_types=0, polygon_extractions=0, quarantined=0,
@@ -188,18 +188,18 @@ def execute(catalog, primary, body, *, dry_run=False):
         try:
             stages = runtime.run_national() if spec.get('stage_kind') else fluxos.executar_fluxo(spec['engine_flow'], cfg, '.', versao_mapbiomas=False)
         except KeyError as exc:
-            raise ValueError(f'Biblioteca 0.3.1: {exc}. Revise o mapeamento dos campos da entrada.') from exc
+            raise ValueError(f'Biblioteca 0.3.6: {exc}. Revise o mapeamento dos campos da entrada.') from exc
     audit['library_stages'] = stages
-    audit['library_version']='0.3.1'
+    audit['library_version']='0.3.6'
     audit['library_modules_sha256'] = {name: fingerprint(Path(fluxos.__file__).with_name(name))
-                                      for name in ('fluxos.py','comum.py','datas.py','tabelas.py','consolidacao.py','integracao.py','upstream_manifest.json','kml_pi.py','regras_federais.json','autos.py','autos_filtros.json','autos_manifest.json')}
-    audit['adaptations'] += ['Regras estaduais/federais executadas pela biblioteca Python 0.3.1 recebida.',
+                                      for name in ('fluxos.py','comum.py','datas.py','padronizacao.py','tabelas.py','consolidacao.py','integracao.py','upstream_manifest.json','kml_pi.py','regras_federais.json','autos.py','autos_filtros.json','autos_manifest.json')}
+    audit['adaptations'] += ['Regras estaduais/federais executadas pela biblioteca Python 0.3.6 recebida.',
         'Entradas explícitas do acervo, mapeamentos e datas por fonte. Sem busca automática por nome de arquivo.',
         'Validação e reparo autorizados nas cópias; validação adicional após reprojeção final para EPSG:4674.',
-        'Comprimentos dos campos seguem a biblioteca 0.3.1; truncamentos são registrados nas etapas. Originais preservados.',
+        'Comprimentos dos campos seguem a biblioteca 0.3.6; truncamentos são registrados nas etapas. Originais preservados.',
         'Buffers de pontos usam 60 metros em Albers/SIRGAS 2000. Homologação por fonte pendente.']
     for item in stages:
-        audit['stages'].append(dict(role='biblioteca 0.3.1', operation=item['etapa'],
+        audit['stages'].append(dict(role='biblioteca 0.3.6', operation=item['etapa'],
             records=item.get('restantes',item.get('registros',0)), removed=item.get('removidos',item.get('fora_do_limite',0))))
     outputs = [f for name,f in runtime.outputs if not name.endswith(('_nao_utilizadas','_nao_aproveitadas'))]
     rejected = [f for name,f in runtime.outputs if name.endswith(('_nao_utilizadas','_nao_aproveitadas'))]
@@ -214,9 +214,9 @@ def execute(catalog, primary, body, *, dry_run=False):
         role = b['key']
         if role not in frames:
             continue
-        exclusions.extend(dict(role=role,input_row=int(row),reason='não mantido pelo filtro de entrada da biblioteca 0.3.1')
+        exclusions.extend(dict(role=role,input_row=int(row),reason='não mantido pelo filtro de entrada da biblioteca 0.3.6')
             for row in frames[role]['_icv_row'] if (role,int(row)) not in known|removed)
-    exclusions.extend(dict(role=str(row['_icv_role']),input_row=int(row['_icv_row']),reason='não utilizada pelo filtro da biblioteca 0.3.1')
+    exclusions.extend(dict(role=str(row['_icv_role']),input_row=int(row['_icv_row']),reason='não utilizada pelo filtro da biblioteca 0.3.6')
                       for _,row in discarded.iterrows())
     if output.source_cod.duplicated().any() and not spec.get('stage_kind'):
         raise ValueError('source_cod duplicado na saída da biblioteca. Revise as entradas; nenhum identificador foi alterado automaticamente.')

@@ -24,4 +24,7 @@
 #batch-options{margin-bottom:14px}
 #batch-options label{display:block;margin-top:10px}
 #batch [hidden]{display:none!important}
+#batch-retry label{display:flex;align-items:flex-start;gap:8px;margin:10px 0;font-size:13px}
+#batch-retry .batch-actions{margin-top:14px}
+#batch-retry p{color:#805008;font-size:13px}
 #batch summary{cursor:pointer;color:var(--green)}

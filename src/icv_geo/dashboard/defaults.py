@@ -34,7 +34,7 @@ def source_key(record):
 
 
 def resolve(catalog, record):
-    if record["stage"] == "reference":
+    if record["stage"] == "reference" or record.get("routine_flow"):
         return dict(workflow=None, limite=None)
     key = catalog.default(source_key(record))
     if not key:
@@ -52,6 +52,10 @@ def resolve(catalog, record):
     detected = identify(record)
     if key and RECIPES.get(key,{}).get('stage_kind'):
         return dict(workflow=key,limite=limit)
+    if detected and detected.get("standard") and key == detected["workflow"]:
+        return dict(workflow=key, limite=limit)
+    if detected and detected.get("standard") and key and key != detected["workflow"]:
+        return dict(workflow=key, limite=limit, message="Mantido o fluxo informado. Confira a sugestão por conteúdo: " + detected["message"])
     if detected is not None:
         saved = catalog.default(source_key(record))
         if not detected['workflow'] and saved in detected.get('choices', []):

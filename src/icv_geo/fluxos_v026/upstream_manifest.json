@@ -1,15 +1,21 @@
 {
-  "version": "0.3.1",
-  "received": "2026-12-11",
-  "zip_sha256": "1a6f22008eba6381cd6763d6b9c5060bb5dd26dd0603f2c70807b8f43e7de856",
+  "version": "0.3.6",
+  "delivery": "2026-12-17",
+  "zip_sha256": "8a75ebeb6ed00c52deb1f1336e47a475879f98a3f4845f8883e2b6b24cc44315",
   "files": {
-    "comum.py": "262a8197d55dbd6377206bb2f4f2902efeba024d66df8580c12e760d24033bba",
-    "consolidacao.py": "e4230c892a15a2f523c90b8b675935b319336dde79feedcb74a020dc13ce1626",
+    "comum.py": "1cc8c613b8d26257255f44a1cb10d445f696d9864320ed9f7a6eb5074248d715",
+    "consolidacao.py": "d56c0445245314debd1b676af5b008fc2c16816b8e28f868f2ee6030af488352",
     "datas.py": "0c3333955700414cb113ab848f81ef230ff8300a9b0c81c1dbe65fd595f2f494",
+    "dependencias.py": "b1397f67324563ddb88e6d85c407f85d69e362bfc67d272e3bc720a953cdc843",
     "fluxos.py": "903dadaad08883ff1b25333df9f6e239506f385e37d5aa04618f75de7fda344a",
-    "integracao.py": "d7893cbcc48081a044a7da35a41e46e5f24140229b71054212fb9e0970fe21c0",
-    "relatorio.py": "a385be1505c8708a2b73eb62328a7a0adfd318f5af4dca38732abfea210f764c",
-    "tabelas.py": "947e3e55ad827d687a770f9a3da19b2107c58f4bcd60500eb0b19242caf3efcc",
-    "__init__.py": "d82a5c22f1d8b6be5371096e0161163f801f651628d83c35196fa4a068aa2094"
+    "integracao.py": "b68d361d09bcd064e951edd5539b084eb412e3a309dcbeda0a1c0e4e25c4dcad",
+    "kml_pi.py": "3723f73e634789fcf49881c6d1ec6d66fdd944cf54ea844f1830229a50ace7bf",
+    "padronizacao.py": "fe468c7e16bfe92410a8960daaa8227beb8e3cd860e783e6d98114c574c3e306",
+    "regras_federais.json": "08aeb5a66d148243cae8cab4665c6fe5518fad224523f15f5e1e18779040b8e1",
+    "relatorio.py": "0d341be5ff7a485788f59eea11ba46f7430488dc6e1dd7fb2ab1deb7a014529b",
+    "tabelas.py": "3420ba59f15563613bc7a49e77ecda5469bbc080af9194615c034ff60597c779",
+    "__init__.py": "d81e18f403ef98d4a3bb1f1ca90e753ea2d64a5110c2363e0fbf3441533d73fc",
+    "config.toml": "1ef20de2e8c88cbab51b1eb2ec0cd5b508be936389cc7bedb389b5b676f175fc",
+    "executar.py": "892d2a9d1d86942fddee790aa4862aaa12909decf89d255816507b186c793d01"
   }
 }

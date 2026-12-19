@@ -91,3 +91,52 @@ def test_mt_lote_completo(ext):
     rows = plan([f"Poligonos/MT/{stem}.{ext}" for stem in files])
     assert {row["workflow"] for row in rows} == {"mt_embargo"}
     assert [row["role"] for row in rows] == ["desembargos_sema", "desembargos_siga", "base", "siga"]
+
+
+def test_batch_resume_checks_catalog_and_skips_previous_versions(tmp_path):
+    from icv_geo.dashboard.current_recipes import public_recipes
+    from icv_geo.dashboard.service import register
+
+    app = create_app(tmp_path)
+    cat = app.config["CATALOG"]
+    client = app.test_client()
+    html = client.get("/").text
+    assert 'id="batch-retry-start"' in html and 'id="batch-restore"' in html
+    headers = {"X-ICV-Token": re.search('name="icv-token" content="([^"]+)"', html)[1]}
+    flow = next(w for w in public_recipes() if w["id"] == "v026_ac_embargos")
+    p = tmp_path / "base.gpkg"
+    gpd.GeoDataFrame(geometry=[box(-70,-10,-69,-9)], crs=4674).to_file(p, index=False)
+    r = register(cat, p, flow["label"], "AC", "2026-09")
+    text = ("Arquivo;Fluxo;Entrada;Competência;Obtenção;Carga;Carga principal;Situação\r\n"
+            f"base.zip;{flow['label']};base;2026-09;2026-09-30;{r['id']};;Importado\r\n")
+
+    def restore(data):
+        return client.post("/api/batch/resume", data={"file": (io.BytesIO(data.encode("utf-8-sig")),
+                           "resumo.csv")}, headers=headers)
+
+    assert client.post("/api/batch/resume").status_code == 403
+    assert restore(text.replace(r["id"], "unknown")).status_code == 400
+    assert restore(text.replace(";base;", ";limite;")).status_code == 400
+    result = restore(text).json["rows"][0]
+    assert result["date"] == "2026-09-30" and not result["done"]
+    r["versions"].append({"workflow":flow["id"],"audit":{"inputs":{
+        "base":{"members":[{"load_id":r["id"]}]}}}})
+    cat.save(r)
+    assert restore(text).json["rows"][0]["done"]
+    response = client.post(f"/api/loads/{r['id']}/workflow-run", headers=headers, json={
+        "resume_batch":True, "inputs":{"base":[r["id"]]}, "workflow":flow["id"]})
+    assert response.status_code == 400 and "já processado" in response.json["error"]
+
+
+def test_malformed_ring_is_not_discarded(tmp_path, monkeypatch):
+    from shapely.errors import GEOSException
+    from icv_geo.dashboard.text_encoding import read_shapefile_utf8
+
+    def reader(path, **kwargs):
+        if kwargs.get("on_invalid") != "warn":
+            raise GEOSException("IllegalArgumentException: point array must contain 0 or >1 elements")
+        return gpd.GeoDataFrame({"id":[1,2]}, geometry=[box(-70,-10,-69,-9),None], crs=4674)
+    monkeypatch.setattr(gpd, "read_file", reader)
+    result = read_shapefile_utf8(tmp_path / "sample.shp")
+    assert list(result.id) == [1,2]
+    assert result.attrs["malformed_geometry"] and result.geometry.isna().sum() == 1

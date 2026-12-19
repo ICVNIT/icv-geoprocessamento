@@ -1,0 +1,31 @@
+<dialog id="monthly" aria-labelledby="monthly-title" style="width:min(740px,94vw);max-height:90vh;overflow:auto">
+ <div class="batch-top"><div><div class="eyebrow">ASVs E EMBARGOS · BIBLIOTECA 0.3.6</div><h2 id="monthly-title">Rotina mensal por pastas</h2></div><button class="secondary" id="monthly-close">Fechar</button></div>
+ <p>Processe as bases por estado, consolide os resultados nacionais e integre o histórico. Os resultados entram em Bases e cargas. O envio ao PostgreSQL é manual.</p>
+ <h3>1. Organize as cópias</h3>
+ <p>Coloque cada download na pasta da UF, os federais em <b>BR</b> e o histórico em <b>historico</b>. Mantenha juntos os componentes de cada shapefile.</p>
+ <div class="batch-actions"><button class="secondary" data-monthly="bases">Abrir bases</button><button class="secondary" id="monthly-preview">Conferir nomes sem alterar</button></div>
+ <div id="monthly-changes" role="status" style="max-height:180px;overflow:auto;overflow-wrap:anywhere"></div>
+ <h3>2. Confira a competência e as datas de obtenção</h3>
+ <p>O modelo vem com datas de exemplo. Edite <b>config.toml</b> na pasta da rotina e clique em Atualizar datas.</p>
+ <div class="batch-actions"><button class="secondary" data-monthly="folder">Abrir pasta da rotina</button><button class="secondary" id="monthly-refresh">Atualizar datas</button></div>
+ <small id="monthly-path" style="overflow-wrap:anywhere"></small>
+ <details><summary id="monthly-dates-label"></summary><pre id="monthly-dates" style="max-height:170px;overflow:auto"></pre></details>
+ <h3>3. Executar e conferir resultados</h3>
+ <p>Arquivos reconhecidos recebem o nome padrão. Os substituídos vão para <b>_anteriores</b>. Em caso de dúvida, o arquivo novo fica de fora e a versão anterior pode ser usada. Confira os avisos antes de utilizar os resultados.</p>
+ <label>Até onde processar<select id="monthly-step"><option value="history">Consolidar e integrar ao histórico</option><option value="consolidate">Consolidar sem integrar</option><option value="report">Somente preparar as fontes e gerar relatórios</option></select></label>
+ <label><input id="monthly-confirm" type="checkbox"> Conferi as datas e autorizo organizar as cópias, reparar geometrias e separar registros sem parte poligonal para revisão.</label>
+ <div class="batch-actions" style="margin-top:14px"><button class="primary" id="monthly-run" disabled>Executar rotina mensal</button><button class="secondary" data-monthly="results">Abrir resultados</button></div>
+ <div id="monthly-result" role="status" style="overflow-wrap:anywhere"></div>
+</dialog>
+<dialog id="round" aria-labelledby="round-title" style="width:min(780px,94vw);max-height:90vh;overflow:auto">
+ <div class="batch-top"><div><div class="eyebrow">RESULTADOS DO ACERVO · ASVs E EMBARGOS</div><h2 id="round-title">Relatórios e etapas nacionais</h2></div><button id="round-close" class="secondary">Fechar</button></div>
+ <p>Use resultados da importação individual, do lote ou da rotina mensal. Selecionar apenas parte das fontes gera uma consolidação parcial.</p>
+ <div class="batch-actions"><label>Competência<select id="round-month"></select></label>
+ <label>Etapa<select id="round-step"><option value="report">Gerar Excel e painel</option><option value="folders">Copiar entradas para a rotina mensal</option><option value="consolidate">Também consolidar por tema e geometria</option><option value="history">Consolidar e integrar com o histórico</option></select></label></div>
+ <p id="round-help" hidden>Copie a base histórica anterior para bases/historico na pasta da rotina. Se faltar um histórico, a integração correspondente será pulada.</p>
+ <div class="batch-actions"><button class="secondary" id="round-all">Marcar mais recente por fluxo</button><button class="secondary" id="round-none">Desmarcar</button><b id="round-count"></b></div>
+ <div id="round-list" style="max-height:32vh;overflow:auto;margin:10px 0"></div>
+ <small>Escolha uma versão por fluxo. Os relatórios ficam na pasta de resultados. As saídas nacionais ficam no acervo. As geometrias são reparadas e os registros sem parte poligonal são separados para revisão. O envio ao PostgreSQL é manual.</small>
+ <div class="batch-actions" style="margin-top:14px"><button class="primary" id="round-run" disabled>Executar seleção</button><button class="secondary" data-monthly="results">Abrir resultados</button><button class="secondary" data-monthly="bases">Abrir bases</button></div>
+ <div id="round-output" role="status" style="overflow-wrap:anywhere"></div>
+</dialog>

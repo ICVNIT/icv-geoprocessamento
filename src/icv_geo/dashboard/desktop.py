@@ -260,6 +260,13 @@ def smoke_test(destination):
             assert client.get("/").status_code == 200
             assert client.get("/static/app.js").status_code == 200
             assert client.get("/static/workflows.js").status_code == 200
+            from .monthly import setup, execute as monthly_execute
+            from ..fluxos_v026 import dependencias
+            assert client.get("/static/monthly.js").status_code == 200
+            assert not dependencias.faltando()
+            _, _, names, month = setup(Path(tmp))
+            assert len(names) == 59
+            assert not monthly_execute(Path(tmp), month, True)["changes"]
             from .current_recipes import CURRENT_RECIPES as RECIPES
             workflows = client.get("/api/workflows").json["workflows"]
             assert {w["id"] for w in workflows} == set(RECIPES)

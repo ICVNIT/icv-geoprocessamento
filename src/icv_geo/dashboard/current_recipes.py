@@ -1,4 +1,4 @@
-"""Catálogo desktop dos fluxos estaduais/federais recebidos na biblioteca 0.3.1."""
+"""Catálogo desktop dos fluxos estaduais/federais recebidos na biblioteca 0.3.6."""
 from copy import deepcopy
 from ..fluxos_v026.fluxos import FLUXOS
 from ..fluxos_v026.consolidacao import CONSOLIDACOES
@@ -33,10 +33,10 @@ for name, flow in FLUXOS.items():
             ' '.join(fields), b['source'], process, [], erase=roles.get(b['apagar'])))
         branches[-1].update(optional=b.get('opcional', False), multiple=True)
     spec = recipe(label, uf, flow['script'], branches,
-        'Biblioteca Python 0.3.1. Regras de campos, datas, filtros e buffers recebidas do ICV. '
+        'Biblioteca Python 0.3.6. Regras de campos, datas, filtros e buffers recebidas do ICV. '
         'Validação, consentimentos e rastreabilidade da aplicação preservados. Homologação pendente.')
     spec.update(engine='fluxos_v026', engine_flow=name, role_map=roles,
-                revision='2026-12-15.pr' if name == 'pr_autos_poligonos' else '2026-12-14.autos' if flow['tema']=='autos' else '2026-12-10.v031', theme=theme, blocked=flow.get('blocked'), prepared=bool(flow.get('autos_prepared')), points=any(b['pontos'] for b in flow['ramos']))
+                revision='2026-12-15.pr' if name == 'pr_autos_poligonos' else '2026-12-14.autos' if flow['tema']=='autos' else '2026-12-17.v036', theme=theme, blocked=flow.get('blocked'), prepared=bool(flow.get('autos_prepared')), points=any(b['pontos'] for b in flow['ramos']))
     if flow.get('fora_da_rotina'):
         spec['notes'] += ' Fora da rotina mensal: '+flow['fora_da_rotina']
         spec['monthly']=False
@@ -72,7 +72,7 @@ for stage_kind, registry in [('consolidacao',CONSOLIDACOES),('integracao',INTEGR
             'Consolidação de embargos preserva estaduais e federais inteiros. ASVs poligonais excluem BA/PI e descontam a federal. '
             'Integração desconta a base atual do histórico. Resultados sujeitos à homologação.')
         spec.update(engine='fluxos_v026',engine_flow=name,stage_kind=stage_kind,theme=theme,
-            prepared=True,points=c['geo']=='ponto',revision='2026-12-10.v031',role_map={k:k for k in labels})
+            prepared=True,points=c['geo']=='ponto',revision='2026-12-17.v036',role_map={k:k for k in labels})
         spec['preserve_area']=not cfg.get('recalcular_area',False)
         CURRENT_RECIPES['v031_'+name]=spec
 

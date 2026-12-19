@@ -90,6 +90,12 @@ def build_preview(frames, output, boundary, spec, exclusions, repairs, crs):
                 info[name] = safe(row[name])
         return info
 
+    if spec.get("saved_result"):
+        add("result", "Resultado salvo", output, props)
+        add("boundary", "Limite IBGE", boundary, lambda row: dict(referencia=spec["uf"]))
+        return dict(layers=layers, crs="EPSG:4326", sampling="saved", exclusions=[], exclusions_total=0,
+                    exclusions_shown=0, repaired_omitted=0, note="Amostra do resultado gravado.")
+
     originals = []
     removed = []
     for branch in spec["branches"]:

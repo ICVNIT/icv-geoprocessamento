@@ -672,6 +672,8 @@ def _preparar_entrada(cfg, papel, relatorio, kml=None, pontos=False, limite=None
     opcoes_tabela = {k: cfg.get(f"{papel}_{k}") for k in ("lat", "lon", "coordenadas", "aba")}
     gdf = comum.ler_camadas(caminho, cfg.get(f"{papel}_codificacao"), cfg.get(f"{papel}_camada"),
                             opcoes_tabela, limite)
+    if comum.INSPECIONAR.get():
+        comum.INSPECIONAR.get()(gdf, papel)
     gdf["_linha"] = np.arange(len(gdf))  # posição original (usada no source_cod)
     relatorio.append(dict(etapa=f"{papel}: leitura", registros=len(gdf)))
     if kml:
@@ -695,6 +697,8 @@ def nomes_entradas(fluxo):
 def executar_fluxo(nome, cfg, pasta_saida, versao_mapbiomas=True):
     """Executa um fluxo e grava os shapefiles. Devolve o relatório de etapas."""
     fluxo = FLUXOS[nome]
+    if fluxo.get("fora_da_rotina"):
+        log.warning("%s fora da rotina mensal. %s", nome, fluxo["fora_da_rotina"])
     if fluxo.get("blocked"):
         raise ValueError(fluxo["blocked"])
     relatorio = []
@@ -710,6 +714,7 @@ def executar_fluxo(nome, cfg, pasta_saida, versao_mapbiomas=True):
     for r in fluxo["ramos"]:
         papel = r["entrada"]
         if r.get("opcional") and not cfg.get(papel):
+            log.warning("  %s: camada %s não configurada. O fluxo segue sem ela.", nome, papel)
             continue
         data_base = str(cfg.get(f"data_base_{papel}") or cfg.get("data_base") or "")
         if not data_base:
